@@ -151,9 +151,8 @@ Valid values are ``fp64`` and ``fp32``:
     <parameter name="precision">fp32</parameter>
   </project>
 
-In full-precision builds (``QMC_MIXED_PRECISION=OFF``), the default is ``fp64``; setting ``fp32`` enables single-precision evaluation across supported features without needing a separate mixed-precision build.
+The default is ``fp64``; setting ``fp32`` enables single-precision evaluation across supported features.
 A local ``precision`` attribute on an individual XML element (e.g., ``<slaterdeterminant precision="fp64">``) overrides this global setting.
-In mixed-precision builds (``QMC_MIXED_PRECISION=ON``), the default is ``fp32`` and any ``fp64`` request is overridden to ``fp32``.
 
 
 Random number initialization

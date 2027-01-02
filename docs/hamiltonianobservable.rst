@@ -246,9 +246,7 @@ Additional information:
    periodic AA interactions with ``gpu=yes``). Valid values are ``fp32``
    and ``fp64``. When omitted, inherits the global ``<project>``
    ``precision`` parameter (see :ref:`precision-parameter`), which
-   defaults to ``fp64`` in full-precision builds. In mixed-precision
-   builds, these quantities are always evaluated in ``fp32``. The energy
-   reduction remains in full precision.
+   defaults to ``fp64``. The energy reduction remains in full precision.
 
 .. code-block:: xml
   :caption: QMCPXML element for Coulomb interaction between electrons.

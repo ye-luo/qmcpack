@@ -69,12 +69,9 @@ parameter in the ``<project>`` section to establish an overall time limit across
 
 Using mixed precision
 ---------------------
-To achieve better performance or reduce memory footprint, mixed-precision version can be enabled.
-The current implementation uses single precision (SP) on most calculations, except for matrix inversions
-and reductions where double precision (DP) is required to retain high accuracy. All the
-constant spline data in wavefunction, pseudopotentials, and Coulomb potentials are initialized in double precision and later
-stored in SP. The mixed-precision code is as accurate as the fully double precision code up to a certain system size, and
-may have double the throughput.
+To achieve better performance or reduce memory footprint, single precision (``fp32``) can be enabled at runtime via ``<parameter name="precision">fp32</parameter>`` in the ``<project>`` element (see :ref:`precision-parameter`), with optional per-component ``precision`` overrides.
+Single precision is used for supported hot-path evaluations (B-spline SPOs, Slater determinants, B-spline Jastrow factors, and periodic AA Coulomb offload), while matrix inversions and reductions remain in double precision (DP) to retain high accuracy.
+Mixed-precision calculations are as accurate as full double precision up to a certain system size and can significantly improve throughput.
 Cross checking and verification of accuracy is always required but is particularly important above approximately 1,500 electrons.
 
 .. _parallelrunning:

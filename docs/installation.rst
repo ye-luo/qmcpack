@@ -319,10 +319,6 @@ the path to the source directory.
                           MPI_HOME, CMAKE_PREFIX_PATH, or -DMPI_CXX_COMPILER=<wrapper>.
     QMC_OMP               ON(default)/OFF. Enable/disable OpenMP threading.
     QMC_COMPLEX           ON/OFF(default). Build the complex (general twist/k-point) version.
-    QMC_MIXED_PRECISION   ON/OFF(default). Build the mixed precision (mixing double/float) version
-                          Mixed precision calculations can be signifiantly faster but should be
-                          carefully checked validated against full double precision runs,
-                          particularly for large electron counts.
     QMC_GPU               Semicolon-separated list of GPU features to build (openmp,cuda,hip,sycl).
                           "openmp", "cuda", "hip" and "sycl" for GPU acceleration via OpenMP offload, CUDA, HIP and SYCL.
                           Recommended values: "openmp;cuda" for NVIDIA, "openmp;hip" for AMD, "openmp;sycl" for Intel.
