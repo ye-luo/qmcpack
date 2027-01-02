@@ -59,7 +59,7 @@ LinearMethod::Real LinearMethod::getLowestEigenvector_Subspace(const Matrix<Real
                                                                const Matrix<Real>& B,
                                                                const std::vector<bool>& active_params,
                                                                std::vector<Real>& ev,
-                                                               FullPrecReal tol,
+                                                               Real tol,
                                                                Real min_c0)
 {
   std::vector<Real> eigenvals;

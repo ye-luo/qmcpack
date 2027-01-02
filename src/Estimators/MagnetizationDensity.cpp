@@ -50,7 +50,7 @@ void MagnetizationDensity::accumulate(const RefVector<MCPWalker>& walkers,
                                       const RefVector<ParticleSet>& psets,
                                       const RefVector<TrialWaveFunction>& wfns,
                                       const RefVector<QMCHamiltonian>& hams,
-                                      RandomBase<FullPrecReal>& rng)
+                                      RandomBase<Real>& rng)
 {
   for (int iw = 0; iw < walkers.size(); ++iw)
   {
@@ -242,7 +242,7 @@ MagnetizationDensity::Value MagnetizationDensity::integrateMagnetizationDensity(
 }
 
 void MagnetizationDensity::generateRandomGrid(std::vector<Real>& sgrid,
-                                              RandomBase<FullPrecReal>& rng,
+                                              RandomBase<Real>& rng,
                                               Real start,
                                               Real stop) const
 {

@@ -154,7 +154,7 @@ void PairCorrelationEstimator::accumulate(const RefVector<MCPWalker>& walkers,
                                           const RefVector<ParticleSet>& psets,
                                           const RefVector<TrialWaveFunction>& wfns,
                                           const RefVector<QMCHamiltonian>& hams,
-                                          RandomBase<FullPrecReal>& rng)
+                                          RandomBase<Real>& rng)
 {
   DistanceTable::DistRow dist(n_e_);
   DistanceTable::DisplRow displ(n_e_);

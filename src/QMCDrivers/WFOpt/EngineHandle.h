@@ -27,8 +27,6 @@ class EngineHandle
 public:
   using Real          = QMCTraits::RealType;
   using Value         = QMCTraits::ValueType;
-  using FullPrecReal  = QMCTraits::RealType;
-  using FullPrecValue = QMCTraits::ValueType;
 
   virtual ~EngineHandle() = default;
   /** Function for preparing derivative ratio vectors used by optimizer engines
@@ -45,7 +43,7 @@ public:
    * \param[in] sample_index        Index of sample on a MPI rank
    *
    */
-  virtual void takeSample(const std::vector<FullPrecReal>& energy_list,
+  virtual void takeSample(const std::vector<Real>& energy_list,
                           const RecordArray<Value>& dlogpsi_array,
                           const RecordArray<Value>& dhpsioverpsi_array,
                           int base_sample_index) = 0;
@@ -58,7 +56,7 @@ class NullEngineHandle : public EngineHandle
 {
 public:
   void prepareSampling(int num_params, int num_samples) override {}
-  void takeSample(const std::vector<FullPrecReal>& energy_list,
+  void takeSample(const std::vector<Real>& energy_list,
                   const RecordArray<Value>& dlogpsi_array,
                   const RecordArray<Value>& dhpsioverpsi_array,
                   int base_sample_index) override
@@ -70,14 +68,14 @@ class DescentEngineHandle : public EngineHandle
 {
 private:
   DescentEngine& engine_;
-  std::vector<FullPrecValue> der_rat_samp;
-  std::vector<FullPrecValue> le_der_samp;
+  std::vector<Value> der_rat_samp;
+  std::vector<Value> le_der_samp;
 
 public:
   DescentEngineHandle(DescentEngine& engine) : engine_(engine) {}
 
   //Retrieve der_rat_samp vector for testing
-  const std::vector<FullPrecValue>& getVector() const { return der_rat_samp; }
+  const std::vector<Value>& getVector() const { return der_rat_samp; }
 
   void prepareSampling(int num_params, int num_samples) override
   {
@@ -88,7 +86,7 @@ public:
     le_der_samp.resize(num_params + 1, 0.0);
   }
 
-  void takeSample(const std::vector<FullPrecReal>& energy_list,
+  void takeSample(const std::vector<Real>& energy_list,
                   const RecordArray<Value>& dlogpsi_array,
                   const RecordArray<Value>& dhpsioverpsi_array,
                   int base_sample_index) override
@@ -102,9 +100,9 @@ public:
       int num_params = der_rat_samp.size() - 1;
       for (int j = 0; j < num_params; j++)
       {
-        der_rat_samp[j + 1] = static_cast<FullPrecValue>(dlogpsi_array[local_index][j]);
-        le_der_samp[j + 1]  = static_cast<FullPrecValue>(dhpsioverpsi_array[local_index][j]) +
-            le_der_samp[0] * static_cast<FullPrecValue>(dlogpsi_array[local_index][j]);
+        der_rat_samp[j + 1] = static_cast<Value>(dlogpsi_array[local_index][j]);
+        le_der_samp[j + 1]  = static_cast<Value>(dhpsioverpsi_array[local_index][j]) +
+            le_der_samp[0] * static_cast<Value>(dlogpsi_array[local_index][j]);
       }
       //FIXME it should respect base_sample_index and avoid relying on threads.
       int ip = omp_get_thread_num();

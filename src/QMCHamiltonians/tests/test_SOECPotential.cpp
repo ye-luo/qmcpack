@@ -61,7 +61,6 @@ public:
 void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
   using Value        = QMCTraits::ValueType;
   using Pos          = QMCTraits::PosType;
   using testing::getParticularListener;
@@ -192,8 +191,8 @@ void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
   UPtr<OperatorBase> so_ecp2_ptr = so_ecp.makeClone(elec2, *psi_clone);
   auto& so_ecp2                  = dynamic_cast<SOECPotential&>(*so_ecp2_ptr);
 
-  StdRandom<FullPrecReal> rng(10101);
-  StdRandom<FullPrecReal> rng2(10201);
+  StdRandom<Real> rng(10101);
+  StdRandom<Real> rng2(10201);
   so_ecp.setRandomGenerator(&rng);
   so_ecp2.setRandomGenerator(&rng2);
 
@@ -269,8 +268,8 @@ void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
 
     RefVector<OperatorBase> so_ecps_exact{so_ecp_exact, so_ecp2_exact};
     RefVectorWithLeader<OperatorBase> o_exact_list(so_ecp_exact, so_ecps_exact);
-    StdRandom<FullPrecReal> rng(10101);
-    StdRandom<FullPrecReal> rng2(10201);
+    StdRandom<Real> rng(10101);
+    StdRandom<Real> rng2(10201);
     so_ecp_exact.setRandomGenerator(&rng);
     so_ecp2_exact.setRandomGenerator(&rng2);
 

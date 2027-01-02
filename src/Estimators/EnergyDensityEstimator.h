@@ -27,7 +27,6 @@ class NEEnergyDensityEstimator : public OperatorEstBase
 {
 public:
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
   using Point        = typename NEReferencePoints::Point;
   using Points       = typename NEReferencePoints::Points;
   using POLT         = PtclOnLatticeTraits;
@@ -73,7 +72,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecReal>& rng) override;
+                  RandomBase<Real>& rng) override;
 
   void evaluate(ParticleSet& pset, const MCPWalker& walker, const int walker_index);
 

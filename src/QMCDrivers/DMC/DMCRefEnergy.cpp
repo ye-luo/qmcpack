@@ -15,13 +15,13 @@
 namespace qmcplusplus
 {
 
-using FullPrecReal = DMCRefEnergy::FullPrecReal;
+using Real = DMCRefEnergy::Real;
 
 DMCRefEnergy::DMCRefEnergy(DMCRefEnergyScheme scheme, size_t history_limit)
     : scheme_(scheme), energy_and_variance_(history_limit)
 {}
 
-std::tuple<FullPrecReal, FullPrecReal> DMCRefEnergy::getEnergyVariance() const
+std::tuple<Real, Real> DMCRefEnergy::getEnergyVariance() const
 {
   if (scheme_ == DMCRefEnergyScheme::LIMITED_HISTORY)
   {
@@ -32,7 +32,7 @@ std::tuple<FullPrecReal, FullPrecReal> DMCRefEnergy::getEnergyVariance() const
     return {energy_hist_.mean(), variance_hist_.mean()};
 }
 
-void DMCRefEnergy::pushWeightEnergyVariance(FullPrecReal weight, FullPrecReal ene, FullPrecReal var)
+void DMCRefEnergy::pushWeightEnergyVariance(Real weight, Real ene, Real var)
 {
   if (scheme_ == DMCRefEnergyScheme::LIMITED_HISTORY)
     energy_and_variance_.push({weight, {ene, var}});

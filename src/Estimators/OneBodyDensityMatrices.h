@@ -46,9 +46,7 @@ class OneBodyDensityMatrices : public OperatorEstBase
 {
 public:
   using Value         = QMCTraits::ValueType;
-  using FullPrecValue = QMCTraits::ValueType;
   using Real          = RealAlias<Value>;
-  using FullPrecReal  = RealAlias<FullPrecValue>;
   using Grad          = TinyVector<Value, OHMMS_DIM>;
   using Position      = QMCTraits::PosType;
 
@@ -173,7 +171,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecReal>& rng) override;
+                  RandomBase<Real>& rng) override;
 
   void startBlock(int steps) override;
 
@@ -199,7 +197,7 @@ private:
   void implAccumulate(const RefVector<MCPWalker>& walkers,
                       const RefVector<ParticleSet>& psets,
                       const RefVector<TrialWaveFunction>& wfns,
-                      RandomBase<FullPrecReal>& rng);
+                      RandomBase<Real>& rng);
 
   size_t calcFullDataSize(size_t basis_size, int num_species);
   //local functions
@@ -210,7 +208,7 @@ private:
   void evaluateMatrix(ParticleSet& pset_target,
                       TrialWaveFunction& psi_target,
                       const MCPWalker& walker,
-                      RandomBase<FullPrecReal>& rng);
+                      RandomBase<Real>& rng);
   //  sample generation
   /** Dispatch method to difference methods of generating samples.
    *  dispatch determined by Integrator.
@@ -227,9 +225,9 @@ private:
    *      * update basis_values_, basis_gradients_, basis_laplacians_
    */
   // These functions deserve unit tests and likely should be pure functions.
-  void generateSamples(const Real weight, ParticleSet& pset_target, RandomBase<FullPrecReal>& rng, int steps = 0);
-  void generateUniformGrid(RandomBase<FullPrecReal>& rng);
-  void generateUniformSamples(RandomBase<FullPrecReal>& rng);
+  void generateSamples(const Real weight, ParticleSet& pset_target, RandomBase<Real>& rng, int steps = 0);
+  void generateUniformGrid(RandomBase<Real>& rng);
+  void generateUniformSamples(RandomBase<Real>& rng);
   /** generate samples for density integration
    *  \param[in]   save          if false throw out the samples
    *  \param[in]   steps         actually the number of samples which are basically steps.
@@ -239,19 +237,19 @@ private:
    *  sideeffects:
    *   *
    */
-  void generateDensitySamples(bool save, int steps, RandomBase<FullPrecReal>& rng, ParticleSet& pset_target);
+  void generateDensitySamples(bool save, int steps, RandomBase<Real>& rng, ParticleSet& pset_target);
 
   /// same as above, but with spin variables included
-  void generateDensitySamplesWithSpin(bool save, int steps, RandomBase<FullPrecReal>& rng, ParticleSet& pset_target);
+  void generateDensitySamplesWithSpin(bool save, int steps, RandomBase<Real>& rng, ParticleSet& pset_target);
 
   void generateSampleRatios(ParticleSet& pset_target,
                             TrialWaveFunction& psi_target,
                             std::vector<Matrix<Value>>& Psi_nm);
   /// produce a position difference vector from timestep
-  Position diffuse(const Real sqt, RandomBase<FullPrecReal>& rng);
+  Position diffuse(const Real sqt, RandomBase<Real>& rng);
 
   /// spin diffusion
-  Real diffuseSpin(const Real sqt, RandomBase<FullPrecReal>& rng);
+  Real diffuseSpin(const Real sqt, RandomBase<Real>& rng);
 
   /** calculate density based on r
    *  \param[in]      r       position
@@ -315,7 +313,7 @@ private:
    *  sets initial rhocur_ and dpcur_
    *  Then calls generateSamples with number of input warmup samples.
    */
-  void warmupSampling(ParticleSet& pset_target, RandomBase<FullPrecReal>& rng);
+  void warmupSampling(ParticleSet& pset_target, RandomBase<Real>& rng);
 
   struct OneBodyDensityMatrixTimers
   {

@@ -772,7 +772,7 @@ template<typename T>
 void SPOSetT<T>::evaluateDerivativesWF(ParticleSet& P,
                                        const OptVariables& optvars,
                                        Vector<ValueType>& dlogpsi,
-                                       const FullPrecValue& psiCurrent,
+                                       const ValueType& psiCurrent,
                                        const std::vector<ValueType>& Coeff,
                                        const std::vector<size_t>& C2node_up,
                                        const std::vector<size_t>& C2node_dn,

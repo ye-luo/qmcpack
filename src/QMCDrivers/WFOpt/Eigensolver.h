@@ -28,7 +28,6 @@ namespace qmcplusplus
 class Eigensolver
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
 
 public:
   /** Use generalized eigenvalue solver
@@ -59,7 +58,7 @@ public:
    *  subspace of symmetric positive-semidefinite overlap matrix B.
    *
    *  Assumes B has block-diagonal structure diag(1, S_pp) with S_pp symmetric PSD.
-   *  Internally uses FullPrecReal (double) so tolerances like 1e-8 remain accurate
+   *  Internally uses Real (double) so tolerances like 1e-8 remain accurate
    *  in mixed-precision builds.
    *
    *  @param[in]  A Hamiltonian matrix (N x N)
@@ -74,7 +73,7 @@ public:
   static void solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
                                                    const Matrix<Real>& B,
                                                    const std::vector<bool>& active_params,
-                                                   FullPrecReal tol,
+                                                   Real tol,
                                                    std::vector<Real>& eigenvals,
                                                    std::vector<bool>& is_real,
                                                    std::vector<Real>& c0_overlaps,

@@ -25,7 +25,7 @@ namespace qmcplusplus
 class DMCRefEnergy
 {
 public:
-  using FullPrecReal = QMCTraits::RealType;
+  using Real = QMCTraits::RealType;
 
   enum DataLayout
   {
@@ -40,21 +40,21 @@ private:
 
   // legacy scheme data
   ///a simple accumulator for energy
-  accumulator_set<FullPrecReal> energy_hist_;
+  accumulator_set<Real> energy_hist_;
   ///a simple accumulator for variance
-  accumulator_set<FullPrecReal> variance_hist_;
+  accumulator_set<Real> variance_hist_;
 
   // limited memory scheme data
-  SizeLimitedDataQueue<FullPrecReal, DataLayout::DATA_SIZE> energy_and_variance_;
+  SizeLimitedDataQueue<Real, DataLayout::DATA_SIZE> energy_and_variance_;
 
 public:
   DMCRefEnergy(DMCRefEnergyScheme scheme, size_t history_limit);
 
   /// return energy and variance
-  std::tuple<FullPrecReal, FullPrecReal> getEnergyVariance() const;
+  std::tuple<Real, Real> getEnergyVariance() const;
 
   /// record weight, energy and variance.
-  void pushWeightEnergyVariance(FullPrecReal weight, FullPrecReal ene, FullPrecReal var);
+  void pushWeightEnergyVariance(Real weight, Real ene, Real var);
 
   /// return record count.
   size_t count() const;

@@ -52,7 +52,6 @@ public:
   using RealType          = typename OrbitalSetTraits<ValueType>::RealType;
   using ComplexType       = std::complex<RealType>;
   using GradType          = typename OrbitalSetTraits<ValueType>::GradType;
-  using FullPrecValue     = ValueAlias<OHMMS_PRECISION, ValueType>;
   using SPValue           = ValueAlias<float, ValueType>;
   using DPValue           = ValueAlias<double, ValueType>;
   using SPComplex         = std::complex<float>;
@@ -205,7 +204,7 @@ public:
   virtual void evaluateDerivativesWF(ParticleSet& P,
                                      const OptVariables& optvars,
                                      Vector<ValueType>& dlogpsi,
-                                     const FullPrecValue& psiCurrent,
+                                     const ValueType& psiCurrent,
                                      const std::vector<ValueType>& Coeff,
                                      const std::vector<size_t>& C2node_up,
                                      const std::vector<size_t>& C2node_dn,

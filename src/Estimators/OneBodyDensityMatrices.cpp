@@ -206,7 +206,7 @@ void OneBodyDensityMatrices::startBlock(int steps) {}
 
 void OneBodyDensityMatrices::generateSamples(const Real weight,
                                              ParticleSet& pset_target,
-                                             RandomBase<FullPrecReal>& rng,
+                                             RandomBase<Real>& rng,
                                              int steps)
 {
   ScopedTimer local_timer(timers_.gen_samples_timer);
@@ -275,7 +275,7 @@ void OneBodyDensityMatrices::generateSamples(const Real weight,
   }
 }
 
-inline void OneBodyDensityMatrices::generateUniformGrid(RandomBase<FullPrecReal>& rng)
+inline void OneBodyDensityMatrices::generateUniformGrid(RandomBase<Real>& rng)
 {
   Position rp;
   Position ushift = 0.0;
@@ -296,7 +296,7 @@ inline void OneBodyDensityMatrices::generateUniformGrid(RandomBase<FullPrecReal>
   }
 }
 
-inline void OneBodyDensityMatrices::generateUniformSamples(RandomBase<FullPrecReal>& rng)
+inline void OneBodyDensityMatrices::generateUniformSamples(RandomBase<Real>& rng)
 {
   Position rp;
   for (int s = 0; s < samples_; ++s)
@@ -309,7 +309,7 @@ inline void OneBodyDensityMatrices::generateUniformSamples(RandomBase<FullPrecRe
 
 inline void OneBodyDensityMatrices::generateDensitySamples(bool save,
                                                            int steps,
-                                                           RandomBase<FullPrecReal>& rng,
+                                                           RandomBase<Real>& rng,
                                                            ParticleSet& pset_target)
 {
   const auto timestep = input_.get_timestep();
@@ -368,7 +368,7 @@ inline void OneBodyDensityMatrices::generateDensitySamples(bool save,
 
 inline void OneBodyDensityMatrices::generateDensitySamplesWithSpin(bool save,
                                                                    int steps,
-                                                                   RandomBase<FullPrecReal>& rng,
+                                                                   RandomBase<Real>& rng,
                                                                    ParticleSet& pset_target)
 {
   const auto timestep = input_.get_timestep();
@@ -437,7 +437,7 @@ inline void OneBodyDensityMatrices::generateDensitySamplesWithSpin(bool save,
   rhocur_ = rho;
 }
 
-OneBodyDensityMatrices::Position OneBodyDensityMatrices::diffuse(const Real sqt, RandomBase<FullPrecReal>& rng)
+OneBodyDensityMatrices::Position OneBodyDensityMatrices::diffuse(const Real sqt, RandomBase<Real>& rng)
 {
   Position diff;
   assignGaussRand(&diff[0], OHMMS_DIM, rng);
@@ -445,7 +445,7 @@ OneBodyDensityMatrices::Position OneBodyDensityMatrices::diffuse(const Real sqt,
   return diff;
 }
 
-OneBodyDensityMatrices::Real OneBodyDensityMatrices::diffuseSpin(const Real sqt, RandomBase<FullPrecReal>& rng)
+OneBodyDensityMatrices::Real OneBodyDensityMatrices::diffuseSpin(const Real sqt, RandomBase<Real>& rng)
 {
   Real diff;
   assignGaussRand(&diff, 1, rng);
@@ -529,13 +529,13 @@ void OneBodyDensityMatrices::accumulate(const RefVector<MCPWalker>& walkers,
                                         const RefVector<ParticleSet>& psets,
                                         const RefVector<TrialWaveFunction>& wfns,
                                         const RefVector<QMCHamiltonian>& hams,
-                                        RandomBase<FullPrecReal>& rng)
+                                        RandomBase<Real>& rng)
 { implAccumulate(walkers, psets, wfns, rng); }
 
 void OneBodyDensityMatrices::implAccumulate(const RefVector<MCPWalker>& walkers,
                                             const RefVector<ParticleSet>& psets,
                                             const RefVector<TrialWaveFunction>& wfns,
-                                            RandomBase<FullPrecReal>& rng)
+                                            RandomBase<Real>& rng)
 {
   for (int iw = 0; iw < walkers.size(); ++iw)
   {
@@ -547,7 +547,7 @@ void OneBodyDensityMatrices::implAccumulate(const RefVector<MCPWalker>& walkers,
 void OneBodyDensityMatrices::evaluateMatrix(ParticleSet& pset_target,
                                             TrialWaveFunction& psi_target,
                                             const MCPWalker& walker,
-                                            RandomBase<FullPrecReal>& rng)
+                                            RandomBase<Real>& rng)
 {
   warmupSampling(pset_target, rng);
   // get weight and single particle energy trace data
@@ -723,7 +723,7 @@ inline void OneBodyDensityMatrices::updateBasisD012WithSpin(const Position& r, c
   }
 }
 
-void OneBodyDensityMatrices::warmupSampling(ParticleSet& pset_target, RandomBase<FullPrecReal>& rng)
+void OneBodyDensityMatrices::warmupSampling(ParticleSet& pset_target, RandomBase<Real>& rng)
 {
   if (sampling_ != Sampling::METROPOLIS || warmed_up_)
     return;

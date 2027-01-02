@@ -29,7 +29,6 @@ class StructureFactorEstimator : public OperatorEstBase
 public:
   using QMCT         = QMCTraits;
   using Real         = QMCT::RealType;
-  using FullPrecReal = QMCT::RealType;
   using KPt          = TinyVector<Real, QMCTraits::DIM>;
   using PSPool       = typename ParticleSetPool::PoolType;
 
@@ -51,7 +50,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecReal>& rng) override;
+                  RandomBase<Real>& rng) override;
 
   void normalize(Real invToWgt) override;
 

@@ -31,7 +31,6 @@ class CostFunction;
 class LinearMethod
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
 
   // obtain the range of non-linear parameters
   static void getNonLinearRange(int& first, int& last, const CostFunction& optTarget);
@@ -103,7 +102,7 @@ public:
                                             const Matrix<Real>& B,
                                             const std::vector<bool>& active_params,
                                             std::vector<Real>& ev,
-                                            FullPrecReal tol = FullPrecReal(1e-8),
+                                            Real tol = Real(1e-8),
                                             Real min_c0      = Real(0.1));
 
   //asymmetric EV

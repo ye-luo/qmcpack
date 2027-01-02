@@ -43,9 +43,7 @@ class MagnetizationDensity : public OperatorEstBase
 {
 public:
   using Value              = QMCTraits::ValueType;
-  using FullPrecValue      = QMCTraits::ValueType;
   using Real               = RealAlias<Value>;
-  using FullPrecReal       = RealAlias<FullPrecValue>;
   using Grad               = TinyVector<Value, OHMMS_DIM>;
   using Position           = QMCTraits::PosType;
   using Integrator         = MagnetizationDensityInput::Integrator;
@@ -60,7 +58,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecReal>& rng) override;
+                  RandomBase<Real>& rng) override;
 
   void collect(const RefVector<OperatorEstBase>& operator_estimators) override;
   /**
@@ -146,7 +144,7 @@ private:
   * @param[in] stop end of grid interval
   */
 
-  void generateRandomGrid(std::vector<Real>& sgrid, RandomBase<FullPrecReal>& rng, Real start, Real stop) const;
+  void generateRandomGrid(std::vector<Real>& sgrid, RandomBase<Real>& rng, Real start, Real stop) const;
 
   /**
   * For a given spatial position r and spin component s, this returns the bin for accumulating the observable.

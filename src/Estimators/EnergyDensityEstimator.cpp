@@ -198,7 +198,7 @@ void NEEnergyDensityEstimator::accumulate(const RefVector<MCPWalker>& walkers,
                                           const RefVector<ParticleSet>& psets,
                                           const RefVector<TrialWaveFunction>& wfns,
                                           const RefVector<QMCHamiltonian>& hams,
-                                          RandomBase<FullPrecReal>& rng)
+                                          RandomBase<Real>& rng)
 {
   // Variable population is possible during DMC.
   reduced_local_kinetic_values_.resize(walkers.size());

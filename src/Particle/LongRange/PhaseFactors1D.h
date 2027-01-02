@@ -41,7 +41,7 @@ namespace qmcplusplus
  *  at \f$O(D m_{\max} \cdot \text{MAX\_BATCH})\f$, and enables gather-free contiguous SIMD over
  *  \f$p\f$ in both table construction and \f$k\f$-vector evaluation.
  *
- *  Table construction uses FullPrecReal internally to prevent phase-wrapping loss on unwrapped
+ *  Table construction uses Real internally to prevent phase-wrapping loss on unwrapped
  *  coordinates and recurrence drift over \f$n = 1 \dots m_{\max}\f$ in mixed-precision builds.
  *
  *  @tparam DIM        Spatial dimension (typically QMCTraits::DIM).
@@ -55,16 +55,16 @@ class PhaseFactors1D
   static_assert(MAX_BATCH > 0 && (MAX_BATCH * sizeof(REAL)) % QMC_SIMD_ALIGNMENT == 0,
                 "MAX_BATCH must be a positive multiple of QMC_SIMD_ALIGNMENT / sizeof(REAL)");
 
-  using FullPrecReal = QMCTraits::RealType;
+  using Real = QMCTraits::RealType;
 
 public:
   /** Construct and allocate 1D tables for the given per-dimension Miller bounds and optional twist.
    *  @param mmax_in   Container providing mmax_in[d] for d = 0..DIM-1 (e.g. KContainer::getMMax()).
    *  @param twist_in  Optional twist vector in reduced reciprocal coordinates (default zero).
    */
-  template<typename MVec, typename TwistVec = std::array<FullPrecReal, DIM>>
+  template<typename MVec, typename TwistVec = std::array<Real, DIM>>
   explicit PhaseFactors1D(const MVec& mmax_in, const TwistVec& twist_in = {})
-      : mmax(makeArray<int>(mmax_in)), twist_(makeArray<FullPrecReal>(twist_in))
+      : mmax(makeArray<int>(mmax_in)), twist_(makeArray<Real>(twist_in))
   {
     const int max_m  = *std::max_element(mmax.begin(), mmax.end());
     const size_t len = static_cast<size_t>(2 * max_m + 1) * MAX_BATCH;
@@ -84,24 +84,24 @@ public:
   void compute(const Lattice& lrbox, const VectorSoaContainer<REAL, DIM>& pos_soa, size_t offset, size_t nb)
   {
     assert(nb <= MAX_BATCH);
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal phi[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal c1[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal s1[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal cn[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal sn[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal ct[MAX_BATCH];
-    alignas(QMC_SIMD_ALIGNMENT) FullPrecReal st[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real phi[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real c1[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real s1[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real cn[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real sn[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real ct[MAX_BATCH];
+    alignas(QMC_SIMD_ALIGNMENT) Real st[MAX_BATCH];
 
     for (unsigned d = 0; d < DIM; ++d)
     {
       const int md          = mmax[d];
-      const FullPrecReal td = twist_[d];
+      const Real td = twist_[d];
       REAL* cd              = c.data(d);
       REAL* sd              = s.data(d);
       REAL* c_zero          = cd + static_cast<size_t>(md) * MAX_BATCH;
       REAL* s_zero          = sd + static_cast<size_t>(md) * MAX_BATCH;
 
-      if (md == 0 && td == FullPrecReal(0))
+      if (md == 0 && td == Real(0))
       {
         for (size_t p = 0; p < nb; ++p)
         {
@@ -116,13 +116,13 @@ public:
       for (unsigned a = 0; a < DIM; ++a)
       {
         const REAL* restrict pos_a = pos_soa.data(a) + offset;
-        const FullPrecReal ga      = TWOPI * lrbox.G(a, d);
+        const Real ga      = TWOPI * lrbox.G(a, d);
 #pragma omp simd
         for (size_t p = 0; p < nb; ++p)
-          phi[p] += static_cast<FullPrecReal>(pos_a[p]) * ga;
+          phi[p] += static_cast<Real>(pos_a[p]) * ga;
       }
 
-      if (td == FullPrecReal(0))
+      if (td == Real(0))
       {
         for (size_t p = 0; p < nb; ++p)
         {
@@ -152,7 +152,7 @@ public:
         sn[p] = 0.0;
       }
 
-      if (td == FullPrecReal(0))
+      if (td == Real(0))
       {
         for (int n = 1; n <= md; ++n)
         {
@@ -163,8 +163,8 @@ public:
 #pragma omp simd
           for (size_t p = 0; p < nb; ++p)
           {
-            const FullPrecReal cn_next = cn[p] * c1[p] - sn[p] * s1[p];
-            const FullPrecReal sn_next = cn[p] * s1[p] + sn[p] * c1[p];
+            const Real cn_next = cn[p] * c1[p] - sn[p] * s1[p];
+            const Real sn_next = cn[p] * s1[p] + sn[p] * c1[p];
             cn[p]                      = cn_next;
             sn[p]                      = sn_next;
             c_pos[p]                   = static_cast<REAL>(cn_next);
@@ -185,8 +185,8 @@ public:
 #pragma omp simd
           for (size_t p = 0; p < nb; ++p)
           {
-            const FullPrecReal cn_next = cn[p] * c1[p] - sn[p] * s1[p];
-            const FullPrecReal sn_next = cn[p] * s1[p] + sn[p] * c1[p];
+            const Real cn_next = cn[p] * c1[p] - sn[p] * s1[p];
+            const Real sn_next = cn[p] * s1[p] + sn[p] * c1[p];
             cn[p]                      = cn_next;
             sn[p]                      = sn_next;
             c_pos[p]                   = static_cast<REAL>(cn_next * ct[p] - sn_next * st[p]);
@@ -287,7 +287,7 @@ private:
   /// Maximum integer Miller index |n_d| along each dimension.
   const std::array<int, DIM> mmax;
   /// Twist vector in reduced reciprocal coordinates.
-  const std::array<FullPrecReal, DIM> twist_;
+  const std::array<Real, DIM> twist_;
   /// Cosine tables: c.data(d)[(n + mmax[d]) * MAX_BATCH + p] = cos(n * phi_{p,d}).
   VectorSoaContainer<REAL, DIM> c;
   /// Sine tables: s.data(d)[(n + mmax[d]) * MAX_BATCH + p] = sin(n * phi_{p,d}).

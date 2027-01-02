@@ -63,10 +63,11 @@ public:
 
 } // namespace testing
 
+using Real = QMCTraits::RealType;
+
 TEST_CASE("NonLocalECPotential", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
   using Position     = QMCTraits::PosType;
   using testing::getParticularListener;
 
@@ -167,8 +168,8 @@ TEST_CASE("NonLocalECPotential", "[hamiltonian]")
   UPtr<OperatorBase> nl_ecp2_ptr = nl_ecp.makeClone(elec2, psi2);
   auto& nl_ecp2                  = dynamic_cast<NonLocalECPotential&>(*nl_ecp2_ptr);
 
-  StdRandom<FullPrecReal> rng(10101);
-  StdRandom<FullPrecReal> rng2(10201);
+  StdRandom<Real> rng(10101);
+  StdRandom<Real> rng2(10201);
   nl_ecp.setRandomGenerator(&rng);
   nl_ecp2.setRandomGenerator(&rng2);
 
@@ -320,7 +321,6 @@ struct TmoveV1Result
  */
 TmoveV1Result runTmoveV1(bool batched, bool use_VP)
 {
-  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -342,8 +342,8 @@ TmoveV1Result runTmoveV1(bool batched, bool use_VP)
   UPtr<OperatorBase> nl_ecp2_ptr = nl_ecp.makeClone(elec2, psi2);
   auto& nl_ecp2                  = dynamic_cast<NonLocalECPotential&>(*nl_ecp2_ptr);
 
-  StdRandom<FullPrecReal> rng(kTmoveV1Walker1Seed);
-  StdRandom<FullPrecReal> rng2(kTmoveV1Walker2Seed);
+  StdRandom<Real> rng(kTmoveV1Walker1Seed);
+  StdRandom<Real> rng2(kTmoveV1Walker2Seed);
   nl_ecp.setRandomGenerator(&rng);
   nl_ecp2.setRandomGenerator(&rng2);
 
@@ -413,7 +413,6 @@ namespace
  */
 TmoveV1Result runTmoveV1Ragged(bool batched, bool use_VP)
 {
-  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -442,9 +441,9 @@ TmoveV1Result runTmoveV1Ragged(bool batched, bool use_VP)
   UPtr<OperatorBase> nl_ecp3_ptr = nl_ecp.makeClone(elec3, psi3);
   auto& nl_ecp3                  = dynamic_cast<NonLocalECPotential&>(*nl_ecp3_ptr);
 
-  StdRandom<FullPrecReal> rng(kTmoveV1Walker1Seed);
-  StdRandom<FullPrecReal> rng2(kTmoveV1Walker2Seed);
-  StdRandom<FullPrecReal> rng3(kTmoveV1Walker3Seed);
+  StdRandom<Real> rng(kTmoveV1Walker1Seed);
+  StdRandom<Real> rng2(kTmoveV1Walker2Seed);
+  StdRandom<Real> rng3(kTmoveV1Walker3Seed);
   nl_ecp.setRandomGenerator(&rng);
   nl_ecp2.setRandomGenerator(&rng2);
   nl_ecp3.setRandomGenerator(&rng3);
@@ -525,7 +524,6 @@ namespace
  */
 TmoveV1Result runTmoveV1SingleWalker(bool batched, bool use_VP, const QMCTraits::PosType& elec1_pos, unsigned rng_seed)
 {
-  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -539,7 +537,7 @@ TmoveV1Result runTmoveV1SingleWalker(bool batched, bool use_VP, const QMCTraits:
   NonLocalECPotential nl_ecp(ions, elec, false /*enable_DLA*/, use_VP);
   nl_ecp.addComponent(0, readTmoveV1PPComponent());
 
-  StdRandom<FullPrecReal> rng(rng_seed);
+  StdRandom<Real> rng(rng_seed);
   nl_ecp.setRandomGenerator(&rng);
 
   RefVectorWithLeader<OperatorBase> o_list(nl_ecp, {nl_ecp});
@@ -606,7 +604,6 @@ TEST_CASE("NonLocalECPotential Tmove v1 batched matches serial, single walker", 
 TEST_CASE("NonLocalECPotential mw_evaluate ragged job counts", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
 
   Lattice lattice;
   lattice.BoxBConds = true; // periodic
@@ -691,9 +688,9 @@ TEST_CASE("NonLocalECPotential mw_evaluate ragged job counts", "[hamiltonian]")
   UPtr<OperatorBase> nl_ecp3_ptr = nl_ecp.makeClone(elec3, psi3);
   auto& nl_ecp3                  = dynamic_cast<NonLocalECPotential&>(*nl_ecp3_ptr);
 
-  StdRandom<FullPrecReal> rng(10101);
-  StdRandom<FullPrecReal> rng2(10201);
-  StdRandom<FullPrecReal> rng3(10301);
+  StdRandom<Real> rng(10101);
+  StdRandom<Real> rng2(10201);
+  StdRandom<Real> rng3(10301);
   nl_ecp.setRandomGenerator(&rng);
   nl_ecp2.setRandomGenerator(&rng2);
   nl_ecp3.setRandomGenerator(&rng3);
@@ -743,7 +740,6 @@ TEST_CASE("NonLocalECPotential mw_evaluate ragged job counts", "[hamiltonian]")
 TEST_CASE("NonLocalECPotential mw_evaluate listeners with ragged job counts", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::RealType;
   using testing::getParticularListener;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
@@ -772,9 +768,9 @@ TEST_CASE("NonLocalECPotential mw_evaluate listeners with ragged job counts", "[
   UPtr<OperatorBase> nl_ecp3_ptr = nl_ecp.makeClone(elec3, psi3);
   auto& nl_ecp3                  = dynamic_cast<NonLocalECPotential&>(*nl_ecp3_ptr);
 
-  StdRandom<FullPrecReal> rng(10101);
-  StdRandom<FullPrecReal> rng2(10201);
-  StdRandom<FullPrecReal> rng3(10301);
+  StdRandom<Real> rng(10101);
+  StdRandom<Real> rng2(10201);
+  StdRandom<Real> rng3(10301);
   nl_ecp.setRandomGenerator(&rng);
   nl_ecp2.setRandomGenerator(&rng2);
   nl_ecp3.setRandomGenerator(&rng3);

@@ -26,7 +26,6 @@ class PairCorrelationEstimator : public OperatorEstBase
 public:
   using QMCT         = QMCTraits;
   using Real         = QMCT::RealType;
-  using FullPrecReal = QMCT::RealType;
   using PSPool       = typename ParticleSetPool::PoolType;
 
   /** This is the Constructor called by the application
@@ -55,7 +54,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecReal>& rng) override;
+                  RandomBase<Real>& rng) override;
 
   /** start block entry point
    */

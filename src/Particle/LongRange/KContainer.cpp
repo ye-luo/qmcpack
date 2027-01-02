@@ -33,7 +33,7 @@ int KContainerT<REAL>::getMinusK(int k) const
 
 template<typename REAL>
 void KContainerT<REAL>::updateKLists(const Lattice& lattice,
-                                     FullPrecReal kc,
+                                     Real kc,
                                      unsigned ndim,
                                      const Position& twist,
                                      bool useSphere)
@@ -124,11 +124,11 @@ void KContainerT<REAL>::BuildKLists(const Lattice& lattice,
   TinyVector<int, DIM> kvec;
   std::vector<TinyVector<int, DIM>> kpts_tmp;
   std::vector<Position> kpts_cart_tmp;
-  std::vector<FullPrecReal> ksq_tmp;
+  std::vector<Real> ksq_tmp;
   // reserve the space for memory efficiency
   if (useSphere)
   {
-    const FullPrecReal kcut2 = kcutoff * kcutoff;
+    const Real kcut2 = kcutoff * kcutoff;
     //Loop over guesses for valid k-points.
     for (int i = -mmax[0]; i <= mmax[0]; i++)
     {

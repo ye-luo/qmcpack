@@ -30,14 +30,13 @@ class KContainerT
 {
 public:
   using Real               = REAL;
-  using FullPrecReal       = QMCTraits::RealType;
   static constexpr int DIM = OHMMS_DIM;
   using Position           = typename QMCTypes<Real, DIM>::PosType;
   using Kpts               = std::vector<TinyVector<int, DIM>>;
 
 private:
   /// The cutoff up to which k-vectors are generated.
-  FullPrecReal kcutoff;
+  Real kcutoff;
 
 public:
   const std::vector<TinyVector<int, DIM>>& getKpts() const { return kpts_; }
@@ -45,7 +44,7 @@ public:
   ///get cartesian kpt representation
   const std::vector<Position>& getKptsCart() const { return kpts_cart_; }
   ///get ksqr
-  const std::vector<FullPrecReal>& getKSQ() const { return ksq_; }
+  const std::vector<Real>& getKSQ() const { return ksq_; }
 
   const std::vector<int>& getKShell() const { return kshell; };
 
@@ -64,7 +63,7 @@ public:
    * @param useSphere if true, use the |K|
    */
   void updateKLists(const Lattice& lattice,
-                    FullPrecReal kc,
+                    Real kc,
                     unsigned ndim,
                     const Position& twist = Position(),
                     bool useSphere        = true);
@@ -84,7 +83,7 @@ private:
   /// k-vectors in Cartesian coordinates
   std::vector<Position> kpts_cart_;
   /// k squared at full precision
-  std::vector<FullPrecReal> ksq_;
+  std::vector<Real> ksq_;
   /** Given a k index, return index to -k
    */
   std::vector<int> minusk;

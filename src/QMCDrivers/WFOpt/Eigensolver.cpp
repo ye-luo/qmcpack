@@ -127,7 +127,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Inv(Matrix<Real>& A,
 void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
                                                        const Matrix<Real>& B,
                                                        const std::vector<bool>& active_params,
-                                                       FullPrecReal tol,
+                                                       Real tol,
                                                        std::vector<Real>& eigenvals,
                                                        std::vector<bool>& is_real,
                                                        std::vector<Real>& c0_overlaps,
@@ -141,7 +141,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   assert(B(0, 0) == Real(1));
   assert(static_cast<int>(active_params.size()) == Np);
 
-  if (tol < FullPrecReal(0))
+  if (tol < Real(0))
     throw std::invalid_argument("Subspace eigensolver tolerance must be non-negative");
 
   auto return_trivial = [&]() {
@@ -161,7 +161,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
 
   // Step 1: Identify active parameters (unfrozen and S_ii > 0) and Jacobi scaling s_i = 1 / sqrt(S_ii)
   std::vector<int> active;
-  std::vector<FullPrecReal> scale;
+  std::vector<Real> scale;
   active.reserve(Np);
   scale.reserve(Np);
   int n_requested = 0;
@@ -170,11 +170,11 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
     if (!active_params[i - 1])
       continue;
     ++n_requested;
-    const FullPrecReal sii = static_cast<FullPrecReal>(B(i, i));
-    if (sii > FullPrecReal(0))
+    const Real sii = static_cast<Real>(B(i, i));
+    if (sii > Real(0))
     {
       active.push_back(i);
-      scale.push_back(FullPrecReal(1) / std::sqrt(sii));
+      scale.push_back(Real(1) / std::sqrt(sii));
     }
   }
 
@@ -191,16 +191,16 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   }
 
   // Symmetrized, unit-diagonal scaled overlap block B_hat
-  Matrix<FullPrecReal> B_hat(n_act, n_act);
+  Matrix<Real> B_hat(n_act, n_act);
   for (int a = 0; a < n_act; ++a)
   {
     const int ia = active[a];
-    B_hat(a, a)  = FullPrecReal(1);
+    B_hat(a, a)  = Real(1);
     for (int b = a + 1; b < n_act; ++b)
     {
       const int ib           = active[b];
-      const FullPrecReal val = FullPrecReal(0.5) * scale[a] *
-          (static_cast<FullPrecReal>(B(ia, ib)) + static_cast<FullPrecReal>(B(ib, ia))) * scale[b];
+      const Real val = Real(0.5) * scale[a] *
+          (static_cast<Real>(B(ia, ib)) + static_cast<Real>(B(ib, ia))) * scale[b];
       B_hat(a, b) = val;
       B_hat(b, a) = val;
     }
@@ -213,22 +213,22 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   int n_dim           = n_act;
   int lda             = n_act;
   int ldz             = n_act;
-  FullPrecReal vl     = 0;
-  FullPrecReal vu     = 0;
+  Real vl     = 0;
+  Real vu     = 0;
   int il              = 0;
   int iu              = 0;
-  FullPrecReal abstol = 0;
+  Real abstol = 0;
   int m_found         = 0;
   int info            = 0;
 
-  std::vector<FullPrecReal> w(n_act);
-  Matrix<FullPrecReal> Z(n_act, n_act);
+  std::vector<Real> w(n_act);
+  Matrix<Real> Z(n_act, n_act);
   std::vector<int> isuppz(2 * n_act);
 
   int lwork_unused         = 0;
   int lrwork               = -1;
   int liwork               = -1;
-  FullPrecReal rwork_query = 0;
+  Real rwork_query = 0;
   int iwork_query          = 0;
 
   LAPACK::hevr(jobz, range, uplo, n_dim, B_hat.data(), lda, vl, vu, il, iu, abstol, m_found, w.data(), Z.data(), ldz,
@@ -238,7 +238,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
 
   lrwork = std::max(1, static_cast<int>(rwork_query));
   liwork = std::max(1, iwork_query);
-  std::vector<FullPrecReal> rwork(lrwork);
+  std::vector<Real> rwork(lrwork);
   std::vector<int> iwork(liwork);
 
   LAPACK::hevr(jobz, range, uplo, n_dim, B_hat.data(), lda, vl, vu, il, iu, abstol, m_found, w.data(), Z.data(), ldz,
@@ -246,12 +246,12 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   if (info != 0)
     throw std::runtime_error("Subspace overlap diagonalization failed, dsyevr info = " + std::to_string(info));
 
-  const FullPrecReal lambda_max = w[n_act - 1];
-  const FullPrecReal cutoff     = tol * lambda_max;
+  const Real lambda_max = w[n_act - 1];
+  const Real cutoff     = tol * lambda_max;
   std::vector<int> kept;
   kept.reserve(n_act);
   for (int k = 0; k < n_act; ++k)
-    if (w[k] > FullPrecReal(0) && w[k] >= cutoff)
+    if (w[k] > Real(0) && w[k] >= cutoff)
       kept.push_back(k);
 
   const int r         = static_cast<int>(kept.size());
@@ -259,7 +259,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   {
     ScopedStreamFormat fmt_guard(app_log());
     app_log() << std::scientific << std::setprecision(1);
-    if (lambda_max > FullPrecReal(0))
+    if (lambda_max > Real(0))
     {
       app_log() << "  Subspace overlap modes: kept = " << r << " / " << n_act << ", dropped = " << n_dropped
                 << " (svd_tol = " << tol << ", lambda_min/lambda_max = " << (w[0] / lambda_max);
@@ -286,27 +286,27 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   // Step 3: Construct projection/whitening matrix P (N x M) with M = 1 + r
   // Row k of Z holds Fortran column k (eigenvector for w[k])
   const int M = 1 + r;
-  Matrix<FullPrecReal> P(N, M);
-  P       = FullPrecReal(0);
-  P(0, 0) = FullPrecReal(1);
+  Matrix<Real> P(N, M);
+  P       = Real(0);
+  P(0, 0) = Real(1);
   for (int j = 0; j < r; ++j)
   {
     const int k                   = kept[j];
-    const FullPrecReal inv_sqrt_w = FullPrecReal(1) / std::sqrt(w[k]);
+    const Real inv_sqrt_w = Real(1) / std::sqrt(w[k]);
     for (int a = 0; a < n_act; ++a)
       P(active[a], j + 1) = scale[a] * Z(k, a) * inv_sqrt_w;
   }
 
   // Step 4: Form H_tilde = P^T H P and solve standard non-symmetric eigenproblem via geev
-  Matrix<FullPrecReal> H(N, N);
+  Matrix<Real> H(N, N);
   for (int i = 0; i < N; ++i)
     for (int j = 0; j < N; ++j)
-      H(i, j) = static_cast<FullPrecReal>(A(i, j));
+      H(i, j) = static_cast<Real>(A(i, j));
 
-  Matrix<FullPrecReal> HP(N, M);
+  Matrix<Real> HP(N, M);
   MatrixOperators::product(H, P, HP);
 
-  Matrix<FullPrecReal> H_tilde(M, M);
+  Matrix<Real> H_tilde(M, M);
   MatrixOperators::product_AtB(P, HP, H_tilde);
 
   // Transpose H_tilde for column-major LAPACK::geev
@@ -315,12 +315,12 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   char jl = 'N';
   char jr = 'V';
   int m_dim = M;
-  std::vector<FullPrecReal> alphar(M), alphai(M);
-  FullPrecReal vl_dummy = 0;
+  std::vector<Real> alphar(M), alphai(M);
+  Real vl_dummy = 0;
   int ldvl              = 1;
-  Matrix<FullPrecReal> vr(M, M);
+  Matrix<Real> vr(M, M);
   int lwork             = -1;
-  FullPrecReal work_opt = 0;
+  Real work_opt = 0;
 
   LAPACK::geev(&jl, &jr, &m_dim, H_tilde.data(), &m_dim, alphar.data(), alphai.data(), &vl_dummy, &ldvl, vr.data(),
                &m_dim, &work_opt, &lwork, &info);
@@ -328,7 +328,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
     throw std::runtime_error("Subspace geev workspace query failed, info = " + std::to_string(info));
 
   lwork = std::max(1, static_cast<int>(work_opt));
-  std::vector<FullPrecReal> work(lwork);
+  std::vector<Real> work(lwork);
 
   LAPACK::geev(&jl, &jr, &m_dim, H_tilde.data(), &m_dim, alphar.data(), alphai.data(), &vl_dummy, &ldvl, vr.data(),
                &m_dim, work.data(), &lwork, &info);
@@ -342,16 +342,16 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   for (int k = 0; k < M; ++k)
   {
     eigenvals[k] = static_cast<Real>(alphar[k]);
-    is_real[k]   = (alphai[k] == FullPrecReal(0));
+    is_real[k]   = (alphai[k] == Real(0));
     if (is_real[k])
     {
-      FullPrecReal norm2 = 0;
+      Real norm2 = 0;
       for (int j = 0; j < M; ++j)
         norm2 += vr(k, j) * vr(k, j);
-      const FullPrecReal norm = std::sqrt(norm2);
-      if (norm > FullPrecReal(0))
+      const Real norm = std::sqrt(norm2);
+      if (norm > Real(0))
       {
-        const FullPrecReal inv_norm = FullPrecReal(1) / norm;
+        const Real inv_norm = Real(1) / norm;
         for (int j = 0; j < M; ++j)
           vr(k, j) *= inv_norm;
         c0_overlaps[k] = static_cast<Real>(std::abs(vr(k, 0)));
@@ -368,7 +368,7 @@ void Eigensolver::solveGeneralizedEigenvalues_Subspace(const Matrix<Real>& A,
   }
 
   // Back-project eigenvectors: C^T = vr * P^T (row k is c_k = P * c_tilde_k)
-  Matrix<FullPrecReal> evecs_fp(M, N);
+  Matrix<Real> evecs_fp(M, N);
   MatrixOperators::product_ABt(vr, P, evecs_fp);
 
   eigenvectors.resize(M, N);
