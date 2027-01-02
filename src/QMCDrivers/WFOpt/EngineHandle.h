@@ -28,7 +28,7 @@ public:
   using Real          = QMCTraits::RealType;
   using Value         = QMCTraits::ValueType;
   using FullPrecReal  = QMCTraits::FullPrecRealType;
-  using FullPrecValue = QMCTraits::FullPrecValueType;
+  using FullPrecValue = QMCTraits::ValueType;
 
   virtual ~EngineHandle() = default;
   /** Function for preparing derivative ratio vectors used by optimizer engines

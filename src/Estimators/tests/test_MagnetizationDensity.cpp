@@ -44,7 +44,7 @@ namespace testing
 {
 class MagnetizationDensityTests
 {
-  using WF       = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::FullPrecValueType>;
+  using WF       = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::ValueType>;
   using Position = QMCTraits::PosType;
   using Data     = MagnetizationDensity::Data;
   using Real     = WF::Real;
@@ -226,7 +226,7 @@ TEST_CASE("MagnetizationDensity::gridAssignment", "[estimators]")
 TEST_CASE("MagnetizationDensity::integralAPI", "[estimators]")
 {
   using namespace testing;
-  using WF    = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::FullPrecValueType>;
+  using WF    = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::ValueType>;
   using Real  = WF::Real;
   using Value = WF::Value;
 
@@ -271,7 +271,7 @@ TEST_CASE("MagnetizationDensity::IntegrationTest", "[estimators]")
   //For now, do a small square case.
   const int nelec       = 2;
   const int norb        = 2;
-  using WF              = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::FullPrecValueType>;
+  using WF              = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::ValueType>;
   using Real            = WF::Real;
   using Value           = WF::Value;
   using Grad            = WF::Grad;

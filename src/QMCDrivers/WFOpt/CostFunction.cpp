@@ -910,7 +910,7 @@ CostFunction::Return_rt CostFunction::fillOverlapHamiltonianMatrices(Matrix<Retu
       const Return_t* Dsaved = DerivRecords_[iw];
       for (int pm = 0; pm < numParams; pm++)
       {
-        const FullPrecRealType y = weight * std::norm(static_cast<FullPrecValueType>(Dsaved[pm] - D_avg[pm]));
+        const FullPrecRealType y = weight * std::norm(static_cast<ValueType>(Dsaved[pm] - D_avg[pm]));
         ovl_diag_moments[pm] += y;
         ovl_diag_moments[numParams + pm] += y * y;
       }

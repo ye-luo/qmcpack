@@ -529,7 +529,7 @@ TEST_CASE("PlaneWave twist selection and momentum grid", "[wavefunction][plane_w
     spo->evaluateValue(elec, 0, values);
     const double phase = 2 * M_PI * twists[selected_primitive][0] * elec.R[0][0];
     const double coefficient = (selected_primitive + 1.0) * (spin_index + 1.0);
-    QMCTraits::FullPrecValueType expected_value;
+    QMCTraits::ValueType expected_value;
     copy_with_complex_cast(std::polar(coefficient, phase), expected_value);
     CHECK(values[0] == ValueApprox(expected_value));
 
@@ -539,7 +539,7 @@ TEST_CASE("PlaneWave twist selection and momentum grid", "[wavefunction][plane_w
     SPOSet::ValueVector shifted_values(1);
     spo->evaluateValue(elec, 0, shifted_values);
     const double bloch_phase = dot(elec.getLattice().k_cart(elec.getTwist()), supercell_shift);
-    QMCTraits::FullPrecValueType bloch_factor;
+    QMCTraits::ValueType bloch_factor;
     copy_with_complex_cast(std::polar(1.0, bloch_phase), bloch_factor);
     CHECK(shifted_values[0] == ValueApprox(expected_value * bloch_factor));
   }

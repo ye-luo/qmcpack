@@ -209,9 +209,9 @@ void DescentEngine::prepareStorage(const int num_replicas, const int num_optimiz
 ///
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 void DescentEngine::takeSample(const int replica_id,
-                               const std::vector<FullPrecValueType>& der_rat_samp,
-                               const std::vector<FullPrecValueType>& le_der_samp,
-                               const std::vector<FullPrecValueType>& ls_der_samp,
+                               const std::vector<ValueType>& der_rat_samp,
+                               const std::vector<ValueType>& le_der_samp,
+                               const std::vector<ValueType>& ls_der_samp,
                                ValueType vgs_samp,
                                ValueType weight_samp)
 {
@@ -239,8 +239,8 @@ void DescentEngine::takeSample(const int replica_id,
   {
     for (int i = 0; i < num_optimizables; i++)
     {
-      replica_le_der_samp_[replica_id].at(i) += le_der_samp.at(i + 1) * static_cast<FullPrecValueType>(vgs_samp);
-      replica_der_rat_samp_[replica_id].at(i) += der_rat_samp.at(i + 1) * static_cast<FullPrecValueType>(vgs_samp);
+      replica_le_der_samp_[replica_id].at(i) += le_der_samp.at(i + 1) * static_cast<ValueType>(vgs_samp);
+      replica_der_rat_samp_[replica_id].at(i) += der_rat_samp.at(i + 1) * static_cast<ValueType>(vgs_samp);
     }
   }
   // Excited State Case
@@ -266,16 +266,16 @@ void DescentEngine::takeSample(const int replica_id,
     {
       // Combination of derivative ratios for target function numerator <psi |
       // omega -H | psi>/<psi | psi>
-      replica_numer_der_samp_[replica_id].at(i) += static_cast<FullPrecValueType>(2) *
-          (static_cast<FullPrecValueType>(omega_) * der_rat_samp.at(i + 1) - le_der_samp.at(i + 1)) *
-          static_cast<FullPrecValueType>(vgs_samp);
+      replica_numer_der_samp_[replica_id].at(i) += static_cast<ValueType>(2) *
+          (static_cast<ValueType>(omega_) * der_rat_samp.at(i + 1) - le_der_samp.at(i + 1)) *
+          static_cast<ValueType>(vgs_samp);
 
       // Combination of derivative ratios for target function denominator <psi |
       // (omega -H)^2 | psi>/<psi | psi>
-      replica_denom_der_samp_[replica_id].at(i) += static_cast<FullPrecValueType>(2) *
-          ((static_cast<FullPrecValueType>(omega_) * der_rat_samp.at(i + 1) - le_der_samp.at(i + 1)) *
-           (static_cast<FullPrecValueType>(omega_) * der_rat_samp.at(0) - le_der_samp.at(0))) *
-          static_cast<FullPrecValueType>(vgs_samp);
+      replica_denom_der_samp_[replica_id].at(i) += static_cast<ValueType>(2) *
+          ((static_cast<ValueType>(omega_) * der_rat_samp.at(i + 1) - le_der_samp.at(i + 1)) *
+           (static_cast<ValueType>(omega_) * der_rat_samp.at(0) - le_der_samp.at(0))) *
+          static_cast<ValueType>(vgs_samp);
     }
   }
 }
@@ -423,11 +423,11 @@ void DescentEngine::sample_finish()
     // Ground state case
     if (!engine_target_excited_)
     {
-      avg_le_der_samp_.at(i)  = avg_le_der_samp_.at(i) / static_cast<FullPrecValueType>(w_sum_);
-      avg_der_rat_samp_.at(i) = avg_der_rat_samp_.at(i) / static_cast<FullPrecValueType>(w_sum_);
+      avg_le_der_samp_.at(i)  = avg_le_der_samp_.at(i) / static_cast<ValueType>(w_sum_);
+      avg_der_rat_samp_.at(i) = avg_der_rat_samp_.at(i) / static_cast<ValueType>(w_sum_);
 
-      lderivs_.at(i) = static_cast<FullPrecValueType>(2.0) *
-          (avg_le_der_samp_.at(i) - static_cast<FullPrecValueType>(e_avg_) * avg_der_rat_samp_.at(i));
+      lderivs_.at(i) = static_cast<ValueType>(2.0) *
+          (avg_le_der_samp_.at(i) - static_cast<ValueType>(e_avg_) * avg_der_rat_samp_.at(i));
       if (print_deriv_ == "yes")
       {
         app_log() << "Parameter # " << i << " Hamiltonian term: " << avg_le_der_samp_.at(i) << std::endl;
@@ -438,8 +438,8 @@ void DescentEngine::sample_finish()
     // Excited state case
     else
     {
-      avg_numer_der_samp_.at(i) = avg_numer_der_samp_.at(i) / static_cast<FullPrecValueType>(w_sum_);
-      avg_denom_der_samp_.at(i) = avg_denom_der_samp_.at(i) / static_cast<FullPrecValueType>(w_sum_);
+      avg_numer_der_samp_.at(i) = avg_numer_der_samp_.at(i) / static_cast<ValueType>(w_sum_);
+      avg_denom_der_samp_.at(i) = avg_denom_der_samp_.at(i) / static_cast<ValueType>(w_sum_);
 
       if (print_deriv_ == "yes")
       {
@@ -447,9 +447,9 @@ void DescentEngine::sample_finish()
         app_log() << "Parameter # " << i << " Denom Deriv: " << avg_denom_der_samp_.at(i) << std::endl;
       }
 
-      numer_term1.at(i) = avg_numer_der_samp_.at(i) * static_cast<FullPrecValueType>(denom_avg_);
+      numer_term1.at(i) = avg_numer_der_samp_.at(i) * static_cast<ValueType>(denom_avg_);
 
-      numer_term2.at(i) = avg_denom_der_samp_.at(i) * static_cast<FullPrecValueType>(numer_avg_);
+      numer_term2.at(i) = avg_denom_der_samp_.at(i) * static_cast<ValueType>(numer_avg_);
 
       denom.at(i) = denom_avg_ * denom_avg_;
 

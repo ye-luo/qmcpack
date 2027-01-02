@@ -27,31 +27,30 @@ namespace qmcplusplus
 {
 class DescentEngine
 {
-  using FullPrecValueType = qmcplusplus::QMCTraits::FullPrecValueType;
-  using ValueType         = qmcplusplus::QMCTraits::ValueType;
-  using RealType          = qmcplusplus::QMCTraits::RealType;
-  using FullPrecRealType  = qmcplusplus::QMCTraits::FullPrecRealType;
+  using ValueType        = qmcplusplus::QMCTraits::ValueType;
+  using RealType         = qmcplusplus::QMCTraits::RealType;
+  using FullPrecRealType = qmcplusplus::QMCTraits::FullPrecRealType;
 
 private:
   ///Vector for local energy parameter derivatives
-  std::vector<FullPrecValueType> avg_le_der_samp_;
+  std::vector<ValueType> avg_le_der_samp_;
   ///Vector for local energy parameter derivatives on one thread
-  std::vector<std::vector<FullPrecValueType>> replica_le_der_samp_;
+  std::vector<std::vector<ValueType>> replica_le_der_samp_;
 
   ///Vector for WF parameter derivatives
-  std::vector<FullPrecValueType> avg_der_rat_samp_;
+  std::vector<ValueType> avg_der_rat_samp_;
   ///Vector for WF parameter derivatives on one thread
-  std::vector<std::vector<FullPrecValueType>> replica_der_rat_samp_;
+  std::vector<std::vector<ValueType>> replica_der_rat_samp_;
 
   ///Vector for target function numerator parameter derivatives
-  std::vector<FullPrecValueType> avg_numer_der_samp_;
+  std::vector<ValueType> avg_numer_der_samp_;
   ///Vector for target function numerator parameter derivatives on one thread
-  std::vector<std::vector<FullPrecValueType>> replica_numer_der_samp_;
+  std::vector<std::vector<ValueType>> replica_numer_der_samp_;
 
   ///Vector for target function denominator parameter derivatives
-  std::vector<FullPrecValueType> avg_denom_der_samp_;
+  std::vector<ValueType> avg_denom_der_samp_;
   ///Vector for target function denominator parameter derivatives on one thread
-  std::vector<std::vector<FullPrecValueType>> replica_denom_der_samp_;
+  std::vector<std::vector<ValueType>> replica_denom_der_samp_;
 
   ///Total sum of weights
   ValueType w_sum_;
@@ -266,9 +265,9 @@ public:
   ///
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   void takeSample(const int replica_id,
-                  const std::vector<FullPrecValueType>& der_rat_samp,
-                  const std::vector<FullPrecValueType>& le_der_samp,
-                  const std::vector<FullPrecValueType>& ls_der_samp,
+                  const std::vector<ValueType>& der_rat_samp,
+                  const std::vector<ValueType>& le_der_samp,
+                  const std::vector<ValueType>& ls_der_samp,
                   ValueType vgs_samp,
                   ValueType weight_samp);
 

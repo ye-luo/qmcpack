@@ -21,7 +21,7 @@ TEST_CASE("ConstantSPOSet", "[wavefunction]")
   //For now, do a small square case.
   const int nelec   = 2;
   const int norb    = 2;
-  using WF          = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::FullPrecValueType>;
+  using WF          = WaveFunctionTypes<QMCTraits::ValueType, QMCTraits::ValueType>;
   using Real        = WF::Real;
   using Value       = WF::Value;
   using Grad        = WF::Grad;

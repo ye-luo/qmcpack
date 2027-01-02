@@ -21,8 +21,7 @@
 namespace qmcplusplus
 {
 
-using FullPrecValueType = qmcplusplus::QMCTraits::FullPrecValueType;
-using ValueType         = qmcplusplus::QMCTraits::ValueType;
+using ValueType = qmcplusplus::QMCTraits::ValueType;
 
 ///This provides a basic test of the descent engine's parameter update algorithm
 TEST_CASE("DescentEngine RMSprop update", "[drivers][descent]")

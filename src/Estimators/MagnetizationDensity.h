@@ -43,7 +43,7 @@ class MagnetizationDensity : public OperatorEstBase
 {
 public:
   using Value              = QMCTraits::ValueType;
-  using FullPrecValue      = QMCTraits::FullPrecValueType;
+  using FullPrecValue      = QMCTraits::ValueType;
   using Real               = RealAlias<Value>;
   using FullPrecReal       = RealAlias<FullPrecValue>;
   using Grad               = TinyVector<Value, OHMMS_DIM>;

@@ -18,8 +18,7 @@
 namespace qmcplusplus
 {
 
-using FullPrecValueType = qmcplusplus::QMCTraits::FullPrecValueType;
-using ValueType         = qmcplusplus::QMCTraits::ValueType;
+using ValueType = qmcplusplus::QMCTraits::ValueType;
 
 ///This provides a basic test of constructing an EngineHandle object and checking information in it
 TEST_CASE("EngineHandle construction", "[drivers]")
