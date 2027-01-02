@@ -248,10 +248,8 @@ std::unique_ptr<SPOSet> CompositeSPOSetBuilder::createSPOSetFromXML(xmlNodePtr c
 std::unique_ptr<SPOSet> CompositeSPOSetBuilder::createSPOSet(xmlNodePtr cur, SPOSetInputInfo& input)
 { return createSPOSetFromXML(cur); }
 
-#if !defined(MIXED_PRECISION)
 template class CompositeSPOSet<double>;
 template class CompositeSPOSet<std::complex<double>>;
-#endif
 template class CompositeSPOSet<float>;
 template class CompositeSPOSet<std::complex<float>>;
 

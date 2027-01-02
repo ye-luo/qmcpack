@@ -117,10 +117,8 @@ void ConstantSPOSet<T>::evaluate_notranspose(const ParticleSet& P,
   }
 }
 
-#if !defined(MIXED_PRECISION)
 template class ConstantSPOSet<double>;
 template class ConstantSPOSet<std::complex<double>>;
-#endif
 template class ConstantSPOSet<float>;
 template class ConstantSPOSet<std::complex<float>>;
 

@@ -49,13 +49,8 @@ struct OffloadSwitches
 template<class DiracDet, class SPO_precision>
 void testTrialWaveFunction_diamondC_2x1x1(const int ndelay, const OffloadSwitches& offload_switches)
 {
-#if defined(MIXED_PRECISION)
-  const double grad_precision  = 1e-3;
-  const double ratio_precision = 2e-4;
-#else
   const double grad_precision  = std::is_same<SPO_precision, float_tag>::value ? 1.3e-4 : 1e-8;
   const double ratio_precision = std::is_same<SPO_precision, float_tag>::value ? 2e-4 : 1e-5;
-#endif
   Communicate& c(*OHMMS::Controller);
 
   const DynamicCoordinateKind kind_selected =
@@ -115,13 +110,11 @@ void testTrialWaveFunction_diamondC_2x1x1(const int ndelay, const OffloadSwitche
                <sposet_collection type="einspline" href="diamondC_2x1x1.pwscf.h5" tilematrix="2 0 0 0 1 0 0 0 1" twistnum="0" source="ion" meshfactor="1.5" precision="float" gpu="omptarget">
                  <sposet name="updet" size="2"/>
                </sposet_collection>)XML";
-#ifndef MIXED_PRECISION
   if (std::is_same<SPO_precision, double_tag>::value)
   {
     spo_xml     = std::regex_replace(spo_xml, std::regex("float"), "double");
     spo_omp_xml = std::regex_replace(spo_omp_xml, std::regex("float"), "double");
   }
-#endif
   Libxml2Document doc;
   REQUIRE(doc.parseFromString(offload_switches.spo ? spo_omp_xml : spo_xml));
 

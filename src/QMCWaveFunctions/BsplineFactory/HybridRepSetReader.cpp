@@ -759,7 +759,5 @@ void HybridRepSetReader<ST>::initialize_hybrid_pio_gather(const int spin,
 }
 
 template class HybridRepSetReader<float>;
-#if !defined(QMC_MIXED_PRECISION)
 template class HybridRepSetReader<double>;
-#endif
 } // namespace qmcplusplus

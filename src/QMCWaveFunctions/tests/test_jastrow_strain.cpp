@@ -44,17 +44,10 @@ using ValueType = WaveFunctionComponent::ValueType;
 namespace
 {
 // The stored reference values are central finite differences (step 1e-5, double precision), accurate to about 1e-9.
-#if defined(MIXED_PRECISION)
-constexpr double ref_eps = 1e-3; // the Jastrow factors are evaluated in single precision
-constexpr double ref_mar = 1e-5;
-constexpr double rnd_eps = 1e-5; // all-components vs per-component: rounding level in single precision
-constexpr double rnd_mar = 1e-7;
-#else
 constexpr double ref_eps = 1e-6;
 constexpr double ref_mar = 1e-8;
 constexpr double rnd_eps = 1e-12; // all-components vs per-component: rounding level in double precision
 constexpr double rnd_mar = 1e-15;
-#endif
 
 /// small open-boundary test system: 4 electrons (2 up, 2 down) and 2 ions
 struct StrainSystem

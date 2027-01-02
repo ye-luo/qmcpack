@@ -284,13 +284,6 @@ std::unique_ptr<SPOSet> EinsplineSetBuilder::createSPOSetFromXML(const xmlNodePt
       throw UniformCommunicateError("EinsplineSetBuilder precision must be 'fp32'/'fp64' (or 'single'/'float'/'double'), got '" +
                                     spo_prec + "'.");
   }
-#if defined(MIXED_PRECISION)
-  if (spo_precision == Precision::FP64)
-  {
-    app_log() << "\t  MIXED_PRECISION=1 Overwriting the einspline storage to fp32.\n";
-    spo_precision = Precision::FP32;
-  }
-#endif
   const bool use_single = (spo_precision == Precision::FP32);
   app_summary() << "    Using " << (use_single ? "fp32" : "fp64") << " precision B-spline coefficients."
                 << std::endl;

@@ -265,11 +265,7 @@ TEST_CASE("Hybridrep SPO from HDF diamond_2x1x1", "[wavefunction]")
             << "r = " << r << " dr = " << dr << std::endl;
   app_log() << "abs(r^2 - dr^2) = " << std::abs(r * r - dot(dr, dr))
             << " epsilon = " << std::numeric_limits<double>::epsilon() << std::endl;
-#if defined(MIXED_PRECISION)
-  REQUIRE(std::abs(r * r - dot(dr, dr)) < std::numeric_limits<double>::epsilon() * 1e8);
-#else
   REQUIRE(std::abs(r * r - dot(dr, dr)) < std::numeric_limits<double>::epsilon());
-#endif
 
   /* for vgl
    * In DiracDeterminant, these psiM, dpsiM, and d2psiM 

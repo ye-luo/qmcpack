@@ -286,7 +286,5 @@ void SplineSetReader<ST>::initialize_spline_pio_gather(const int spin,
 }
 
 template class SplineSetReader<float>;
-#if !defined(QMC_MIXED_PRECISION)
 template class SplineSetReader<double>;
-#endif
 } // namespace qmcplusplus

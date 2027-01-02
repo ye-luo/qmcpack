@@ -780,14 +780,8 @@ void test_high_excitation_msd(const std::string& algorithm)
   const LogValue log_ref_init = evalLogComplex(*twf_ref, elec_ref);
   CHECK(log_init == LogComplexApprox(log_ref_init));
 
-#if defined(MIXED_PRECISION)
-  // High-order (6-fold) excitations with large CI weights amplify float rounding across BLAS/GPU backends.
-  const double eps      = 2e-2;
-  const double grad_eps = (algorithm == "adjoint") ? 0.15 : eps;
-#else
   const double eps      = 1e-5;
   const double grad_eps = 1e-5;
-#endif
 
   auto checkGrad = [&](const GradType& a, const GradType& b) {
     for (int d = 0; d < OHMMS_DIM; ++d)

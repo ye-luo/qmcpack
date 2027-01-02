@@ -1353,26 +1353,20 @@ void DiracDeterminantBatched<PL, VT, FPVT>::releaseResource(
 }
 
 template class DiracDeterminantBatched<PlatformKind::OMPTARGET, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminantBatched<PlatformKind::OMPTARGET,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
-#endif
 #if defined(ENABLE_CUDA) && defined(ENABLE_OFFLOAD)
 template class DiracDeterminantBatched<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminantBatched<PlatformKind::CUDA,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
 #endif
-#endif
 #if defined(ENABLE_SYCL) && defined(ENABLE_OFFLOAD)
 template class DiracDeterminantBatched<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminantBatched<PlatformKind::SYCL,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
-#endif
 #endif
 
 } // namespace qmcplusplus

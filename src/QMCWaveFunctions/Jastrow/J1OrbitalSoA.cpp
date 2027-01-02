@@ -158,7 +158,5 @@ void J1OrbitalSoA<T>::mw_evaluateRatios(const RefVectorWithLeader<WaveFunctionCo
 }
 
 template class J1OrbitalSoA<QMCTraits::RealType>;
-#ifndef MIXED_PRECISION
 template class J1OrbitalSoA<float>;
-#endif
 } // namespace qmcplusplus

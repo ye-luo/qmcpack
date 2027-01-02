@@ -927,10 +927,8 @@ void SPOSetT<T>::evaluate_spin(const ParticleSet& P, int iat, ValueVectorT<DPVal
   throw std::runtime_error("Need specialization of " + getClassName() + "::evaluate_spin for double precision.\n");
 }
 
-#if !defined(MIXED_PRECISION)
 template class SPOSetT<double>;
 template class SPOSetT<std::complex<double>>;
-#endif
 template class SPOSetT<float>;
 template class SPOSetT<std::complex<float>>;
 

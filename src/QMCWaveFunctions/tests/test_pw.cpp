@@ -704,11 +704,7 @@ TEST_CASE("PlaneWave tiled SPO from HDF for diamond C", "[wavefunction]")
   SPOSet::GradMatrix gradient_matrix(1, 8);
   SPOSet::HessMatrix hessian_matrix(1, 8);
   spo->evaluate_notranspose(elec, 0, 1, value_matrix, gradient_matrix, hessian_matrix);
-#if defined(MIXED_PRECISION)
-  constexpr double hessian_tolerance = 1e-4;
-#else
   constexpr double hessian_tolerance = 1e-10;
-#endif
   for (int orbital_index = 0; orbital_index < 8; ++orbital_index)
   {
     CHECK(qmcplusplus::isfinite(std::abs(values[orbital_index])));
@@ -917,13 +913,8 @@ struct LiHPlaneWaveFixture
 /** Central finite-difference step and agreement tolerance used by the derivative tests below.
  * Single-precision orbitals need a much larger step, otherwise roundoff of order eps*|f|/h dominates.
  */
-#if defined(MIXED_PRECISION)
-constexpr double fd_step      = 1e-2;
-constexpr double fd_tolerance = 5e-3;
-#else
 constexpr double fd_step      = 1e-4;
 constexpr double fd_tolerance = 1e-6;
-#endif
 
 /// Compare a complex value with a reference using a tolerance relative to the reference magnitude.
 void checkClose(const SPOSet::ValueType& value, const SPOSet::ValueType& reference)

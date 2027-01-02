@@ -189,11 +189,7 @@ void check_staged_coefficients(bool duplex, int distributed_ranks)
 }
 } // namespace
 
-#if defined(QMC_MIXED_PRECISION)
-#define STAGING_TEST_TYPES float
-#else
 #define STAGING_TEST_TYPES float, double
-#endif
 
 TEMPLATE_TEST_CASE("Spline reader stages coefficients without changing them", "[wavefunction][spline_staging]",
                    STAGING_TEST_TYPES)

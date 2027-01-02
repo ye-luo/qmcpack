@@ -277,8 +277,6 @@ public:
 };
 
 extern template class TwoBodyJastrow<QMCTraits::RealType>;
-#ifndef MIXED_PRECISION
 extern template class TwoBodyJastrow<float>;
-#endif
 } // namespace qmcplusplus
 #endif

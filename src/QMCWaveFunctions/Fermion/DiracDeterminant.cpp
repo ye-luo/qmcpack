@@ -748,24 +748,18 @@ std::unique_ptr<DiracDeterminantBase> DiracDeterminant<PL, VT, FPVT>::makeCopy(S
 { return std::make_unique<DiracDeterminant<PL, VT, FPVT>>(phi, FirstIndex, LastIndex, ndelay_, matrix_inverter_kind_); }
 
 template class DiracDeterminant<>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminant<PlatformKind::CPU, ValueAlias<float, QMCTraits::ValueType>, QMCTraits::QTFull::ValueType>;
-#endif
 #if defined(ENABLE_CUDA)
 template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminant<PlatformKind::CUDA,
                                 ValueAlias<float, QMCTraits::ValueType>,
                                 QMCTraits::QTFull::ValueType>;
 #endif
-#endif
 #if defined(ENABLE_SYCL)
 template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 template class DiracDeterminant<PlatformKind::SYCL,
                                 ValueAlias<float, QMCTraits::ValueType>,
                                 QMCTraits::QTFull::ValueType>;
-#endif
 #endif
 
 } // namespace qmcplusplus

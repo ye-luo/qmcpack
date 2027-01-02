@@ -111,11 +111,7 @@ TEST_CASE("kspace jastrow", "[wavefunction]")
   CHECK(logpsi_real == Approx(-4.4088303951));
 
   // Cached accepted/rejected moves must match independent full evaluations.
-#if defined(MIXED_PRECISION)
-  const double tolerance = 1e-5;
-#else
   const double tolerance = 1e-11;
-#endif
   ParticleSet reference(simulation_cell);
   reference.setName("reference");
   reference.create({2, 0});
@@ -468,11 +464,7 @@ TEST_CASE("kspace jastrow combined one-body and two-body pbyp", "[wavefunction]"
   ref_elec.update();
   auto ref_jas = make_jastrow(ref_elec);
 
-#if defined(MIXED_PRECISION)
-  const double tol = 1e-4;
-#else
   const double tol = 1e-10;
-#endif
 
   WaveFunctionComponent::LogGL _log_gl_p5;
   _log_gl_p5.resizeAndReset(elec.getTotalNum());
@@ -666,7 +658,6 @@ TEST_CASE("kspace jastrow combined one-body and two-body pbyp", "[wavefunction]"
     CHECK(std::real(dhpsioverpsi_j2[p]) == Approx(std::real(dhpsioverpsi[nopt_j1 + p])).margin(tol));
   }
 
-#if !defined(MIXED_PRECISION)
   UniqueOptObjRefs ref_opt_objs;
   ref_jas->extractOptimizableObjectRefs(ref_opt_objs);
   const double dh = 1e-6;
@@ -696,7 +687,6 @@ TEST_CASE("kspace jastrow combined one-body and two-body pbyp", "[wavefunction]"
     CHECK(std::real(dlogpsi[p]) == Approx((lp - lm) / (2.0 * dh)).margin(1e-6));
     CHECK(std::real(dhpsioverpsi[p]) == Approx((ke_p - ke_m) / (2.0 * dh)).margin(1e-5));
   }
-#endif
 }
 
 TEST_CASE("kspace jastrow buffer and clone", "[wavefunction]")
@@ -751,11 +741,7 @@ TEST_CASE("kspace jastrow buffer and clone", "[wavefunction]")
   for (OptimizableObject& obj : opt_objs)
     obj.resetParametersExclusive(vars);
 
-#if defined(MIXED_PRECISION)
-  const double tol = 1e-4;
-#else
   const double tol = 1e-10;
-#endif
 
   // Full WFBuffer lifecycle matching QMCUpdateBase:
   // registerData -> allocate -> copyFromBuffer -> evaluateLog -> updateBuffer -> copyFromBuffer -> PbyP -> updateBuffer.
@@ -903,11 +889,7 @@ TEST_CASE("kspace jastrow symmetry modes", "[wavefunction]")
   elec.R[1] = {2.7, 0.4, 1.5};
   elec.update();
 
-#if defined(MIXED_PRECISION)
-  const double tol = 1e-4;
-#else
   const double tol = 1e-10;
-#endif
 
   const auto count_vars = [&](kSpaceJastrow::SymmetryType symm) {
     kSpaceJastrow j(ions, elec, symm, 2.5, "cG1", symm, 2.5, "cG2");
@@ -1017,11 +999,7 @@ TEST_CASE("kspace jastrow partial one-body variable checkout", "[wavefunction]")
   for (OptimizableObject& obj : opt_objs)
     obj.resetParametersExclusive(vars);
 
-#if defined(MIXED_PRECISION)
-  const double tol = 1e-3;
-#else
   const double tol = 1e-7;
-#endif
 
   // Full reference derivatives
   WaveFunctionComponent::LogGL log_gl;
@@ -1183,11 +1161,7 @@ TEST_CASE("kspace jastrow evaluateWeightedDerivRatios", "[wavefunction]")
   };
   REQUIRE(nvars == static_cast<int>(ref_derivs.size()));
 
-#if defined(MIXED_PRECISION)
-  const double tol = 1e-5;
-#else
   const double tol = 1e-10;
-#endif
   for (int p = 0; p < nvars; ++p)
   {
     const double analytic = std::real(dhpsioverpsi[p] - initial[p]);

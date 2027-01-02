@@ -68,8 +68,6 @@ public:
 };
 
 extern template class HybridRepSetReader<float>;
-#if !defined(QMC_MIXED_PRECISION)
 extern template class HybridRepSetReader<double>;
-#endif
 } // namespace qmcplusplus
 #endif

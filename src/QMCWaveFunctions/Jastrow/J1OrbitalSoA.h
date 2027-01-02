@@ -878,8 +878,6 @@ public:
 };
 
 extern template class J1OrbitalSoA<QMCTraits::RealType>;
-#ifndef MIXED_PRECISION
 extern template class J1OrbitalSoA<float>;
-#endif
 } // namespace qmcplusplus
 #endif

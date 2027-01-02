@@ -154,10 +154,8 @@ template<typename T>
 void FakeSPO<T>::applyRotation(const ValueMatrix& rot_mat, bool use_stored_copy)
 {}
 
-#if !defined(MIXED_PRECISION)
 template class FakeSPO<double>;
 template class FakeSPO<std::complex<double>>;
-#endif
 template class FakeSPO<float>;
 template class FakeSPO<std::complex<float>>;
 

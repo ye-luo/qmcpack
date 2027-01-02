@@ -336,26 +336,20 @@ private:
 };
 
 extern template class DiracDeterminant<>;
-#if !defined(MIXED_PRECISION)
 extern template class DiracDeterminant<PlatformKind::CPU,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
-#endif
 #if defined(ENABLE_CUDA)
 extern template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 extern template class DiracDeterminant<PlatformKind::CUDA,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
 #endif
-#endif
 #if defined(ENABLE_SYCL)
 extern template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
-#if !defined(MIXED_PRECISION)
 extern template class DiracDeterminant<PlatformKind::SYCL,
                                        ValueAlias<float, QMCTraits::ValueType>,
                                        QMCTraits::QTFull::ValueType>;
-#endif
 #endif
 
 } // namespace qmcplusplus

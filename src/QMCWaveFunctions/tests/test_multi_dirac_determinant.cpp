@@ -170,11 +170,7 @@ TEST_CASE("MultiDiracDeterminant multi-walker high excitation", "[wavefunction][
   det.createResource(det_res);
   ResourceCollectionTeamLock<MultiDiracDeterminant> mw_det_lock(det_res, det_list);
 
-#if defined(MIXED_PRECISION)
-  const double eps = 5e-2;
-#else
   const double eps = 1e-6;
-#endif
 
   const int nw    = det_list.size();
   const int ndets = det.getNumDets();
@@ -294,11 +290,7 @@ TEST_CASE("MultiDiracDeterminantAdjoint", "[wavefunction]")
     return convertValueToLog(d.getRAdjoint()) + d.getLogValueRefDet();
   };
 
-#if defined(MIXED_PRECISION)
-  const double eps = 5e-3;
-#else
   const double eps = 1e-6;
-#endif
 
   // 1) All-particle gradients/Laplacians match single-particle evalGradFromAdjoint
   ParticleSet::ParticleGradient G_all(4);
@@ -730,11 +722,7 @@ TEST_CASE("MultiDiracDeterminantAdjoint high excitation (n = 8)", "[wavefunction
     return d.getLogValueRefDet() + convertValueToLog(d.getRAdjoint());
   };
 
-#if defined(MIXED_PRECISION)
-  const double eps = 5e-2;
-#else
   const double eps = 1e-6;
-#endif
 
   // Proposed move: check ratio and ratioGrad against fresh evaluateForWalkerMove
   const PosType disp(0.08, -0.06, 0.05);

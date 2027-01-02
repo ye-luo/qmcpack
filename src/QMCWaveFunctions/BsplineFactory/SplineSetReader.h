@@ -64,9 +64,7 @@ public:
 };
 
 extern template class SplineSetReader<float>;
-#if !defined(QMC_MIXED_PRECISION)
 extern template class SplineSetReader<double>;
-#endif
 
 } // namespace qmcplusplus
 #endif

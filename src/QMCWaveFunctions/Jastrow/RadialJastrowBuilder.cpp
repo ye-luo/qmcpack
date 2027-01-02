@@ -517,9 +517,6 @@ std::unique_ptr<WaveFunctionComponent> RadialJastrowBuilder::buildComponent(xmlN
     else
       throw UniformCommunicateError("RadialJastrowBuilder precision must be 'fp32' or 'fp64'.");
   }
-#if defined(MIXED_PRECISION)
-  jastrow_prec = Precision::FP32;
-#endif
   const bool use_fp32 = (jastrow_prec == Precision::FP32);
 
   SpeciesSet& species(targetPtcl.getSpeciesSet());
@@ -534,10 +531,8 @@ std::unique_ptr<WaveFunctionComponent> RadialJastrowBuilder::buildComponent(xmlN
         return createJ1<BsplineFunctor<RealType>, true>(cur);
       else
       {
-#ifndef MIXED_PRECISION
         if (use_fp32)
           return createJ1<BsplineFunctor<float>>(cur);
-#endif
         return createJ1<BsplineFunctor<RealType>>(cur);
       }
     }
@@ -600,18 +595,14 @@ std::unique_ptr<WaveFunctionComponent> RadialJastrowBuilder::buildComponent(xmlN
         }
         app_summary() << "    Running OpenMP offload code path (precision = " << (use_fp32 ? "fp32" : "fp64") << ")."
                       << std::endl;
-#ifndef MIXED_PRECISION
         if (use_fp32)
           return createJ2<BsplineFunctor<float>>(cur, true);
-#endif
         return createJ2<BsplineFunctor<RealType>>(cur, true);
       }
       else
       {
-#ifndef MIXED_PRECISION
         if (use_fp32)
           return createJ2<BsplineFunctor<float>>(cur);
-#endif
         return createJ2<BsplineFunctor<RealType>>(cur);
       }
     }

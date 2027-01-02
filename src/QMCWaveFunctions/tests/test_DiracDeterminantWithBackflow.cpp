@@ -303,11 +303,7 @@ TEST_CASE("DiracDeterminantWithBackflow evaluateLog", "[wavefunction]")
   };
 #endif
 
-#if defined(MIXED_PRECISION)
-  const double ref_eps = 1e-4;
-#else
   const double ref_eps = 1e-5;
-#endif
   CHECK(log_val == LogComplexApprox(ref_log));
   for (int i = 0; i < nat; ++i)
   {
@@ -611,11 +607,7 @@ TEST_CASE("DiracDeterminantWithBackflow evaluateDerivatives", "[wavefunction]")
   };
 #endif
 
-#if defined(MIXED_PRECISION)
-  const double ref_eps = 1e-4;
-#else
   const double ref_eps = 1e-5;
-#endif
   for (int k = 0; k < nvars; ++k)
   {
     CHECK(dlogpsi[k] == ValueApprox(ref_dlogpsi[k]).epsilon(ref_eps));

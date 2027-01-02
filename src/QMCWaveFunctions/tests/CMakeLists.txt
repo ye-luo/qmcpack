@@ -73,10 +73,8 @@ list(APPEND UTEST_INPUT_FILES
     rot_multi_2det_Be_STO.wfnoj.xml)
 
 if(NOT QMC_COMPLEX)
-  set(MO_SRCS test_MO.cpp test_multiquintic_spline.cpp test_cartesian_ao.cpp test_RotatedSPOs_LCAO.cpp)
-  if(NOT QMC_MIXED_PRECISION)
-    set(MO_SRCS ${MO_SRCS} test_soa_cusp_corr.cpp)
-  endif()
+  set(MO_SRCS test_MO.cpp test_multiquintic_spline.cpp test_cartesian_ao.cpp test_RotatedSPOs_LCAO.cpp
+              test_soa_cusp_corr.cpp)
 else()
   set(MO_SRCS test_pyscf_complex_MO.cpp test_MO_spinor.cpp test_LCAOSpinorBuilder.cpp)
 endif()

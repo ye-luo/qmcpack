@@ -437,13 +437,6 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
       else
         throw UniformCommunicateError("SlaterDetBuilder precision must be 'fp32' or 'fp64', got '" + precision + "'.");
     }
-#if defined(MIXED_PRECISION)
-    if (det_prec == Precision::FP64)
-    {
-      app_log() << "      MIXED_PRECISION=1 Overwriting determinant precision to fp32." << std::endl;
-      det_prec = Precision::FP32;
-    }
-#endif
     const bool use_single = (det_prec == Precision::FP32);
     app_summary() << "      Using " << (use_single ? "fp32" : "fp64") << " precision determinant." << std::endl;
 
@@ -516,14 +509,10 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
       }
     };
 
-#if defined(MIXED_PRECISION)
-    adet = make_det_with_precision(QMCTraits::ValueType{});
-#else
     if (use_single)
       adet = make_det_with_precision(ValueAlias<float, QMCTraits::ValueType>{});
     else
       adet = make_det_with_precision(QMCTraits::ValueType{});
-#endif
   }
 
   app_log() << std::endl;

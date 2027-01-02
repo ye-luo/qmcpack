@@ -1330,7 +1330,5 @@ void TwoBodyJastrow<T>::evaluateStrainDerivRatiosAll(
 }
 
 template class TwoBodyJastrow<QMCTraits::RealType>;
-#ifndef MIXED_PRECISION
 template class TwoBodyJastrow<float>;
-#endif
 } // namespace qmcplusplus
