@@ -23,6 +23,7 @@
 #include "TWFGrads.hpp"
 #include "Utilities/RuntimeOptions.h"
 #include <ResourceCollection.h>
+#include <Fermion/MultiSlaterDetAdjoint.h>
 #include <Fermion/MultiSlaterDetTableMethod.h>
 
 using std::string;
@@ -1099,5 +1100,234 @@ TEST_CASE("MultiSlaterDet high-excitation pbyp, buffer, and mw_evaluateRatios", 
   SECTION("table_method") { test_high_excitation_msd("table_method"); }
   SECTION("precomputed_table_method") { test_high_excitation_msd("precomputed_table_method"); }
   SECTION("adjoint") { test_high_excitation_msd("adjoint"); }
+}
+
+TEST_CASE("MultiSlaterDet SPOSet ownership and deduplication", "[wavefunction]")
+{
+  Communicate& c(*OHMMS::Controller);
+
+  auto run_ownership_test = [&](const std::string& algorithm) {
+    ParticleSetPool ptcl(c);
+    const RealType L = 6.0;
+    Lattice lattice;
+    lattice.R         = {L, 0.0, 0.0, 0.0, L, 0.0, 0.0, 0.0, L};
+    lattice.BoxBConds = {1, 1, 1};
+    lattice.reset();
+    ptcl.createSimulationCellByLattice(lattice);
+
+    auto elec_uptr     = std::make_unique<ParticleSet>(ptcl.getSimulationCell());
+    ParticleSet& elec_ = *elec_uptr;
+    elec_.setName("e");
+    // ROHF-like unequal spin populations: 3 up, 2 down
+    elec_.create({3, 2});
+    elec_.R[0] = {0.4, 0.7, 1.1};
+    elec_.R[1] = {1.8, 0.3, 2.5};
+    elec_.R[2] = {3.2, 1.9, 0.6};
+    elec_.R[3] = {0.9, 1.5, 2.2};
+    elec_.R[4] = {2.6, 0.8, 3.9};
+
+    SpeciesSet& tspecies       = elec_.getSpeciesSet();
+    int upIdx                  = tspecies.addSpecies("u");
+    int downIdx                = tspecies.addSpecies("d");
+    int massIdx                = tspecies.addAttribute("mass");
+    tspecies(massIdx, upIdx)   = 1.0;
+    tspecies(massIdx, downIdx) = 1.0;
+    elec_.resetGroups();
+    ptcl.addParticleSet(std::move(elec_uptr));
+
+    auto get_phi_ptr = [&](const MultiSlaterDetBase& msd, int id) -> const SPOSet* {
+      if (algorithm == "adjoint")
+        return &static_cast<const MultiSlaterDetAdjoint&>(msd).getDet(id).getPhi();
+      return &static_cast<const MultiSlaterDetTableMethod&>(msd).getDet(id).getPhi();
+    };
+
+    SECTION("shared SPOSet (spo_up == spo_dn)")
+    {
+      const std::string wf_xml = R"(<wavefunction name="psi0" target="e">
+        <sposet_collection type="free">
+          <sposet name="spo-ud" size="5"/>
+        </sposet_collection>
+        <determinantset>
+          <multideterminant optimize="no" spo_up="spo-ud" spo_dn="spo-ud" algorithm=")" +
+          algorithm + R"(">
+            <detlist size="2" type="DETS" nca="0" ncb="0" nea="3" neb="2" nstates="5" cutoff="1e-20">
+              <ci id="CI_0" coeff="0.85" occ0="11100" occ1="11000"/>
+              <ci id="CI_1" coeff="0.15" occ0="11010" occ1="10100"/>
+            </detlist>
+          </multideterminant>
+        </determinantset>
+      </wavefunction>)";
+
+      Libxml2Document doc;
+      REQUIRE(doc.parseFromString(wf_xml));
+      WaveFunctionFactory wf_factory(elec_, ptcl.getPool(), c);
+      RuntimeOptions runtime_options;
+      auto twf_ptr = wf_factory.buildTWF(doc.getRoot(), runtime_options);
+      REQUIRE(twf_ptr != nullptr);
+
+      auto msds = twf_ptr->findMSD();
+      REQUIRE(msds.size() == 1);
+      const MultiSlaterDetBase& msd = msds[0];
+      CHECK(msd.getNumSPOSets() == 1);
+      CHECK_FALSE(msd.isOptimizable());
+      CHECK(get_phi_ptr(msd, 0) == get_phi_ptr(msd, 1));
+
+      ParticleSet elec_clone(elec_);
+      auto twf_clone = twf_ptr->makeClone(elec_clone);
+      auto msds_clone = twf_clone->findMSD();
+      REQUIRE(msds_clone.size() == 1);
+      const MultiSlaterDetBase& msd_clone = msds_clone[0];
+      CHECK(msd_clone.getNumSPOSets() == 1);
+      CHECK(get_phi_ptr(msd_clone, 0) == get_phi_ptr(msd_clone, 1));
+      CHECK(get_phi_ptr(msd_clone, 0) != get_phi_ptr(msd, 0));
+
+      elec_.update();
+      elec_clone.update();
+      twf_ptr->evaluateLog(elec_);
+      twf_clone->evaluateLog(elec_clone);
+      CHECK(twf_clone->getLogPsi() == Approx(twf_ptr->getLogPsi()));
+      CHECK(twf_clone->getPhase() == Approx(twf_ptr->getPhase()));
+    }
+
+    SECTION("distinct SPOSets (spo_up != spo_dn)")
+    {
+      const std::string wf_xml = R"(<wavefunction name="psi0" target="e">
+        <sposet_collection type="free">
+          <sposet name="spo-up" size="5"/>
+          <sposet name="spo-dn" size="5"/>
+        </sposet_collection>
+        <determinantset>
+          <multideterminant optimize="yes" spo_up="spo-up" spo_dn="spo-dn" algorithm=")" +
+          algorithm + R"(">
+            <detlist size="2" type="DETS" nca="0" ncb="0" nea="3" neb="2" nstates="5" cutoff="1e-20">
+              <ci id="CI_0" coeff="0.85" occ0="11100" occ1="11000"/>
+              <ci id="CI_1" coeff="0.15" occ0="11010" occ1="10100"/>
+            </detlist>
+          </multideterminant>
+        </determinantset>
+      </wavefunction>)";
+
+      Libxml2Document doc;
+      REQUIRE(doc.parseFromString(wf_xml));
+      WaveFunctionFactory wf_factory(elec_, ptcl.getPool(), c);
+      RuntimeOptions runtime_options;
+      auto twf_ptr = wf_factory.buildTWF(doc.getRoot(), runtime_options);
+      REQUIRE(twf_ptr != nullptr);
+
+      auto msds = twf_ptr->findMSD();
+      REQUIRE(msds.size() == 1);
+      const MultiSlaterDetBase& msd = msds[0];
+      CHECK(msd.getNumSPOSets() == 2);
+      CHECK(msd.isOptimizable());
+      CHECK(get_phi_ptr(msd, 0) != get_phi_ptr(msd, 1));
+
+      ParticleSet elec_clone(elec_);
+      auto twf_clone  = twf_ptr->makeClone(elec_clone);
+      auto msds_clone = twf_clone->findMSD();
+      REQUIRE(msds_clone.size() == 1);
+      const MultiSlaterDetBase& msd_clone = msds_clone[0];
+      CHECK(msd_clone.getNumSPOSets() == 2);
+      CHECK(get_phi_ptr(msd_clone, 0) != get_phi_ptr(msd_clone, 1));
+      CHECK(get_phi_ptr(msd_clone, 0) != get_phi_ptr(msd, 0));
+      CHECK(get_phi_ptr(msd_clone, 1) != get_phi_ptr(msd, 1));
+    }
+  };
+
+  SECTION("precomputed_table_method") { run_ownership_test("precomputed_table_method"); }
+  SECTION("adjoint") { run_ownership_test("adjoint"); }
+
+#ifndef QMC_COMPLEX
+  SECTION("shared RotatedSPOs unions active rotation pairs across spin groups")
+  {
+    auto run_shared_rot_test = [&](const std::string& algorithm) {
+      ParticleSetPool ptcl(c);
+      auto ions_uptr    = std::make_unique<ParticleSet>(ptcl.getSimulationCell());
+      ParticleSet& ions = *ions_uptr;
+      ions.setName("ion0");
+      ions.create({4});
+      ions.R[0] = {0.0, 0.0, 0.0};
+      ions.R[1] = {0.0, 0.0, 1.4};
+      ions.R[2] = {0.0, 1.4, 0.0};
+      ions.R[3] = {0.0, 1.4, 1.4};
+      SpeciesSet& ispecies = ions.getSpeciesSet();
+      ispecies.addSpecies("H");
+      ions.resetGroups();
+      ptcl.addParticleSet(std::move(ions_uptr));
+
+      auto elec_uptr    = std::make_unique<ParticleSet>(ptcl.getSimulationCell());
+      ParticleSet& elec = *elec_uptr;
+      elec.setName("e");
+      // ROHF-like: 2 up, 1 down with 4 orbitals
+      elec.create({2, 1});
+      elec.R[0] = {0.2, 0.3, 0.1};
+      elec.R[1] = {-0.1, 0.4, 1.2};
+      elec.R[2] = {0.3, 1.1, 0.2};
+      SpeciesSet& espec       = elec.getSpeciesSet();
+      int upIdx               = espec.addSpecies("u");
+      int dnIdx               = espec.addSpecies("d");
+      int massIdx             = espec.addAttribute("mass");
+      espec(massIdx, upIdx)   = 1.0;
+      espec(massIdx, dnIdx)   = 1.0;
+      elec.resetGroups();
+      ptcl.addParticleSet(std::move(elec_uptr));
+
+      // Single reference det: up active={(0,2),(0,3),(1,2),(1,3)}, dn active={(0,1),(0,2),(0,3)}
+      // Union = 5 active pairs (only (2,3) is virtual-virtual in both spin groups)
+      const std::string wf_xml = R"(<wavefunction name="psi0" target="e">
+        <sposet_collection type="MolecularOrbital" name="LCAOBSet" source="ion0" transform="yes">
+          <basisset name="LCAOBSet">
+            <atomicBasisSet name="Gaussian" angular="cartesian" type="Gaussian" elementType="H" normalized="no">
+              <grid type="log" ri="1.e-6" rf="1.e2" npts="1001"/>
+              <basisGroup rid="H00" n="0" l="0" type="Gaussian">
+                <radfunc exponent="3.425250900000e+00" contraction="1.543289672950e-01"/>
+                <radfunc exponent="6.239137000000e-01" contraction="5.353281422820e-01"/>
+                <radfunc exponent="1.688554000000e-01" contraction="4.446345421850e-01"/>
+              </basisGroup>
+            </atomicBasisSet>
+          </basisset>
+          <sposet basisset="LCAOBSet" name="spo-ud" size="4" optimize="yes">
+            <occupation mode="ground"/>
+            <coefficient size="4" id="detC">
+              5.04668000000000e-01  4.50114000000000e-01  3.58423000000000e-01  1.26449000000000e-01
+             -2.40452000000000e-01 -3.20413000000000e-01  4.66777000000000e-01  7.03549000000000e-01
+              8.80080000000000e-02 -5.04842000000000e-01  8.07522000000000e-01 -7.19301000000000e-01
+              1.03323500000000e+00 -8.77213000000000e-01 -3.90492000000000e-01  2.12318000000000e-01
+            </coefficient>
+            <opt_vars size="5">
+              0.1 0.0 0.0 0.0 0.0
+            </opt_vars>
+          </sposet>
+        </sposet_collection>
+        <determinantset>
+          <multideterminant optimize="no" spo_up="spo-ud" spo_dn="spo-ud" algorithm=")" +
+          algorithm + R"(">
+            <detlist size="1" type="DETS" nca="0" ncb="0" nea="2" neb="1" nstates="4" cutoff="1e-20">
+              <ci id="CI_0" coeff="1.0" occ0="1100" occ1="1000"/>
+            </detlist>
+          </multideterminant>
+        </determinantset>
+      </wavefunction>)";
+
+      Libxml2Document doc;
+      REQUIRE(doc.parseFromString(wf_xml));
+      WaveFunctionFactory wf_factory(elec, ptcl.getPool(), c);
+      RuntimeOptions runtime_options;
+      auto twf_ptr = wf_factory.buildTWF(doc.getRoot(), runtime_options);
+      REQUIRE(twf_ptr != nullptr);
+
+      auto msds = twf_ptr->findMSD();
+      REQUIRE(msds.size() == 1);
+      CHECK(msds[0].get().getNumSPOSets() == 1);
+      CHECK(msds[0].get().isOptimizable());
+
+      OptVariables active;
+      twf_ptr->checkInVariables(active);
+      CHECK(active.size() == 5);
+    };
+
+    SECTION("precomputed_table_method") { run_shared_rot_test("precomputed_table_method"); }
+    SECTION("adjoint") { run_shared_rot_test("adjoint"); }
+  }
+#endif
 }
 } // namespace qmcplusplus
