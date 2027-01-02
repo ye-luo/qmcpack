@@ -7,8 +7,7 @@ function(ADD_LABELS_FOR_TESTS TEST_NAMES)
   set(TEST_LABELS_TEMP "")
   set(SUCCESS FALSE)
   execute_process(
-    COMMAND ${Python3_EXECUTABLE} ${qmcpack_SOURCE_DIR}/tests/scripts/test_labels.py "${TEST_NAMES}"
-            ${QMC_COMPLEX} ${QMC_MIXED_PRECISION}
+    COMMAND ${Python3_EXECUTABLE} ${qmcpack_SOURCE_DIR}/tests/scripts/test_labels.py "${TEST_NAMES}" ${QMC_COMPLEX}
     OUTPUT_VARIABLE TEST_LABELS_TEMP
     RESULT_VARIABLE SUCCESS
     OUTPUT_STRIP_TRAILING_WHITESPACE)

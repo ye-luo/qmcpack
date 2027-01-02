@@ -77,10 +77,6 @@ else()
   # Set prefetch flag
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -qopt-prefetch")
 
-  if(MIXED_PRECISION)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -prec-sqrt")
-  endif()
-
   #check if -ftz is accepted
   check_cxx_compiler_flag("${CMAKE_CXX_FLAGS} -ftz" INTEL_FTZ)
   if(INTEL_FTZ)

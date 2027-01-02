@@ -40,13 +40,7 @@ struct RuntimeOptions
             false
 #endif
             ),
-        precision(
-#ifdef MIXED_PRECISION
-            Precision::FP32
-#else
-            Precision::FP64
-#endif
-        )
+        precision(Precision::FP64)
   {}
 };
 

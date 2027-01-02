@@ -194,11 +194,7 @@ TEST_CASE("ProjectData::TestDriverVersion", "[ohmmsapp]")
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(xml_input));
     proj.put(doc.getRoot());
-#ifdef MIXED_PRECISION
-    CHECK(proj.getRuntimeOptions().precision == Precision::FP32);
-#else
     CHECK(proj.getRuntimeOptions().precision == Precision::FP64);
-#endif
   }
   SECTION("global precision bad value")
   {
@@ -223,11 +219,7 @@ TEST_CASE("ProjectData::TestIsComplex", "[ohmmsapp]")
 #else
   REQUIRE(!proj.isComplex());
 #endif
-#ifdef MIXED_PRECISION
-  REQUIRE(proj.getRuntimeOptions().precision == Precision::FP32);
-#else
   REQUIRE(proj.getRuntimeOptions().precision == Precision::FP64);
-#endif
 }
 
 } // namespace qmcplusplus

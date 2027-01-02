@@ -284,22 +284,10 @@ def create_label_sets():
         None
     # end if
 
-    # mixed precision specific (but general otherwise)
-    if mixed:
-        abort |= set(
-            [
-                "short-diamondC_1x1x1_pp-sd_jas-vmc-energydensity_cell",
-                "short-diamondC_1x1x1_pp-sd_jas-vmc-energydensity_voronoi",
-                "short-LiH_dimer_ae-vmc_hf_noj_estimator_energydensity_voronoi",
-                "short-LiH_pp-sd_lcao_hf_jas-vmc-spindensity",
-            ]
-        )
-    # end if
-
     # finer details based on build
 
     # AoS issues
-    if aos and cpu and real and full:
+    if aos and cpu and real:
         abort |= set(
             [
                 "short-c_no-hf_vmc-4-4",
@@ -312,13 +300,7 @@ def create_label_sets():
                 "short-LiH_ae-sd_lcao_hf_qp_noj-vmc",  # energy fails
             ]
         )
-    elif aos and cpu and real and mixed:
-        definite_stat_fail |= set(
-            [
-                "short-c_no-sj_dmc",  # variance fails
-            ]
-        )
-    elif aos and cpu and comp and full or aos and cpu and comp and mixed or aos and gpu and real and full or aos and gpu and real and mixed or aos and gpu and comp and full or aos and gpu and comp and mixed:
+    elif aos and cpu and comp or aos and gpu and real or aos and gpu and comp:
         None
     # end if
 
@@ -332,7 +314,7 @@ def create_label_sets():
             ]
         )
     # end if
-    if soa and cpu and real and full:
+    if soa and cpu and real:
         check_fail |= set(
             [
                 "short-diamondC_2x1x1_pp-sd_lcao_jas-vmc",  # ionion fails
@@ -344,13 +326,7 @@ def create_label_sets():
                 "long-diamondC_1x1x1_pp-sd_jas-vmc_dmc_allp",
             ]
         )
-    elif soa and cpu and real and mixed:
-        check_fail |= set(
-            [
-                "short-diamondC_2x1x1_pp-sd_lcao_jas-vmc",  # ionion fails
-            ]
-        )
-    elif soa and cpu and comp and full or soa and cpu and comp and mixed or soa and gpu and real and full or soa and gpu and real and mixed or soa and gpu and comp and full or soa and gpu and comp and mixed:
+    elif soa and cpu and comp or soa and gpu and real or soa and gpu and comp:
         None
     # end if
 
@@ -489,17 +465,14 @@ def check_positive_label_sets(positive_label_sets):
 
 # extract test name and build flags from args
 try:
-    full_test_list, qmc_complex, qmc_mixed = sys.argv[1:]
+    full_test_list, qmc_complex = sys.argv[1:]
     qmc_complex = qmc_complex == "1"
-    qmc_mixed = qmc_mixed == "1"
     cpu = True
     gpu = False  # was used for QMC_CUDA which has been removed from the codebase.
     aos = False
     soa = True
     real = not qmc_complex
     comp = qmc_complex
-    full = not qmc_mixed
-    mixed = qmc_mixed
 except:
     error("command line args: " + str(sys.argv))
 # end try

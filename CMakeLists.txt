@@ -144,13 +144,13 @@ endif()
 #--------------------------------------------------------------------
 message(STATUS "Defining the float point precision")
 #--------------------------------------------------------------------
-option(QMC_MIXED_PRECISION "Enable/disable mixed precision" OFF)
 if(QMC_MIXED_PRECISION)
-  set(OHMMS_PRECISION float)
-  set(MIXED_PRECISION ON)
-else(QMC_MIXED_PRECISION)
-  set(OHMMS_PRECISION double)
-endif(QMC_MIXED_PRECISION)
+  message(
+    FATAL_ERROR
+      "QMC_MIXED_PRECISION build option has been removed. Use the runtime <parameter name=\"precision\">fp32</parameter> in <project> instead."
+  )
+endif()
+set(OHMMS_PRECISION double)
 message("   Base precision = ${OHMMS_PRECISION}")
 message("   Full precision = ${OHMMS_PRECISION_FULL}")
 
