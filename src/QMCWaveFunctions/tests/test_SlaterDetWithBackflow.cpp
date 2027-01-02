@@ -38,8 +38,8 @@ namespace
 {
 using Real          = QMCTraits::RealType;
 using Value         = QMCTraits::ValueType;
-using FullPrecReal  = QMCTraits::QTFull::RealType;
-using FullPrecValue = QMCTraits::QTFull::ValueType;
+using FullPrecReal  = QMCTraits::RealType;
+using FullPrecValue = QMCTraits::ValueType;
 using Pos           = QMCTraits::PosType;
 using Grad          = QMCTraits::GradType;
 using LogValue      = WaveFunctionComponent::LogValue;

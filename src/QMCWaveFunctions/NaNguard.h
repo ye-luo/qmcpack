@@ -20,7 +20,7 @@ namespace qmcplusplus
 
 class NaNguard
 {
-  using PsiValue = QMCTraits::QTFull::ValueType;
+  using PsiValue = QMCTraits::ValueType;
   using GradType = QMCTraits::GradType;
 
 public:

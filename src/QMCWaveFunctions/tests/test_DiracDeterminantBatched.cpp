@@ -30,13 +30,13 @@ using Value    = QMCTraits::ValueType;
 using Complex  = QMCTraits::ComplexType;
 using Pos      = QMCTraits::PosType;
 using Grad     = QMCTraits::GradType;
-using LogValue = std::complex<QMCTraits::QTFull::RealType>;
-using PsiValue = QMCTraits::QTFull::ValueType;
+using LogValue = std::complex<QMCTraits::RealType>;
+using PsiValue = QMCTraits::ValueType;
 
 template<PlatformKind PL>
 void test_DiracDeterminantBatched_first()
 {
-  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::QTFull::ValueType>;
+  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::ValueType>;
   const int norb = 3;
   auto spo_init  = std::make_unique<FakeSPO<Value>>(norb);
   Det ddb(*spo_init, 0, norb);
@@ -138,7 +138,7 @@ TEST_CASE("DiracDeterminantBatched_first", "[wavefunction][fermion]")
 template<PlatformKind PL>
 void test_DiracDeterminantBatched_second()
 {
-  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::QTFull::ValueType>;
+  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::ValueType>;
   const int norb = 4;
   auto spo_init  = std::make_unique<FakeSPO<Value>>(norb);
   Det ddb(*spo_init, 0, norb);
@@ -272,7 +272,7 @@ TEST_CASE("DiracDeterminantBatched_second", "[wavefunction][fermion]")
 template<PlatformKind PL>
 void test_DiracDeterminantBatched_delayed_update(int delay_rank, DetMatInvertor matrix_inverter_kind)
 {
-  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::QTFull::ValueType>;
+  using Det      = DiracDeterminantBatched<PL, Value, QMCTraits::ValueType>;
   const int norb = 4;
   auto spo_init  = std::make_unique<FakeSPO<Value>>(norb);
   Det ddc(*spo_init, 0, norb, delay_rank, matrix_inverter_kind);
@@ -556,7 +556,7 @@ void test_DiracDeterminantBatched_spinor_update(const int delay_rank, DetMatInve
 
   auto spinor_set = std::make_unique<SpinorSet>("free_orb_spinor", std::move(spo_up), std::move(spo_dn));
 
-  using Det   = DiracDeterminantBatched<PL, Value, QMCTraits::QTFull::ValueType>;
+  using Det   = DiracDeterminantBatched<PL, Value, QMCTraits::ValueType>;
   auto dd_ptr = std::make_unique<Det>(*spinor_set, 0, nelec, delay_rank, matrix_inverter_kind);
   app_log() << " nelec=" << nelec << std::endl;
 
@@ -893,8 +893,8 @@ TEST_CASE("DiracDeterminantBatched_spinor_update", "[wavefunction][fermion]")
 TEST_CASE("DiracDeterminantBatched_FP32_vs_FP64", "[wavefunction][fermion]")
 {
   using SPValue = ValueAlias<float, Value>;
-  using DetDP   = DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::QTFull::ValueType>;
-  using DetSP   = DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::QTFull::ValueType>;
+  using DetDP   = DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::ValueType>;
+  using DetSP   = DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::ValueType>;
 
   const int norb = 3;
   for (const int delay_rank : {1, 2})

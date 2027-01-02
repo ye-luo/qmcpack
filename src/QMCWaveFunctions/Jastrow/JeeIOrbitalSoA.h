@@ -134,14 +134,14 @@ class JeeIOrbitalSoA : public WaveFunctionComponent
   void buildUniqueFunctorLookup();
 
   /// Accumulate cached @c dUat and @c d2Uat into @p G and @p L, and return \f$ \ln J_3 = -\tfrac{1}{2}\sum_j U_{\text{at}}[j] \f$.
-  QTFull::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const
+  QTBase::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const
   {
     for (int iat = 0; iat < Nelec; ++iat)
     {
       G[iat] += dUat[iat];
       L[iat] += d2Uat[iat];
     }
-    return -0.5 * simd::accumulate_n(Uat.data(), Nelec, QTFull::RealType());
+    return -0.5 * simd::accumulate_n(Uat.data(), Nelec, QTBase::RealType());
   }
 
 public:

@@ -176,7 +176,7 @@ WaveFunctionComponent::PsiValue MultiSlaterDetTableMethod::evalGrad_impl(Particl
 
   PsiValue psi(0);
   // enforce full precision reduction due to numerical sensitivity
-  QTFull::GradType g_sum;
+  QTBase::GradType g_sum;
   for (size_t i = 0; i < Dets[det_id]->getNumDets(); i++)
   {
     psi += detValues0[i] * C_otherDs[det_id][i];

@@ -28,7 +28,7 @@ using std::string;
 namespace qmcplusplus
 {
 using RealType = QMCTraits::RealType;
-using LogValue = std::complex<QMCTraits::QTFull::RealType>;
+using LogValue = std::complex<QMCTraits::RealType>;
 
 TEST_CASE("lattice gaussian", "[wavefunction]")
 {

@@ -32,9 +32,9 @@
 namespace qmcplusplus
 {
 #if defined(ENABLE_CUDA)
-using DiracDet = DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+using DiracDet = DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::ValueType>;
 #elif defined(ENABLE_SYCL)
-using DiracDet = DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+using DiracDet = DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::ValueType>;
 #else
 using DiracDet = DiracDeterminant<>;
 #endif

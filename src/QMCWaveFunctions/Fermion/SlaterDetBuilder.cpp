@@ -451,7 +451,7 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
         {
           app_summary() << "      Running on a GPU via CUDA/HIP acceleration and OpenMP offload." << std::endl;
           return std::make_unique<
-              DiracDeterminantBatched<PlatformKind::CUDA, DetVT, QMCTraits::QTFull::ValueType>>(psi_ref, firstIndex,
+              DiracDeterminantBatched<PlatformKind::CUDA, DetVT, QMCTraits::ValueType>>(psi_ref, firstIndex,
                                                                                                 lastIndex, delay_rank,
                                                                                                 matrix_inverter_kind);
         }
@@ -462,7 +462,7 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
         {
           app_summary() << "      Running on a GPU via SYCL acceleration and OpenMP offload." << std::endl;
           return std::make_unique<
-              DiracDeterminantBatched<PlatformKind::SYCL, DetVT, QMCTraits::QTFull::ValueType>>(psi_ref, firstIndex,
+              DiracDeterminantBatched<PlatformKind::SYCL, DetVT, QMCTraits::ValueType>>(psi_ref, firstIndex,
                                                                                                 lastIndex, delay_rank,
                                                                                                 matrix_inverter_kind);
         }
@@ -477,7 +477,7 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
           app_summary() << "      Running OpenMP offload code path on a CPU. " << std::endl;
 #endif
           return std::make_unique<
-              DiracDeterminantBatched<PlatformKind::OMPTARGET, DetVT, QMCTraits::QTFull::ValueType>>(
+              DiracDeterminantBatched<PlatformKind::OMPTARGET, DetVT, QMCTraits::ValueType>>(
               psi_ref, firstIndex, lastIndex, delay_rank, matrix_inverter_kind);
         }
       }
@@ -489,21 +489,21 @@ std::unique_ptr<DiracDeterminantBase> SlaterDetBuilder::putDeterminant(
         else if (CPUOMPTargetVendorSelector::selectPlatform(useGPU) == PlatformKind::CUDA)
         {
           app_summary() << "      Running on a GPU via CUDA/HIP acceleration." << std::endl;
-          return std::make_unique<DiracDeterminant<PlatformKind::CUDA, DetVT, QMCTraits::QTFull::ValueType>>(
+          return std::make_unique<DiracDeterminant<PlatformKind::CUDA, DetVT, QMCTraits::ValueType>>(
               psi_ref, firstIndex, lastIndex, delay_rank, matrix_inverter_kind);
         }
 #elif defined(ENABLE_SYCL)
         else if (CPUOMPTargetVendorSelector::selectPlatform(useGPU) == PlatformKind::SYCL)
         {
           app_summary() << "      Running on a GPU via SYCL acceleration." << std::endl;
-          return std::make_unique<DiracDeterminant<PlatformKind::SYCL, DetVT, QMCTraits::QTFull::ValueType>>(
+          return std::make_unique<DiracDeterminant<PlatformKind::SYCL, DetVT, QMCTraits::ValueType>>(
               psi_ref, firstIndex, lastIndex, delay_rank, matrix_inverter_kind);
         }
 #endif
         else
         {
           app_summary() << "      Running on CPU." << std::endl;
-          return std::make_unique<DiracDeterminant<PlatformKind::CPU, DetVT, QMCTraits::QTFull::ValueType>>(
+          return std::make_unique<DiracDeterminant<PlatformKind::CPU, DetVT, QMCTraits::ValueType>>(
               psi_ref, firstIndex, lastIndex, delay_rank, matrix_inverter_kind);
         }
       }

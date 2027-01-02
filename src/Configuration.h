@@ -54,7 +54,6 @@ struct QMCTraits
     DIM_VGL = OHMMS_DIM + 2 // Value(1) + Gradients(OHMMS_DIM) + Laplacian(1)
   };
   using QTBase      = QMCTypes<OHMMS_PRECISION, DIM>;
-  using QTFull      = QMCTypes<OHMMS_PRECISION, DIM>;
   using RealType    = QTBase::RealType;
   using ComplexType = QTBase::ComplexType;
   using ValueType   = QTBase::ValueType;
@@ -63,10 +62,10 @@ struct QMCTraits
   using TensorType  = QTBase::TensorType;
   ///define other types
   using IndexType         = OHMMS_INDEXTYPE;
-  using FullPrecRealType  = QTFull::RealType;
-  using FullPrecValueType = QTFull::ValueType;
+  using FullPrecRealType  = RealType;
+  using FullPrecValueType = ValueType;
   ///define PropertyList_t
-  using PropertySetType = RecordNamedProperty<FullPrecRealType>;
+  using PropertySetType = RecordNamedProperty<RealType>;
 
   // Type for particle group index pairs
   using PtclGrpIndexes = std::vector<std::pair<int, int>>;
@@ -78,23 +77,21 @@ using Lattice = CrystalLattice<OHMMS_PRECISION, OHMMS_DIM>;
  */
 struct PtclOnLatticeTraits
 {
-  using QTFull = QMCTraits::QTFull;
-
   using Index_t   = int;
-  using Scalar_t  = QTFull::RealType;
-  using Complex_t = QTFull::ComplexType;
+  using Scalar_t  = QMCTraits::RealType;
+  using Complex_t = QMCTraits::ComplexType;
 
-  using SingleParticlePos = QMCTraits::QTBase::PosType;
-  using Tensor_t          = QMCTraits::QTBase::TensorType;
+  using SingleParticlePos = QMCTraits::PosType;
+  using Tensor_t          = QMCTraits::TensorType;
 
   using ParticleIndex  = ParticleAttrib<Index_t>;
   using ParticleScalar = ParticleAttrib<Scalar_t>;
   using ParticlePos    = ParticleAttrib<SingleParticlePos>;
   using ParticleTensor = ParticleAttrib<Tensor_t>;
 
-  using ParticleGradient    = Vector<QTFull::GradType>;
-  using ParticleLaplacian   = Vector<QTFull::ValueType>;
-  using SingleParticleValue = QTFull::ValueType;
+  using ParticleGradient    = Vector<QMCTraits::GradType>;
+  using ParticleLaplacian   = Vector<QMCTraits::ValueType>;
+  using SingleParticleValue = QMCTraits::ValueType;
 };
 
 } // namespace qmcplusplus

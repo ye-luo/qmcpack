@@ -144,7 +144,7 @@ void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
   REQUIRE(norb == 2);
 
   auto dd = std::make_unique<
-      DiracDeterminantBatched<PlatformKind::OMPTARGET, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>>(*spinor_set,
+      DiracDeterminantBatched<PlatformKind::OMPTARGET, QMCTraits::ValueType, QMCTraits::ValueType>>(*spinor_set,
                                                                                                             0, nelec);
   std::vector<std::unique_ptr<SPOSet>> sposets;
   sposets.push_back(std::move(spinor_set));

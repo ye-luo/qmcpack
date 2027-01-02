@@ -552,7 +552,7 @@ void testTrialWaveFunction_diamondC_2x1x1(const int ndelay, const OffloadSwitche
 TEST_CASE("TrialWaveFunction_diamondC_2x1x1", "[wavefunction]")
 {
   using VT   = QMCTraits::ValueType;
-  using FPVT = QMCTraits::QTFull::ValueType;
+  using FPVT = QMCTraits::ValueType;
 
 #if defined(ENABLE_CUDA) && defined(ENABLE_OFFLOAD)
   SECTION("DiracDeterminantBatched<DelayedUpdateBatched<CUDA>>")

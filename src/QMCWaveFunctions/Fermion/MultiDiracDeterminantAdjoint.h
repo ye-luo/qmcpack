@@ -53,8 +53,8 @@ class VirtualParticleSet;
 class MultiDiracDeterminantAdjoint : public QMCTraits
 {
 public:
-  using LogValue     = std::complex<QTFull::RealType>;
-  using PsiValue     = QTFull::ValueType;
+  using LogValue     = std::complex<QTBase::RealType>;
+  using PsiValue     = QTBase::ValueType;
   using WFBufferType = ParticleSet::Walker_t::WFBuffer_t;
 
   using ValueVector = SPOSet::ValueVector;

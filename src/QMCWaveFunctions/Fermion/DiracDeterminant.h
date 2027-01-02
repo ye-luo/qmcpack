@@ -59,7 +59,7 @@ struct AccelEngine
  */
 template<PlatformKind PL = PlatformKind::CPU,
          typename VT     = QMCTraits::ValueType,
-         typename FPVT   = QMCTraits::QTFull::ValueType>
+         typename FPVT   = QMCTraits::ValueType>
 class DiracDeterminant : public DiracDeterminantBase
 {
 protected:
@@ -83,7 +83,7 @@ public:
   using HessMatrix  = SPOSet::HessMatrix;
   using HessVector  = SPOSet::HessVector;
 
-  using mValueType = QMCTraits::QTFull::ValueType;
+  using mValueType = QMCTraits::ValueType;
   using mGradType  = TinyVector<mValueType, DIM>;
 
   /** constructor
@@ -320,7 +320,7 @@ private:
   AccelEngine<PL, VT, FPVT> accel_engine_;
 
   /// slow but doesn't consume device memory
-  DiracMatrix<QMCTraits::QTFull::ValueType> host_inverter_;
+  DiracMatrix<QMCTraits::ValueType> host_inverter_;
 
   /// selected scheme for inversion
   const DetMatInvertor matrix_inverter_kind_;
@@ -338,18 +338,18 @@ private:
 extern template class DiracDeterminant<>;
 extern template class DiracDeterminant<PlatformKind::CPU,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #if defined(ENABLE_CUDA)
-extern template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+extern template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::ValueType>;
 extern template class DiracDeterminant<PlatformKind::CUDA,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #endif
 #if defined(ENABLE_SYCL)
-extern template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+extern template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::ValueType>;
 extern template class DiracDeterminant<PlatformKind::SYCL,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #endif
 
 } // namespace qmcplusplus

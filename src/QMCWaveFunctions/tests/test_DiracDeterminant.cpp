@@ -34,8 +34,8 @@ using Real     = QMCTraits::RealType;
 using Value    = QMCTraits::ValueType;
 using Complex  = QMCTraits::ComplexType;
 using Pos      = QMCTraits::PosType;
-using LogValue = std::complex<QMCTraits::QTFull::RealType>;
-using PsiValue = QMCTraits::QTFull::ValueType;
+using LogValue = std::complex<QMCTraits::RealType>;
+using PsiValue = QMCTraits::ValueType;
 
 template<typename T1, typename T2>
 void check_matrix(Matrix<T1>& a, Matrix<T2>& b)
@@ -145,12 +145,12 @@ TEST_CASE("DiracDeterminant_first", "[wavefunction][fermion]")
   test_DiracDeterminant_first<DiracDeterminant<>>(DetMatInvertor::HOST);
   test_DiracDeterminant_first<DiracDeterminant<>>(DetMatInvertor::ACCEL);
 #if defined(ENABLE_CUDA)
-  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
-  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::ACCEL);
 #elif defined(ENABLE_SYCL)
-  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_first<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
 #endif
 }
@@ -287,12 +287,12 @@ TEST_CASE("DiracDeterminant_second", "[wavefunction][fermion]")
   test_DiracDeterminant_second<DiracDeterminant<>>(DetMatInvertor::HOST);
   test_DiracDeterminant_second<DiracDeterminant<>>(DetMatInvertor::ACCEL);
 #if defined(ENABLE_CUDA)
-  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
-  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::ACCEL);
 #elif defined(ENABLE_SYCL)
-  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_second<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
 #endif
 }
@@ -445,12 +445,12 @@ TEST_CASE("DiracDeterminant_delayed_update", "[wavefunction][fermion]")
   test_DiracDeterminant_delayed_update<DiracDeterminant<>>(DetMatInvertor::HOST);
   test_DiracDeterminant_delayed_update<DiracDeterminant<>>(DetMatInvertor::ACCEL);
 #if defined(ENABLE_CUDA)
-  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
-  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::ACCEL);
 #elif defined(ENABLE_SYCL)
-  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_delayed_update<DiracDeterminant<PlatformKind::SYCL, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
 #endif
 }
@@ -667,9 +667,9 @@ TEST_CASE("DiracDeterminant_spinor_update", "[wavefunction][fermion]")
   test_DiracDeterminant_spinor_update<DiracDeterminant<>>(DetMatInvertor::HOST);
   test_DiracDeterminant_spinor_update<DiracDeterminant<>>(DetMatInvertor::ACCEL);
 #ifdef ENABLE_CUDA
-  test_DiracDeterminant_spinor_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_spinor_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::HOST);
-  test_DiracDeterminant_spinor_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::QTFull::ValueType>>(
+  test_DiracDeterminant_spinor_update<DiracDeterminant<PlatformKind::CUDA, Value, QMCTraits::ValueType>>(
       DetMatInvertor::ACCEL);
 #endif
 }
@@ -758,8 +758,8 @@ TEST_CASE("DiracDeterminantBase runtime_error traps", "[wavefunction][fermion]")
 TEST_CASE("DiracDeterminant_FP32_vs_FP64", "[wavefunction][fermion]")
 {
   using SPValue = ValueAlias<float, Value>;
-  using DetDP   = DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::QTFull::ValueType>;
-  using DetSP   = DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::QTFull::ValueType>;
+  using DetDP   = DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::ValueType>;
+  using DetSP   = DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::ValueType>;
 
   const int norb = 3;
   for (const int delay_rank : {1, 2})

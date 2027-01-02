@@ -43,8 +43,8 @@ struct J1Spin : public WaveFunctionComponent
   using DistRow  = DistanceTable::DistRow;
   using DisplRow = DistanceTable::DisplRow;
 
-  using GradDerivVec  = Vector<QTFull::GradType>;
-  using ValueDerivVec = Vector<QTFull::ValueType>;
+  using GradDerivVec  = Vector<QTBase::GradType>;
+  using ValueDerivVec = Vector<QTBase::ValueType>;
 
   ///table index
   const int myTableID;
@@ -364,14 +364,14 @@ struct J1Spin : public WaveFunctionComponent
   }
 
   /// compute G and L from internally stored data
-  inline QTFull::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const
+  inline QTBase::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const
   {
     for (size_t iat = 0; iat < Nelec; ++iat)
     {
       G[iat] += Grad[iat];
       L[iat] -= Lap[iat];
     }
-    return -simd::accumulate_n(Vat.data(), Nelec, QTFull::RealType());
+    return -simd::accumulate_n(Vat.data(), Nelec, QTBase::RealType());
   }
 
   inline LogValue evaluateGL(const ParticleSet& P, LogGL& log_gl, bool fromscratch = false) override

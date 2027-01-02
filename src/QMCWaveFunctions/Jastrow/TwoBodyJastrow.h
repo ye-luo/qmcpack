@@ -60,8 +60,8 @@ public:
   using DistRow  = DistanceTable::DistRow;
   using DisplRow = DistanceTable::DisplRow;
 
-  using GradDerivVec  = Vector<QTFull::GradType>;
-  using ValueDerivVec = Vector<QTFull::ValueType>;
+  using GradDerivVec  = Vector<QTBase::GradType>;
+  using ValueDerivVec = Vector<QTBase::ValueType>;
 
 protected:
   ///number of particles
@@ -129,7 +129,7 @@ private:
   }
 
   /// compute G and L from internally stored data
-  QTFull::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const;
+  QTBase::RealType computeGL(ParticleSet::ParticleGradient& G, ParticleSet::ParticleLaplacian& L) const;
 
   /*@{ internal compute engines*/
   valT computeU(const ParticleSet& P, int iat, const DistRow& dist);

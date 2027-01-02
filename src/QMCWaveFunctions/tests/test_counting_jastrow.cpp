@@ -131,7 +131,7 @@ TEST_CASE("CountingJastrow", "[wavefunction]")
   using RealType    = QMCTraits::RealType;
   using ValueType   = QMCTraits::ValueType;
   using VariableSet = optimize::VariableSet;
-  using LogValue    = std::complex<QMCTraits::QTFull::RealType>;
+  using LogValue    = std::complex<QMCTraits::RealType>;
 
   Communicate& c(*OHMMS::Controller);
 

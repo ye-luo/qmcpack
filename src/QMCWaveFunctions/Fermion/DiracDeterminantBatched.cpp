@@ -1352,21 +1352,21 @@ void DiracDeterminantBatched<PL, VT, FPVT>::releaseResource(
   collection.takebackResource(wfc_leader.mw_res_handle_);
 }
 
-template class DiracDeterminantBatched<PlatformKind::OMPTARGET, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminantBatched<PlatformKind::OMPTARGET, QMCTraits::ValueType, QMCTraits::ValueType>;
 template class DiracDeterminantBatched<PlatformKind::OMPTARGET,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #if defined(ENABLE_CUDA) && defined(ENABLE_OFFLOAD)
-template class DiracDeterminantBatched<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminantBatched<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::ValueType>;
 template class DiracDeterminantBatched<PlatformKind::CUDA,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #endif
 #if defined(ENABLE_SYCL) && defined(ENABLE_OFFLOAD)
-template class DiracDeterminantBatched<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminantBatched<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::ValueType>;
 template class DiracDeterminantBatched<PlatformKind::SYCL,
                                        ValueAlias<float, QMCTraits::ValueType>,
-                                       QMCTraits::QTFull::ValueType>;
+                                       QMCTraits::ValueType>;
 #endif
 
 } // namespace qmcplusplus

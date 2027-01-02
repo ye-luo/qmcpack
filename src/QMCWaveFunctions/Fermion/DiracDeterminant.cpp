@@ -748,18 +748,18 @@ std::unique_ptr<DiracDeterminantBase> DiracDeterminant<PL, VT, FPVT>::makeCopy(S
 { return std::make_unique<DiracDeterminant<PL, VT, FPVT>>(phi, FirstIndex, LastIndex, ndelay_, matrix_inverter_kind_); }
 
 template class DiracDeterminant<>;
-template class DiracDeterminant<PlatformKind::CPU, ValueAlias<float, QMCTraits::ValueType>, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminant<PlatformKind::CPU, ValueAlias<float, QMCTraits::ValueType>, QMCTraits::ValueType>;
 #if defined(ENABLE_CUDA)
-template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminant<PlatformKind::CUDA, QMCTraits::ValueType, QMCTraits::ValueType>;
 template class DiracDeterminant<PlatformKind::CUDA,
                                 ValueAlias<float, QMCTraits::ValueType>,
-                                QMCTraits::QTFull::ValueType>;
+                                QMCTraits::ValueType>;
 #endif
 #if defined(ENABLE_SYCL)
-template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::QTFull::ValueType>;
+template class DiracDeterminant<PlatformKind::SYCL, QMCTraits::ValueType, QMCTraits::ValueType>;
 template class DiracDeterminant<PlatformKind::SYCL,
                                 ValueAlias<float, QMCTraits::ValueType>,
-                                QMCTraits::QTFull::ValueType>;
+                                QMCTraits::ValueType>;
 #endif
 
 } // namespace qmcplusplus

@@ -803,7 +803,7 @@ void TwoBodyJastrow<T>::mw_evaluateLog(const RefVectorWithLeader<WaveFunctionCom
 
 
 template<typename T>
-typename TwoBodyJastrow<T>::QTFull::RealType TwoBodyJastrow<T>::computeGL(ParticleSet::ParticleGradient& G,
+typename TwoBodyJastrow<T>::RealType TwoBodyJastrow<T>::computeGL(ParticleSet::ParticleGradient& G,
                                                                             ParticleSet::ParticleLaplacian& L) const
 {
   for (int iat = 0; iat < N; ++iat)
@@ -811,7 +811,7 @@ typename TwoBodyJastrow<T>::QTFull::RealType TwoBodyJastrow<T>::computeGL(Partic
     G[iat] += dUat[iat];
     L[iat] += d2Uat[iat];
   }
-  return -0.5 * simd::accumulate_n(Uat.data(), N, QTFull::RealType());
+  return -0.5 * simd::accumulate_n(Uat.data(), N, QTBase::RealType());
 }
 
 template<typename T>

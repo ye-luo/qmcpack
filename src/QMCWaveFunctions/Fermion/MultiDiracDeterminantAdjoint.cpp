@@ -323,7 +323,7 @@ MultiDiracDeterminantAdjoint::GradType MultiDiracDeterminantAdjoint::evalGradFro
   assert(e >= 0 && e < NumPtcls);
   computeLinearFunctional(e);
 
-  QTFull::GradType g_acc(0);
+  QTBase::GradType g_acc(0);
   const GradType* dpsi_row = dpsiM[e];
   for (int J = 0; J < NumOrbitals; ++J)
   {
@@ -347,7 +347,7 @@ MultiDiracDeterminantAdjoint::GradType MultiDiracDeterminantAdjoint::evalGradWit
   assert(e >= 0 && e < NumPtcls);
   computeLinearFunctional(e);
 
-  QTFull::GradType g_acc(0);
+  QTBase::GradType g_acc(0);
   PsiValue sg_acc(0);
   const GradType* dpsi_row   = dpsiM[e];
   const ValueType* dspin_row = is_spinor_ ? dspin_psiM[e] : nullptr;
@@ -398,7 +398,7 @@ void MultiDiracDeterminantAdjoint::evalGradLaplAllFromAdjoint(ParticleSet::Parti
 
   for (int e = 0; e < NumPtcls; ++e)
   {
-    QTFull::GradType g_acc(0);
+    QTBase::GradType g_acc(0);
     PsiValue l_acc(0);
     const GradType* dpsi_row   = dpsiM[e];
     const ValueType* d2psi_row = d2psiM[e];
@@ -472,7 +472,7 @@ MultiDiracDeterminantAdjoint::PsiValue MultiDiracDeterminantAdjoint::evalRatioGr
   computeLinearFunctional(WorkingIndex);
 
   PsiValue psi_new(0);
-  QTFull::GradType g_acc(0);
+  QTBase::GradType g_acc(0);
   for (int J = 0; J < NumOrbitals; ++J)
   {
     const PsiValue uJ = static_cast<PsiValue>(u_vec_[J]);
@@ -514,7 +514,7 @@ MultiDiracDeterminantAdjoint::PsiValue MultiDiracDeterminantAdjoint::evalRatioGr
   computeLinearFunctional(WorkingIndex);
 
   PsiValue psi_new(0);
-  QTFull::GradType g_acc(0);
+  QTBase::GradType g_acc(0);
   PsiValue sg_acc(0);
   for (int J = 0; J < NumOrbitals; ++J)
   {

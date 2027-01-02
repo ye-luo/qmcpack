@@ -78,9 +78,9 @@ public:
   using HessVector   = OrbitalSetTraits<ValueType>::HessVector;
 
   // the value type for log(psi)
-  using LogValue = std::complex<QTFull::RealType>;
+  using LogValue = std::complex<QTBase::RealType>;
   // the value type for psi(r')/psi(r)
-  using PsiValue = QTFull::ValueType;
+  using PsiValue = QTBase::ValueType;
 
   /// gradients (\nabla ln\Psi) and laplacians (\nabla^2 ln\Psi) of log(psi)
   struct LogGL

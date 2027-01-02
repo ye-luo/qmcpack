@@ -280,8 +280,8 @@ TEST_CASE("SlaterDetBuilder precision dispatch", "[wavefunction]")
   using SPValue  = ValueAlias<float, Value>;
   using Pos      = QMCTraits::PosType;
   using Grad     = QMCTraits::GradType;
-  using PsiValue = QMCTraits::QTFull::ValueType;
-  using LogValue = std::complex<QMCTraits::QTFull::RealType>;
+  using PsiValue = QMCTraits::ValueType;
+  using LogValue = std::complex<QMCTraits::RealType>;
 
   Communicate& c(*OHMMS::Controller);
   RuntimeOptions runtime_options;
@@ -366,16 +366,16 @@ TEST_CASE("SlaterDetBuilder precision dispatch", "[wavefunction]")
 #if !defined(ENABLE_CUDA) && !defined(ENABLE_SYCL)
     if (batch_str == "no")
     {
-      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::QTFull::ValueType>*>(&sd_dp->getDet(0)) !=
+      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::ValueType>*>(&sd_dp->getDet(0)) !=
             nullptr);
-      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::ValueType>*>(
                 &sd_sp->getDet(0)) != nullptr);
     }
     else
     {
-      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::ValueType>*>(
                 &sd_dp->getDet(0)) != nullptr);
-      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::ValueType>*>(
                 &sd_sp->getDet(0)) != nullptr);
     }
 #endif
@@ -429,16 +429,16 @@ TEST_CASE("SlaterDetBuilder precision dispatch", "[wavefunction]")
     REQUIRE(sd_override != nullptr);
     if (batch_str == "no")
     {
-      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, SPValue, QMCTraits::ValueType>*>(
                 &sd_global->getDet(0)) != nullptr);
-      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminant<PlatformKind::CPU, Value, QMCTraits::ValueType>*>(
                 &sd_override->getDet(0)) != nullptr);
     }
     else
     {
-      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, SPValue, QMCTraits::ValueType>*>(
                 &sd_global->getDet(0)) != nullptr);
-      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::QTFull::ValueType>*>(
+      CHECK(dynamic_cast<DiracDeterminantBatched<PlatformKind::OMPTARGET, Value, QMCTraits::ValueType>*>(
                 &sd_override->getDet(0)) != nullptr);
     }
   }

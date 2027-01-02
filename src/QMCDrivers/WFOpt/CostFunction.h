@@ -71,7 +71,7 @@ public:
   using Return_t  = qmcplusplus::QMCTraits::ValueType;
   using Return_rt = qmcplusplus::QMCTraits::RealType;
 
-  using EffectiveWeight  = QMCTraits::QTFull::RealType;
+  using EffectiveWeight  = QMCTraits::RealType;
   using FullPrecRealType = QMCTraits::FullPrecRealType;
 
   ///Constructor.
