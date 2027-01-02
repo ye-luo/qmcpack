@@ -26,7 +26,7 @@ public:
   DMCUpdatePbyPWithRejectionFast(MCWalkerConfiguration& w,
                                  TrialWaveFunction& psi,
                                  QMCHamiltonian& h,
-                                 RandomBase<FullPrecRealType>& rg);
+                                 RandomBase<RealType>& rg);
   ///destructor
   ~DMCUpdatePbyPWithRejectionFast() override;
 

@@ -81,7 +81,7 @@ WalkerControlMPI::WalkerControlMPI(Communicate& c)
  *  this algorithm does not destroy the bad walkers in step 1.
  *  All the bad walkers are recycled as much as possible in step 3/4.
  */
-int WalkerControlMPI::branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger)
+int WalkerControlMPI::branch(int iter, MCWalkerConfiguration& W, RealType trigger)
 {
   ScopedTimer local_timer(myTimers[DMC_MPI_branch]);
   {
@@ -91,7 +91,7 @@ int WalkerControlMPI::branch(int iter, MCWalkerConfiguration& W, FullPrecRealTyp
     //use NumWalkersSent from the previous exchange
     curData[SENTWALKERS_INDEX] = NumWalkersSent;
     //update the number of walkers for this rank
-    //Causes implicit conversion to FullPrecRealType
+    //Causes implicit conversion to RealType
     curData[LE_MAX + MyContext] = NumWalkers;
     //{ ScopedTimer local_timer(myTimers[DMC_MPI_imbalance]);
     //}

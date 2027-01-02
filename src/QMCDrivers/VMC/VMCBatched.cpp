@@ -37,7 +37,7 @@ VMCBatched::VMCBatched(const ProjectData& project_data,
                        VMCInput&& input,
                        WalkerConfigurations& wc,
                        MCPopulation&& pop,
-                       const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+                       const RefVector<RandomBase<RealType>>& rng_refs,
                        SampleStack& samples,
                        Communicate& comm)
     : QMCDriverNew(project_data,
@@ -263,7 +263,7 @@ void VMCBatched::advanceWalkers(const StateForThread& sft,
   {
     ScopedTimer hamiltonian_local_timer(timers.hamiltonian_timer);
     ResourceCollectionTeamLock<QMCHamiltonian> hams_res_lock(crowd.getSharedResource().ham_res, walker_hamiltonians);
-    std::vector<QMCHamiltonian::FullPrecRealType> local_energies(
+    std::vector<QMCHamiltonian::RealType> local_energies(
         ham_dispatcher.flex_evaluate(walker_hamiltonians, walker_twfs, walker_elecs));
 
     auto resetSigNLocalEnergy = [](MCPWalker& walker, TrialWaveFunction& twf, auto& local_energy) {
@@ -504,7 +504,7 @@ void VMCBatched::run()
   // dump_config is false from input then dump_walkers
   {
     std::ostringstream o;
-    FullPrecRealType ene, var;
+    RealType ene, var;
     estimator_manager_->getApproximateEnergyVariance(ene, var);
     o << "====================================================";
     o << "\n  End of a VMC section";

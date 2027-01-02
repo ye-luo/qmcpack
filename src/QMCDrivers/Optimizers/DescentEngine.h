@@ -29,7 +29,6 @@ class DescentEngine
 {
   using ValueType        = qmcplusplus::QMCTraits::ValueType;
   using RealType         = qmcplusplus::QMCTraits::RealType;
-  using FullPrecRealType = qmcplusplus::QMCTraits::FullPrecRealType;
 
 private:
   ///Vector for local energy parameter derivatives
@@ -293,7 +292,7 @@ public:
   const std::vector<ValueType>& getAveragedDerivatives() const { return lderivs_; }
 
   /// helper method for updating parameter values with descent
-  void updateParameters(RandomBase<FullPrecRealType>& rng);
+  void updateParameters(RandomBase<RealType>& rng);
 
   /// helper method for seting step sizes for different parameter types in
   /// descent optimization

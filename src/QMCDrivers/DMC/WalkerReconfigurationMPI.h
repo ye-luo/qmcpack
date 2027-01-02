@@ -32,19 +32,19 @@ struct WalkerReconfigurationMPI : public WalkerControlBase
   ///ending index of the local walkers
   int LastWalker;
   ///random number [0,1)
-  FullPrecRealType UnitZeta;
+  RealType UnitZeta;
   ///random number [0,1)/number of walkers
-  FullPrecRealType DeltaStep;
+  RealType DeltaStep;
   ///1/(total number of walkers)
-  FullPrecRealType nwInv;
+  RealType nwInv;
   ///the number of extra/missing walkers
   std::vector<IndexType> dN;
   //weight per walker
-  std::vector<FullPrecRealType> wConf;
+  std::vector<RealType> wConf;
   //accumulated weight [0,ip) for each ip
-  std::vector<FullPrecRealType> wOffset;
+  std::vector<RealType> wOffset;
   //local sum of the weights for each ip
-  std::vector<FullPrecRealType> wSum;
+  std::vector<RealType> wSum;
   //comb
   //vector<RealType> Zeta;
 
@@ -55,7 +55,7 @@ struct WalkerReconfigurationMPI : public WalkerControlBase
   WalkerReconfigurationMPI(Communicate& c);
 
   /** perform branch and swap walkers as required */
-  int branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger) override;
+  int branch(int iter, MCWalkerConfiguration& W, RealType trigger) override;
 
   /** return the surviving Walkers
    */

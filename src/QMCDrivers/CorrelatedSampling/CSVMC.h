@@ -50,7 +50,7 @@ private:
   int prevSteps;
   int prevStepsBetweenSamples;
   ///driver copy of Random number generators
-  UPtrVector<RandomBase<QMCTraits::FullPrecRealType>> Rng;
+  UPtrVector<RandomBase<QMCTraits::RealType>> Rng;
 
   /// Copy Constructor (disabled)
   CSVMC(const CSVMC&) = delete;

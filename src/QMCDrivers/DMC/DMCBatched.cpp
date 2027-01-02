@@ -52,7 +52,7 @@ DMCBatched::DMCBatched(const ProjectData& project_data,
                        DMCInput&& input,
                        WalkerConfigurations& wc,
                        MCPopulation&& pop,
-                       const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+                       const RefVector<RandomBase<RealType>>& rng_refs,
                        Communicate& comm)
     : QMCDriverNew(project_data,
                    std::move(qmcdriver_input),
@@ -140,7 +140,7 @@ void DMCBatched::advanceWalkers(const StateForThread& sft,
   isAccepted.reserve(num_walkers);
 
   //save the old energies for branching needs.
-  std::vector<FullPrecRealType> old_energies(num_walkers);
+  std::vector<RealType> old_energies(num_walkers);
   for (int iw = 0; iw < num_walkers; ++iw)
     old_energies[iw] = walkers[iw].get().Properties(WP::LOCALENERGY);
 
@@ -277,7 +277,7 @@ void DMCBatched::advanceWalkers(const StateForThread& sft,
   { // hamiltonian
     ScopedTimer ham_local(timers.hamiltonian_timer);
 
-    std::vector<QMCHamiltonian::FullPrecRealType> new_energies(
+    std::vector<QMCHamiltonian::RealType> new_energies(
         step_context.non_local_ops.getMoveKind() == TmoveKind::OFF
             ? ham_dispatcher.flex_evaluate(walker_hamiltonians, walker_twfs, walker_elecs)
             : ham_dispatcher.flex_evaluateWithToperator(walker_hamiltonians, walker_twfs, walker_elecs));
@@ -290,7 +290,7 @@ void DMCBatched::advanceWalkers(const StateForThread& sft,
     for (int iw = 0; iw < walkers.size(); ++iw)
     {
       resetSigNLocalEnergy(walkers[iw], walker_twfs[iw], new_energies[iw], rr_accepted[iw], rr_proposed[iw]);
-      FullPrecRealType branch_weight = sft.branch_engine.branchWeight(new_energies[iw], old_energies[iw]);
+      RealType branch_weight = sft.branch_engine.branchWeight(new_energies[iw], old_energies[iw]);
       walkers[iw].get().Weight *= branch_weight;
       if (rr_proposed[iw] > 0)
         walkers[iw].get().Age = 0;
@@ -476,7 +476,7 @@ void DMCBatched::run()
     section_start_task(crowds_.size(), initialLogEvaluation, crowds_, step_contexts_refs, serializing_crowd_walkers_,
                        dmcdriver_input_.get_reconfiguration());
 
-    FullPrecRealType energy, variance;
+    RealType energy, variance;
     population_.measureGlobalEnergyVariance(myComm, energy, variance, dmcdriver_input_.get_reconfiguration());
     // false indicates we do not support kill at node crossings.
     branch_engine_->initParam(population_, energy, variance, dmcdriver_input_.get_reconfiguration(), false);

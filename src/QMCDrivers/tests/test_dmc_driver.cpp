@@ -86,10 +86,10 @@ TEST_CASE("DMC", "[drivers][dmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   std::unique_ptr<BareKineticEnergy> p_bke = std::make_unique<BareKineticEnergy>(elec);
@@ -174,10 +174,10 @@ TEST_CASE("SODMC", "[drivers][dmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   std::unique_ptr<BareKineticEnergy> p_bke = std::make_unique<BareKineticEnergy>(elec);
@@ -252,10 +252,10 @@ TEST_CASE("DMC move-all node-crossing mover selection", "[drivers][dmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   h.addOperator(std::make_unique<BareKineticEnergy>(elec), "Kinetic");
@@ -332,10 +332,10 @@ TEST_CASE("DMC repeated loop output files", "[drivers][dmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   h.addOperator(std::make_unique<BareKineticEnergy>(elec), "Kinetic");

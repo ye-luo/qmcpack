@@ -33,7 +33,7 @@ class SpinDensityInput
 {
 public:
   static constexpr std::string_view type_tag{"SpinDensity"};
-  using Real               = QMCTraits::FullPrecRealType;
+  using Real               = QMCTraits::RealType;
   using PosType            = TinyVector<Real, QMCTraits::DIM>;
   using Consumer           = SpinDensityNew;
   static constexpr int DIM = QMCTraits::DIM;

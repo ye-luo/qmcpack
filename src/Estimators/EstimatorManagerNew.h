@@ -49,7 +49,6 @@ public:
   /// This is to deal with vague expression of precision in legacy code. Don't use in new code.
   using QMCT             = QMCTraits;
   using RealType         = QMCTraits::RealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   using MCPWalker        = Walker<QMCT, PtclOnLatticeTraits>;
   using PSPool           = typename ParticleSetPool::PoolType;
   /// default constructor
@@ -116,7 +115,7 @@ public:
    * \param[in] reject
    * \param[in] block_weight
    */
-  void stopBlock(unsigned long accept, unsigned long reject, FullPrecRealType block_weight);
+  void stopBlock(unsigned long accept, unsigned long reject, RealType block_weight);
 
   /** At end of block collect the main scalar estimators for the entire rank
    *
@@ -146,7 +145,7 @@ public:
   /** get the average of per-block energy and variance of all the blocks
    * Note: this is not weighted average. It can be the same as weighted average only when block weights are identical.
    */
-  void getApproximateEnergyVariance(FullPrecRealType& e, FullPrecRealType& var);
+  void getApproximateEnergyVariance(RealType& e, RealType& var);
 
   auto& get_AverageCache() { return AverageCache; }
 
@@ -253,13 +252,13 @@ private:
   ScalarEstimatorBase::accumulator_type varAccumulator;
   ///cached block averages of the values
 
-  Vector<FullPrecRealType> AverageCache;
+  Vector<RealType> AverageCache;
   ///cached block averages of properties, e.g. BlockCPU
   Vector<RealType> PropertyCache;
   ///manager of scalar data
-  RecordNamedProperty<FullPrecRealType> BlockAverages;
+  RecordNamedProperty<RealType> BlockAverages;
   ///manager of property data
-  RecordNamedProperty<FullPrecRealType> BlockProperties;
+  RecordNamedProperty<RealType> BlockProperties;
   /// main estimator i.e. some version of a local energy estimator.
   UPtr<ScalarEstimatorBase> main_estimator_;
   /** non main scalar estimators collecting simple scalars, are there any?

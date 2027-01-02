@@ -56,15 +56,15 @@ public:
 class RandomNumberGeneratorPool
 {
 public:
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  using RealType = QMCTraits::RealType;
 
   RandomNumberGeneratorPool(const size_t num);
   ~RandomNumberGeneratorPool();
 
-  RefVector<RandomBase<FullPrecRealType>> getRngRefs();
+  RefVector<RandomBase<RealType>> getRngRefs();
 
 private:
-  std::vector<FakeRandom<FullPrecRealType>> rng_pool;
+  std::vector<FakeRandom<RealType>> rng_pool;
 };
 
 } // namespace testing

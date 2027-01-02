@@ -61,7 +61,7 @@ public:
 void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
   using Value        = QMCTraits::ValueType;
   using Pos          = QMCTraits::PosType;
   using testing::getParticularListener;

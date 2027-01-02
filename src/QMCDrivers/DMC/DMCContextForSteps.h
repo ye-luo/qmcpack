@@ -15,7 +15,7 @@ namespace qmcplusplus
 class DMCBatched::DMCContextForSteps : public ContextForSteps
 {
 public:
-  DMCContextForSteps(RandomBase<FullPrecRealType>& random_gen, NonLocalTOperator&& non_local_ops, bool use_l2_diffusion)
+  DMCContextForSteps(RandomBase<RealType>& random_gen, NonLocalTOperator&& non_local_ops, bool use_l2_diffusion)
       : ContextForSteps(random_gen),
         non_local_ops(non_local_ops),
         l2_workspace(use_l2_diffusion ? std::make_unique<L2Diffusion::Workspace>() : nullptr)

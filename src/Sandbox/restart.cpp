@@ -53,7 +53,6 @@ int main(int argc, char** argv)
   Communicate& myComm = *OHMMS::Controller;
 
   using RealType         = QMCTraits::RealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   using ParticlePos      = ParticleSet::ParticlePos;
   using TensorType       = ParticleSet::TensorType;
   using PosType          = ParticleSet::PosType;

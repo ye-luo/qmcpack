@@ -87,16 +87,16 @@ void WalkerControlBase::setWalkerID(MCWalkerConfiguration& walkers)
 void WalkerControlBase::measureProperties(int iter)
 {
   //taking average over the walkers
-  FullPrecRealType wgtInv(1.0 / curData[WEIGHT_INDEX]);
-  FullPrecRealType eavg             = curData[ENERGY_INDEX] * wgtInv;
+  RealType wgtInv(1.0 / curData[WEIGHT_INDEX]);
+  RealType eavg             = curData[ENERGY_INDEX] * wgtInv;
   ensemble_property_.Energy         = eavg;
   ensemble_property_.Weight         = curData[WEIGHT_INDEX];
   ensemble_property_.Variance       = (curData[ENERGY_SQ_INDEX] * wgtInv - eavg * eavg);
   ensemble_property_.NumSamples     = curData[WALKERSIZE_INDEX];
   ensemble_property_.R2Accepted     = curData[R2ACCEPTED_INDEX];
   ensemble_property_.R2Proposed     = curData[R2PROPOSED_INDEX];
-  ensemble_property_.LivingFraction = static_cast<FullPrecRealType>(curData[FNSIZE_INDEX]) /
-      static_cast<FullPrecRealType>(curData[FNSIZE_INDEX] + curData[RNONESIZE_INDEX]);
+  ensemble_property_.LivingFraction = static_cast<RealType>(curData[FNSIZE_INDEX]) /
+      static_cast<RealType>(curData[FNSIZE_INDEX] + curData[RNONESIZE_INDEX]);
   ensemble_property_.AlternateEnergy = curData[B_ENERGY_INDEX] / curData[B_WGT_INDEX];
   ensemble_property_.RNSamples       = curData[RNSIZE_INDEX];
   // \\todo If WalkerControlBase is not exclusively for dmc then this shouldn't be here.
@@ -129,8 +129,8 @@ void WalkerControlBase::reset()
 
 int WalkerControlBase::doNotBranch(int iter, MCWalkerConfiguration& W)
 {
-  FullPrecRealType esum = 0.0, e2sum = 0.0, wsum = 0.0, ecum = 0.0, besum = 0.0, bwgtsum = 0.0;
-  FullPrecRealType r2_accepted = 0.0, r2_proposed = 0.0;
+  RealType esum = 0.0, e2sum = 0.0, wsum = 0.0, ecum = 0.0, besum = 0.0, bwgtsum = 0.0;
+  RealType r2_accepted = 0.0, r2_proposed = 0.0;
   int nrn(0), ncr(0), nfn(0), nc(0);
   for (auto& walker : W)
   {
@@ -141,11 +141,11 @@ int WalkerControlBase::doNotBranch(int iter, MCWalkerConfiguration& W)
       ncr++;
     r2_accepted += walker->Properties(WP::R2ACCEPTED);
     r2_proposed += walker->Properties(WP::R2PROPOSED);
-    FullPrecRealType e(walker->Properties(WP::LOCALENERGY));
+    RealType e(walker->Properties(WP::LOCALENERGY));
     // This is a trick to estimate the number of walkers
     // after the first iterration branching.
     //RealType wgt=((*it)->Weight);
-    FullPrecRealType wgt = FullPrecRealType(nc);
+    RealType wgt = RealType(nc);
     esum += wgt * e;
     e2sum += wgt * e * e;
     wsum += wgt;
@@ -174,7 +174,7 @@ int WalkerControlBase::doNotBranch(int iter, MCWalkerConfiguration& W)
   return int(curData[WEIGHT_INDEX]);
 }
 
-int WalkerControlBase::branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger)
+int WalkerControlBase::branch(int iter, MCWalkerConfiguration& W, RealType trigger)
 {
   NumPerRank[0] = sortWalkers(W);
   measureProperties(iter);
@@ -212,8 +212,8 @@ int WalkerControlBase::sortWalkers(MCWalkerConfiguration& W)
   std::vector<std::unique_ptr<Walker_t>> good_rn;
   std::vector<int> ncopy_rn;
   NumWalkers            = 0;
-  FullPrecRealType esum = 0.0, e2sum = 0.0, wsum = 0.0, ecum = 0.0, besum = 0.0, bwgtsum = 0.0;
-  FullPrecRealType r2_accepted = 0.0, r2_proposed = 0.0;
+  RealType esum = 0.0, e2sum = 0.0, wsum = 0.0, ecum = 0.0, besum = 0.0, bwgtsum = 0.0;
+  RealType r2_accepted = 0.0, r2_proposed = 0.0;
   int nrn(0), ncr(0);
   for (auto& walker : W)
   {
@@ -222,8 +222,8 @@ int WalkerControlBase::sortWalkers(MCWalkerConfiguration& W)
       ncr++;
     r2_accepted += walker->Properties(WP::R2ACCEPTED);
     r2_proposed += walker->Properties(WP::R2PROPOSED);
-    FullPrecRealType e(walker->Properties(WP::LOCALENERGY));
-    FullPrecRealType wgt = (walker->Weight);
+    RealType e(walker->Properties(WP::LOCALENERGY));
+    RealType wgt = (walker->Weight);
     esum += wgt * e;
     e2sum += wgt * e * e;
     wsum += wgt;

@@ -24,13 +24,13 @@ namespace qmcplusplus
 class VMC : public QMCDriver, public CloneManager
 {
 public:
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  using RealType = QMCTraits::RealType;
   /// Constructor.
   VMC(const ProjectData& project_data_,
       MCWalkerConfiguration& w,
       TrialWaveFunction& psi,
       QMCHamiltonian& h,
-      const UPtrVector<RandomBase<QMCTraits::FullPrecRealType>>& rngs,
+      const UPtrVector<RandomBase<QMCTraits::RealType>>& rngs,
       Communicate& comm,
       bool enable_profiling);
   void run() override;
@@ -38,9 +38,9 @@ public:
   QMCRunType getRunType() override { return QMCRunType::VMC; }
 
   ///return the random generators
-  inline RefVector<RandomBase<FullPrecRealType>> getRngRefs() const
+  inline RefVector<RandomBase<RealType>> getRngRefs() const
   {
-    RefVector<RandomBase<FullPrecRealType>> RngRefs;
+    RefVector<RandomBase<RealType>> RngRefs;
     for (int i = 0; i < rngs_.size(); ++i)
       RngRefs.push_back(*rngs_[i]);
     return RngRefs;
@@ -53,7 +53,7 @@ private:
   ///option to enable/disable drift equation or RN for VMC
   std::string UseDrift;
   ///driver level reference of Random number generators
-  const UPtrVector<RandomBase<FullPrecRealType>>& rngs_;
+  const UPtrVector<RandomBase<RealType>>& rngs_;
   ///check the run-time environments
   void resetRun();
   ///copy constructor

@@ -26,7 +26,7 @@ using WP = WalkerProperties::Indexes;
 DMCUpdateAllWithRejection::DMCUpdateAllWithRejection(MCWalkerConfiguration& w,
                                                      TrialWaveFunction& psi,
                                                      QMCHamiltonian& h,
-                                                     RandomBase<FullPrecRealType>& rg)
+                                                     RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg)
 {
   UpdatePbyP = false;
@@ -142,7 +142,7 @@ void DMCUpdateAllWithRejection::advanceWalker(Walker_t& thisWalker, bool recompu
 DMCUpdateAllWithKill::DMCUpdateAllWithKill(MCWalkerConfiguration& w,
                                            TrialWaveFunction& psi,
                                            QMCHamiltonian& h,
-                                           RandomBase<FullPrecRealType>& rg)
+                                           RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg)
 {
   UpdatePbyP = false;

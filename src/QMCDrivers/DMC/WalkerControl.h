@@ -44,8 +44,8 @@ public:
   using Walker_t = MCWalkerConfiguration::Walker_t;
   /// distinct type for "new" walker, currently same as Walker_t
   using MCPWalker = MCPopulation::MCPWalker;
-  ///typedef of FullPrecRealType
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  ///typedef of RealType
+  using RealType = QMCTraits::RealType;
   ///typedef of IndexType
   using IndexType = QMCTraits::IndexType;
 
@@ -53,7 +53,7 @@ public:
    *
    * Set the SwapMode to zero so that instantiation can be done
    */
-  WalkerControl(Communicate& c, RandomBase<FullPrecRealType>& rng, bool use_fixed_pop = false);
+  WalkerControl(Communicate& c, RandomBase<RealType>& rng, bool use_fixed_pop = false);
 
   /** empty destructor to clean up the derived classes */
   ~WalkerControl();
@@ -64,11 +64,11 @@ public:
   void start(const std::string& root_name);
 
   /** take averages and writes to a file */
-  void writeDMCdat(int iter, const std::vector<FullPrecRealType>& curData);
+  void writeDMCdat(int iter, const std::vector<RealType>& curData);
 
   /** set the trial energy for writing to dmc.dat
    */
-  inline void setTrialEnergy(FullPrecRealType et) { trial_energy_ = et; }
+  inline void setTrialEnergy(RealType et) { trial_energy_ = et; }
 
   /** unified: perform branch and swap (balance) walkers as required
    *  **This has many side effects**
@@ -81,8 +81,8 @@ public:
 
   bool put(xmlNodePtr cur);
 
-  MCDataType<FullPrecRealType>& get_ensemble_property() { return ensemble_property_; }
-  void set_ensemble_property(MCDataType<FullPrecRealType>& ensemble_property)
+  MCDataType<RealType>& get_ensemble_property() { return ensemble_property_; }
+  void set_ensemble_property(MCDataType<RealType>& ensemble_property)
   { ensemble_property_ = ensemble_property; }
   IndexType get_num_contexts() const { return num_ranks_; }
   const std::vector<int>& getNumPerRank() { return num_per_rank_; }
@@ -99,7 +99,7 @@ private:
   /** update the curData state buffer.
    *  weighted sum over walker properties then all reduce.  see discussion #curData
    */
-  void computeCurData(const UPtrVector<MCPWalker>& walkers, std::vector<FullPrecRealType>& curData, bool do_not_branch);
+  void computeCurData(const UPtrVector<MCPWalker>& walkers, std::vector<RealType>& curData, bool do_not_branch);
 
   /** Assign comb intervals to walker weights.
    * Rank endpoints are shared exactly, including empty/zero-weight ranks; offset is in [0,1).
@@ -112,10 +112,10 @@ private:
    * \param[out] num_per_rank Offspring counts by source rank before MPI load balancing; their sum is population.
    */
   static void assignStochasticComb(const UPtrVector<MCPWalker>& walkers,
-                                   const std::vector<FullPrecRealType>& rank_weights,
+                                   const std::vector<RealType>& rank_weights,
                                    int rank,
                                    int population,
-                                   FullPrecRealType offset,
+                                   RealType offset,
                                    std::vector<int>& num_per_rank);
 
   /** creates the distribution plan
@@ -167,11 +167,11 @@ private:
   };
 
   ///random number generator
-  RandomBase<FullPrecRealType>& rng_;
+  RandomBase<RealType>& rng_;
   ///if true, use fixed population
   bool use_fixed_pop_;
   ///trial energy energy
-  FullPrecRealType trial_energy_;
+  RealType trial_energy_;
   /** Copied from curData[LE_MAX+rank_num] during branching
    *  I think the point is to prove that this number doesn't need to be stashed at the end of the curData buffer.
    *  \todo figure out if curData[LE_MAX...LE_MAX+num_ranks] can be eliminated
@@ -198,13 +198,13 @@ private:
    *        Coercing many values to float and packing all these values into one buffer is a bad smell
    *        considering the collective pattern is actually different anyway.
    */
-  std::vector<FullPrecRealType> curData;
+  std::vector<RealType> curData;
   ///Use non-blocking isend/irecv
   bool use_nonblocking_;
   ///disable branching for debugging
   bool debug_disable_branching_;
   ///ensemble properties
-  MCDataType<FullPrecRealType> ensemble_property_;
+  MCDataType<RealType> ensemble_property_;
   ///timers
   TimerList_t my_timers_;
   ///Number of walkers sent during the exchange

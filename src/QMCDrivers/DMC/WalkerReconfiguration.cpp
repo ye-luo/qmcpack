@@ -42,15 +42,15 @@ int WalkerReconfiguration::getIndexPermutation(MCWalkerConfiguration& W)
     wConf.resize(nw);
   }
   //accumulate the energies
-  FullPrecRealType esum = 0.0, e2sum = 0.0, wtot = 0.0, ecum = 0.0;
-  FullPrecRealType r2_accepted = 0.0, r2_proposed = 0.0;
+  RealType esum = 0.0, e2sum = 0.0, wtot = 0.0, ecum = 0.0;
+  RealType r2_accepted = 0.0, r2_proposed = 0.0;
   for (int iw = 0; iw < nw; iw++)
   {
     const auto& walker = W[iw];
     r2_accepted += walker->Properties(WP::R2ACCEPTED);
     r2_proposed += walker->Properties(WP::R2PROPOSED);
-    FullPrecRealType wgt(walker->Weight);
-    FullPrecRealType e(walker->Properties(WP::LOCALENERGY));
+    RealType wgt(walker->Weight);
+    RealType e(walker->Properties(WP::LOCALENERGY));
     esum += wgt * e;
     e2sum += wgt * e * e;
     ecum += e;
@@ -63,12 +63,12 @@ int WalkerReconfiguration::getIndexPermutation(MCWalkerConfiguration& W)
   curData[EREF_INDEX]       = ecum;
   curData[R2ACCEPTED_INDEX] = r2_accepted;
   curData[R2PROPOSED_INDEX] = r2_proposed;
-  FullPrecRealType nwInv    = 1.0 / static_cast<FullPrecRealType>(nw);
+  RealType nwInv    = 1.0 / static_cast<RealType>(nw);
   UnitZeta                  = Random();
-  FullPrecRealType dstep    = UnitZeta * nwInv;
+  RealType dstep    = UnitZeta * nwInv;
   for (int iw = 0; iw < nw; iw++)
   {
-    Zeta[iw] = wtot * (dstep + static_cast<FullPrecRealType>(iw) * nwInv);
+    Zeta[iw] = wtot * (dstep + static_cast<RealType>(iw) * nwInv);
   }
   Zeta[nw] = wtot + 1.0;
   //for(int iw=0; iw<nw; iw++) {
@@ -77,13 +77,13 @@ int WalkerReconfiguration::getIndexPermutation(MCWalkerConfiguration& W)
   //assign negative
   //std::fill(IndexCopy.begin(),IndexCopy.end(),-1);
   int ind               = 0;
-  FullPrecRealType wCur = 0.0;
+  RealType wCur = 0.0;
   //surviving walkers
   int icdiff = 0;
   std::vector<int> ipip(nw, 0);
   for (int iw = 0; iw < nw; iw++)
   {
-    FullPrecRealType tryp = wCur + std::abs(wConf[iw]);
+    RealType tryp = wCur + std::abs(wConf[iw]);
     int ni                = 0;
     while (Zeta[ind] < tryp && Zeta[ind] >= wCur)
     {
@@ -159,7 +159,7 @@ int WalkerReconfiguration::shuffleIndex(int nw)
   return indz.size();
 }
 
-int WalkerReconfiguration::branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger)
+int WalkerReconfiguration::branch(int iter, MCWalkerConfiguration& W, RealType trigger)
 {
   int nwkept = getIndexPermutation(W);
   //update EnsembleProperty

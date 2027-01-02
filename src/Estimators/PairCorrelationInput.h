@@ -22,7 +22,7 @@ class PairCorrelationInput
 {
 public:
   using Consumer = PairCorrelationEstimator;
-  using Real     = QMCTraits::FullPrecRealType;
+  using Real     = QMCTraits::RealType;
 
   static constexpr std::string_view type_tag{"PairCorrelation"};
   class PairCorrelationInputSection : public InputSection

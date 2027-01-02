@@ -55,7 +55,7 @@ class PhaseFactors1D
   static_assert(MAX_BATCH > 0 && (MAX_BATCH * sizeof(REAL)) % QMC_SIMD_ALIGNMENT == 0,
                 "MAX_BATCH must be a positive multiple of QMC_SIMD_ALIGNMENT / sizeof(REAL)");
 
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
 public:
   /** Construct and allocate 1D tables for the given per-dimension Miller bounds and optional twist.

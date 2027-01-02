@@ -61,7 +61,7 @@ TEST_CASE("DescentEngine RMSprop update", "[drivers][descent]")
   descentEngineObj->setupUpdate(myVars);
 
   descentEngineObj->storeDerivRecord();
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   descentEngineObj->updateParameters(rng);
 
   std::vector<ValueType> results = descentEngineObj->retrieveNewParams();
@@ -116,7 +116,7 @@ TEST_CASE("DescentEngine Random update", "[drivers][descent]")
   engine.setDerivs(derivatives);
   engine.storeDerivRecord();
 
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   SECTION("negative fallback sign")
   {
     rng.set_value(0.25);

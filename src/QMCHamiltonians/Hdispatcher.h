@@ -24,17 +24,17 @@ namespace qmcplusplus
 class Hdispatcher
 {
 public:
-  using FullPrecRealType = QMCHamiltonian::FullPrecRealType;
+  using RealType = QMCHamiltonian::RealType;
   using PosType          = QMCHamiltonian::PosType;
   using TensorType       = QMCHamiltonian::TensorType;
 
   Hdispatcher(bool use_batch);
 
-  std::vector<FullPrecRealType> flex_evaluate(const RefVectorWithLeader<QMCHamiltonian>& ham_list,
+  std::vector<RealType> flex_evaluate(const RefVectorWithLeader<QMCHamiltonian>& ham_list,
                                               const RefVectorWithLeader<TrialWaveFunction>& wf_list,
                                               const RefVectorWithLeader<ParticleSet>& p_list) const;
 
-  std::vector<FullPrecRealType> flex_evaluateWithToperator(const RefVectorWithLeader<QMCHamiltonian>& ham_list,
+  std::vector<RealType> flex_evaluateWithToperator(const RefVectorWithLeader<QMCHamiltonian>& ham_list,
                                                            const RefVectorWithLeader<TrialWaveFunction>& wf_list,
                                                            const RefVectorWithLeader<ParticleSet>& p_list) const;
 

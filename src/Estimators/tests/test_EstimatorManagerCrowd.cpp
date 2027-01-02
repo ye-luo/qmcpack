@@ -79,7 +79,7 @@ TEST_CASE("PairCorrelation uses walker weights", "[estimators]")
   OperatorEstBase::MCPWalker light(2), heavy(2);
   light.Weight = 1;
   heavy.Weight = 3;
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   estimator.accumulate({light, heavy}, {electrons, farther}, {}, {}, rng);
   estimator.normalize(1.0 / estimator.get_walkers_weight());
 

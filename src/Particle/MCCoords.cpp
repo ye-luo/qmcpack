@@ -17,7 +17,7 @@ namespace qmcplusplus
 MCCoords<CoordsType::POS>::MCCoords(std::initializer_list<QMCTraits::PosType> pos_list) : positions(pos_list) {}
 
 MCCoords<CoordsType::POS_SPIN>::MCCoords(
-    std::pair<std::initializer_list<QMCTraits::PosType>, std::initializer_list<QMCTraits::FullPrecRealType>> pos_spins)
+    std::pair<std::initializer_list<QMCTraits::PosType>, std::initializer_list<QMCTraits::RealType>> pos_spins)
     : positions(pos_spins.first), spins(pos_spins.second)
 {}
 
@@ -51,7 +51,7 @@ MCCoords<CoordsType::POS_SPIN>& MCCoords<CoordsType::POS_SPIN>::operator+=(const
   std::transform(positions.begin(), positions.end(), rhs.positions.begin(), positions.begin(),
                  [](const QMCTraits::PosType& x, const QMCTraits::PosType& y) { return x + y; });
   std::transform(spins.begin(), spins.end(), rhs.spins.begin(), spins.begin(),
-                 [](const QMCTraits::FullPrecRealType& x, const QMCTraits::FullPrecRealType& y) { return x + y; });
+                 [](const QMCTraits::RealType& x, const QMCTraits::RealType& y) { return x + y; });
   return *this;
 }
 

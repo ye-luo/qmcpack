@@ -156,7 +156,7 @@ public:
   /** set the internal RNG pointer as the given pointer
    * @param rng input RNG pointer
    */
-  void setRandomGenerator(RandomBase<FullPrecRealType>* rng) override { myRNG = rng; }
+  void setRandomGenerator(RandomBase<RealType>* rng) override { myRNG = rng; }
 
 protected:
   /** the actual implementation for batched walkers, used by mw_evaluate, mw_evaluateWithToperator
@@ -175,7 +175,7 @@ protected:
                               bool keepGrid = false);
 
   ///random number generator
-  RandomBase<FullPrecRealType>* myRNG;
+  RandomBase<RealType>* myRNG;
   ///the set of local-potentials (one for each ion)
   std::vector<NonLocalECPComponent*> PP;
   ///unique NonLocalECPComponent to remove

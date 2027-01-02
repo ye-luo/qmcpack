@@ -24,7 +24,7 @@ class ParticleSetPool;
 class SimulationCell
 {
 public:
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
   SimulationCell();
   explicit SimulationCell(const Lattice& lattice);
 

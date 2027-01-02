@@ -55,7 +55,7 @@ WFOpt::WFOpt(const ProjectData& project_data,
                          WalkerConfigurations& wc,
                          MCPopulation&& population,
                          TrialWaveFunction& trial_wf,
-                         const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+                         const RefVector<RandomBase<RealType>>& rng_refs,
                          SampleStack& samples,
                          Communicate& comm)
     : QMCDriverNew(
@@ -654,7 +654,7 @@ bool WFOpt::processOptXML(xmlNodePtr opt_xml, const std::string& vmcMove, bool r
   {
     unsigned long total_samples = samples_.getMaxSamples();
     myComm.allreduce(total_samples);
-    if (min_overlap_neff_ >= static_cast<FullPrecRealType>(total_samples))
+    if (min_overlap_neff_ >= static_cast<RealType>(total_samples))
     {
       std::ostringstream msg;
       msg << "WFOpt: min_overlap_neff (" << min_overlap_neff_ << ") must be less than total samples ("
@@ -807,9 +807,9 @@ void WFOpt::one_shift_run()
       std::vector<bool> active_params(numParams, false);
       std::vector<int> frozen_indices;
       frozen_indices.reserve(numParams);
-      FullPrecRealType min_overlap_neff_val =
-          numParams > 0 ? std::numeric_limits<FullPrecRealType>::max() : FullPrecRealType(0);
-      FullPrecRealType max_overlap_neff = FullPrecRealType(0);
+      RealType min_overlap_neff_val =
+          numParams > 0 ? std::numeric_limits<RealType>::max() : RealType(0);
+      RealType max_overlap_neff = RealType(0);
       for (int i = 0; i < numParams; ++i)
       {
         if (overlap_neff[i] < min_overlap_neff_val)

@@ -74,7 +74,6 @@ class QMCDriverNew : public QMCDriverInterface, public MPIObjectBase
 public:
   using RealType         = QMCTraits::RealType;
   using IndexType        = QMCTraits::IndexType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   /** separate but similar to QMCModeEnum
    *
    *  a code smell
@@ -113,11 +112,11 @@ protected:
   class ContextForSteps
   {
   public:
-    ContextForSteps(RandomBase<FullPrecRealType>& random_gen) : random_gen_(random_gen) {}
-    RandomBase<FullPrecRealType>& get_random_gen() { return random_gen_; }
+    ContextForSteps(RandomBase<RealType>& random_gen) : random_gen_(random_gen) {}
+    RandomBase<RealType>& get_random_gen() { return random_gen_; }
 
   protected:
-    RandomBase<FullPrecRealType>& random_gen_;
+    RandomBase<RealType>& random_gen_;
   };
 
   /** This is a data structure strictly for QMCDriver and its derived classes
@@ -160,7 +159,7 @@ public:
                UPtr<EstimatorManagerNew>&& estimator_manager,
                WalkerConfigurations& wc,
                MCPopulation&& population,
-               const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+               const RefVector<RandomBase<RealType>>& rng_refs,
                const std::string timer_prefix,
                Communicate& comm,
                const std::string& QMC_driver_type);
@@ -289,7 +288,7 @@ public:
                    });
     if constexpr (CT == CoordsType::POS_SPIN)
       std::transform(coords.spins.begin(), coords.spins.end(), log_gb.begin(), log_gb.begin(),
-                     [halfovertau = taus.spin_oneover2tau](const QMCTraits::FullPrecRealType& spin,
+                     [halfovertau = taus.spin_oneover2tau](const QMCTraits::RealType& spin,
                                                            const QMCTraits::RealType& loggb) {
                        return loggb - halfovertau * spin * spin;
                      });
@@ -456,7 +455,7 @@ protected:
    * that all the uses of RNG within the driver should be based on.
    * The number of crowds is restricted by the count of RNGs.
    */
-  const RefVector<RandomBase<FullPrecRealType>> rngs_;
+  const RefVector<RandomBase<RealType>> rngs_;
 
   ///a list of mcwalkerset element
   std::vector<xmlNodePtr> mcwalkerNodePtr;

@@ -105,7 +105,7 @@ void UnifiedDriverWalkerControlMPITest::testInput()
 
 void UnifiedDriverWalkerControlMPITest::testBranching()
 {
-  FakeRandom<WalkerControl::FullPrecRealType> rng;
+  FakeRandom<WalkerControl::RealType> rng;
   WalkerControl wc(dpools_.comm, rng);
   wc.setTrialEnergy(0.0);
   auto& walker = *pop_->get_walkers().front();
@@ -168,11 +168,11 @@ TEST_CASE("WalkerControl input", "[drivers][walker_control][input]")
 }
 
 std::vector<int> testing::UnifiedDriverWalkerControlMPITest::comb(
-    const std::vector<QMCTraits::FullPrecRealType>& weights,
-    const std::vector<QMCTraits::FullPrecRealType>& rank_weights,
+    const std::vector<QMCTraits::RealType>& weights,
+    const std::vector<QMCTraits::RealType>& rank_weights,
     int rank,
     int population,
-    QMCTraits::FullPrecRealType offset,
+    QMCTraits::RealType offset,
     std::vector<int>& counts)
 {
   UPtrVector<MCPopulation::MCPWalker> walkers;
@@ -190,7 +190,7 @@ std::vector<int> testing::UnifiedDriverWalkerControlMPITest::comb(
 
 TEST_CASE("WalkerControl stochastic comb boundaries and offset sweep", "[drivers][stochastic_comb]")
 {
-  using Real    = QMCTraits::FullPrecRealType;
+  using Real    = QMCTraits::RealType;
   using Fixture = testing::UnifiedDriverWalkerControlMPITest;
   std::vector<int> counts;
   CHECK(Fixture::comb({0.4, 1.6, 2.8, 3.2}, {8}, 0, 4, 0.25, counts) == std::vector<int>{0, 1, 2, 1});
@@ -396,7 +396,7 @@ void testing::UnifiedDriverWalkerControlMPITest::testSkippedComb(bool debug)
   CHECK(wc_.ensemble_property_.LivingFraction == 1);
 }
 
-void testing::UnifiedDriverWalkerControlMPITest::testInvalidWeights(QMCTraits::FullPrecRealType invalid_weight)
+void testing::UnifiedDriverWalkerControlMPITest::testInvalidWeights(QMCTraits::RealType invalid_weight)
 {
   wc_.use_fixed_pop_ = true;
   pop_->syncWalkersPerRank(dpools_.comm);

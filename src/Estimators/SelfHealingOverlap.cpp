@@ -97,7 +97,7 @@ void SelfHealingOverlap::accumulate(const RefVector<MCPWalker>& walkers,
                                     const RefVector<ParticleSet>& psets,
                                     const RefVector<TrialWaveFunction>& wfns,
                                     const RefVector<QMCHamiltonian>& hams,
-                                    RandomBase<FullPrecRealType>& rng)
+                                    RandomBase<RealType>& rng)
 {
   for (int iw = 0; iw < walkers.size(); ++iw)
   {

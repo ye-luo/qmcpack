@@ -33,7 +33,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecRealType>& rng) override
+                  RandomBase<RealType>& rng) override
   {}
 
   void registerOperatorEstimator(hdf_archive& file) override {}

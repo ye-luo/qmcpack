@@ -39,7 +39,7 @@ public:
   FakeUpdate(MCWalkerConfiguration& w,
              TrialWaveFunction& psi,
              QMCHamiltonian& h,
-             FakeRandom<QMCTraits::FullPrecRealType>& rg)
+             FakeRandom<QMCTraits::RealType>& rg)
       : QMCUpdateBase(w, psi, h, rg)
   {}
 

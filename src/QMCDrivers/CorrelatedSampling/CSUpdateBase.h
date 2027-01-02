@@ -30,7 +30,7 @@ public:
   CSUpdateBase(MCWalkerConfiguration& w,
                std::vector<TrialWaveFunction*>& psi,
                std::vector<QMCHamiltonian*>& h,
-               RandomBase<FullPrecRealType>& rg);
+               RandomBase<RealType>& rg);
 
   ~CSUpdateBase() override;
 

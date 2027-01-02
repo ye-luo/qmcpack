@@ -262,7 +262,7 @@ void EstimatorManagerNew::startBlock(int steps)
     op_est->startBlock(steps);
 }
 
-void EstimatorManagerNew::stopBlock(unsigned long accept, unsigned long reject, FullPrecRealType block_weight)
+void EstimatorManagerNew::stopBlock(unsigned long accept, unsigned long reject, RealType block_weight)
 {
   /* Need a redesign of how accept, reject and block_weight are handled from driver to this manager.
    * DMC needs to add non-local move counters.
@@ -340,7 +340,7 @@ void EstimatorManagerNew::reduceBlockData()
     auto cur = reduce_buffer.begin();
     copy(cur, cur + n1, AverageCache.begin());
     copy(cur + n1, cur + n2, PropertyCache.begin());
-    const FullPrecRealType invTotWgt = 1.0 / PropertyCache[weightInd];
+    const RealType invTotWgt = 1.0 / PropertyCache[weightInd];
     AverageCache *= invTotWgt;
     //do not weight weightInd i.e. its index 0!
     for (int i = 1; i < PropertyCache.size(); i++)
@@ -367,8 +367,8 @@ void EstimatorManagerNew::makeBlockAverages(unsigned long accepts, unsigned long
   reduceBlockData();
 
   // now we put the correct accept ratio in
-  PropertyCache[acceptRatioInd] = static_cast<FullPrecRealType>(total_block_accept) /
-      static_cast<FullPrecRealType>(total_block_accept + total_block_reject);
+  PropertyCache[acceptRatioInd] = static_cast<RealType>(total_block_accept) /
+      static_cast<RealType>(total_block_accept + total_block_reject);
 
   //add the block average to summarize
   energyAccumulator(AverageCache[0]);
@@ -465,7 +465,7 @@ void EstimatorManagerNew::zeroOperatorEstimators()
     op_est->zero();
 }
 
-void EstimatorManagerNew::getApproximateEnergyVariance(FullPrecRealType& e, FullPrecRealType& var)
+void EstimatorManagerNew::getApproximateEnergyVariance(RealType& e, RealType& var)
 {
   RealType tmp[3];
   tmp[0] = energyAccumulator.count();

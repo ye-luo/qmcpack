@@ -132,7 +132,7 @@ int SimpleFixedNodeBranch::initWalkerController(MCWalkerConfiguration& walkers, 
   //check if tau is different and set the initial values
   //v_param_[SBVP::TAU]=tau;
   bool fromscratch     = false;
-  FullPrecRealType tau = v_param_[SBVP::TAU];
+  RealType tau = v_param_[SBVP::TAU];
 
   int nwtot_now = walkers.getGlobalNumWalkers();
 
@@ -223,7 +223,7 @@ void SimpleFixedNodeBranch::initReptile(MCWalkerConfiguration& W)
   //check if tau is different and set the initial values
   //v_param_[SBVP::TAU]=tau;
   bool fromscratch     = false;
-  FullPrecRealType tau = v_param_[SBVP::TAU];
+  RealType tau = v_param_[SBVP::TAU];
   //this is the first time DMC is used
   if (walker_controller_ == 0)
   {
@@ -269,7 +269,7 @@ void SimpleFixedNodeBranch::branch(int iter, MCWalkerConfiguration& walkers)
 {
   //collect the total weights and redistribute the walkers accordingly, using a fixed tolerance
 
-  FullPrecRealType pop_now;
+  RealType pop_now;
   if (debug_disable_branching_ == "no" && (branch_mode_[B_DMCSTAGE] || iter))
     pop_now = walker_controller_->branch(iter, walkers, 0.1);
   else
@@ -363,7 +363,7 @@ void SimpleFixedNodeBranch::branch(int iter, MCWalkerConfiguration& walkers)
   }
   walker_controller_->setTrialEnergy(v_param_[SBVP::ETRIAL]);
   //normalize collectables
-  FullPrecRealType wgt_inv = walker_controller_->get_num_contexts() / walker_controller_->get_ensemble_property().Weight;
+  RealType wgt_inv = walker_controller_->get_num_contexts() / walker_controller_->get_ensemble_property().Weight;
   walkers.Collectables *= wgt_inv;
 }
 
@@ -478,7 +478,7 @@ void SimpleFixedNodeBranch::reset()
     if (branch_mode_[B_POPCONTROL])
     {
       //log_n_ = Feedback*std::log(static_cast<RealType>(iParam[B_TARGETWALKERS]));
-      log_n_ = std::log(static_cast<FullPrecRealType>(iParam[B_TARGETWALKERS]));
+      log_n_ = std::log(static_cast<RealType>(iParam[B_TARGETWALKERS]));
       if (v_param_[SBVP::FEEDBACK] == 0.0)
         v_param_[SBVP::FEEDBACK] = 1.0;
     }
@@ -624,7 +624,7 @@ void SimpleFixedNodeBranch::checkParameters(MCWalkerConfiguration& w)
   std::ostringstream o;
   if (!branch_mode_[B_DMCSTAGE])
   {
-    FullPrecRealType e, sigma2;
+    RealType e, sigma2;
     my_estimator_->getApproximateEnergyVariance(e, sigma2);
     v_param_[SBVP::ETRIAL] = v_param_[SBVP::EREF] = e;
     v_param_[SBVP::SIGMA2]                      = sigma2;
@@ -679,7 +679,7 @@ void SimpleFixedNodeBranch::finalize(MCWalkerConfiguration& w)
   else
   {
     //running VMC
-    FullPrecRealType e, sigma2;
+    RealType e, sigma2;
     my_estimator_->getApproximateEnergyVariance(e, sigma2);
     v_param_[SBVP::ETRIAL] = v_param_[SBVP::EREF] = e;
     v_param_[SBVP::SIGMA2]                      = sigma2;
@@ -763,9 +763,9 @@ void SimpleFixedNodeBranch::read(const std::string& fname)
   app_log().flush();
 }
 
-void SimpleFixedNodeBranch::setBranchCutoff(FullPrecRealType variance,
-                                            FullPrecRealType targetSigma,
-                                            FullPrecRealType maxSigma,
+void SimpleFixedNodeBranch::setBranchCutoff(RealType variance,
+                                            RealType targetSigma,
+                                            RealType maxSigma,
                                             int Nelec)
 {
   if (branching_cutoff_scheme_ == "DRV")

@@ -97,16 +97,16 @@ std::optional<SpinDensityNew::FoldedMeasurementCell> SpinDensityNew::makeFoldedM
   if (simulation_lattice.SuperCellEnum != SUPERCELL_BULK)
     throw UniformCommunicateError("SpinDensity input: folding requires a fully periodic simulation cell");
 
-  Tensor<FullPrecRealType, QMCT::DIM> rounded_transform;
+  Tensor<RealType, QMCT::DIM> rounded_transform;
   for (int i = 0; i < QMCT::DIM; ++i)
   {
     const QMCT::PosType custom_u = custom_measurement_lattice->toUnit(simulation_lattice.Rv[i]);
     for (int j = 0; j < QMCT::DIM; ++j)
     {
-      const FullPrecRealType nearest_integer = std::round(custom_u[j]);
-      const FullPrecRealType tolerance       = folding_commensurability_absolute_tolerance +
+      const RealType nearest_integer = std::round(custom_u[j]);
+      const RealType tolerance       = folding_commensurability_absolute_tolerance +
           folding_commensurability_relative_tolerance *
-              std::max(std::abs(static_cast<FullPrecRealType>(custom_u[j])), std::abs(nearest_integer));
+              std::max(std::abs(static_cast<RealType>(custom_u[j])), std::abs(nearest_integer));
       if (!qmcplusplus::isfinite(custom_u[j]) || std::abs(custom_u[j] - nearest_integer) > tolerance)
         throw UniformCommunicateError(
             "SpinDensity input: folding requires simulation and measurement cells to be commensurate");
@@ -114,7 +114,7 @@ std::optional<SpinDensityNew::FoldedMeasurementCell> SpinDensityNew::makeFoldedM
     }
   }
 
-  const FullPrecRealType transform_determinant = det(rounded_transform);
+  const RealType transform_determinant = det(rounded_transform);
   if (!qmcplusplus::isfinite(transform_determinant) || transform_determinant == 0.0)
     throw UniformCommunicateError("SpinDensity input: folding requires a nonsingular cell transformation");
 
@@ -161,7 +161,7 @@ void SpinDensityNew::accumulate(const RefVector<MCPWalker>& walkers,
                                 const RefVector<ParticleSet>& psets,
                                 const RefVector<TrialWaveFunction>& wfns,
                                 const RefVector<QMCHamiltonian>& hams,
-                                RandomBase<FullPrecRealType>& rng)
+                                RandomBase<RealType>& rng)
 {
   const auto& dp_ = instance_parameters_.derived_parameters;
   std::optional<CustomMeasurementCellBounds> custom_measurement_cell_bounds;
@@ -234,7 +234,7 @@ bool SpinDensityNew::getFoldedCustomMeasurementCellPoint(const QMCT::PosType& po
   size_t candidate_point = point;
   for (int d = 0; d < QMCT::DIM; ++d)
   {
-    FullPrecRealType folded_u = custom_u[d] - std::floor(custom_u[d]);
+    RealType folded_u = custom_u[d] - std::floor(custom_u[d]);
     if (folded_u >= 1.0 - folding_coordinate_tolerance)
       folded_u = 0.0;
 

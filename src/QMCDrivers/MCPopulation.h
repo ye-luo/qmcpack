@@ -44,11 +44,10 @@ public:
   using RealType         = QMCTraits::RealType;
   using Properties       = MCPWalker::PropertyContainer_t;
   using IndexType        = QMCTraits::IndexType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
 
 private:
   // Potential thread safety issue
-  MCDataType<QMCTraits::FullPrecRealType> ensemble_property_;
+  MCDataType<QMCTraits::RealType> ensemble_property_;
 
   IndexType num_global_walkers_ = 0;
   IndexType num_local_walkers_  = 0;
@@ -175,8 +174,8 @@ public:
    * throwing UniformCommunicateError uniformly if any check fails.
    */
   void measureGlobalEnergyVariance(Communicate& comm,
-                                   FullPrecRealType& ener,
-                                   FullPrecRealType& variance,
+                                   RealType& ener,
+                                   RealType& variance,
                                    bool validate_weights = false) const;
 
   /**@name accessors
@@ -204,7 +203,7 @@ public:
   void set_target(IndexType pop) { target_population_ = pop; }
   void set_target_samples(IndexType samples) { target_samples_ = samples; }
 
-  void set_ensemble_property(const MCDataType<QMCTraits::FullPrecRealType>& ensemble_property)
+  void set_ensemble_property(const MCDataType<QMCTraits::RealType>& ensemble_property)
   { ensemble_property_ = ensemble_property; }
 
   UPtrVector<MCPWalker>& get_walkers() { return walkers_; }

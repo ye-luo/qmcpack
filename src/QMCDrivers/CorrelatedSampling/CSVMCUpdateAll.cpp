@@ -33,7 +33,7 @@ using WP = WalkerProperties::Indexes;
 CSVMCUpdateAll::CSVMCUpdateAll(MCWalkerConfiguration& w,
                                std::vector<TrialWaveFunction*>& psi,
                                std::vector<QMCHamiltonian*>& h,
-                               RandomBase<FullPrecRealType>& rg)
+                               RandomBase<RealType>& rg)
     : CSUpdateBase(w, psi, h, rg)
 {
   UpdatePbyP = false;
@@ -111,7 +111,7 @@ void CSVMCUpdateAll::advanceWalker(Walker_t& thisWalker, bool recompute)
 CSVMCUpdateAllWithDrift::CSVMCUpdateAllWithDrift(MCWalkerConfiguration& w,
                                                  std::vector<TrialWaveFunction*>& psi,
                                                  std::vector<QMCHamiltonian*>& h,
-                                                 RandomBase<FullPrecRealType>& rg)
+                                                 RandomBase<RealType>& rg)
     : CSUpdateBase(w, psi, h, rg)
 {
   UpdatePbyP = false;

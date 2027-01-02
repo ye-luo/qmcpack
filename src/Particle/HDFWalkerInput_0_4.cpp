@@ -45,7 +45,7 @@ int walkerWeightStatus(hdf_archive& archive, size_t count)
   if (exists == 0)
     return 0;
   std::vector<int> shape;
-  return exists > 0 && archive.getShape<QMCTraits::FullPrecRealType>(hdf::walker_weights, shape) && shape.size() == 1 &&
+  return exists > 0 && archive.getShape<QMCTraits::RealType>(hdf::walker_weights, shape) && shape.size() == 1 &&
           shape[0] == count
       ? 1
       : -1;
@@ -62,7 +62,7 @@ int walkerWeightStatus(hdf_archive& archive, size_t count)
  * @param weights Vector of walker weights to inspect for finite, non-negative values.
  * @throws UniformCommunicateError if `read_ok` is false or if any weight is non-finite or negative on any rank.
  */
-void validateWalkerWeights(Communicate& comm, bool read_ok, const std::vector<QMCTraits::FullPrecRealType>& weights)
+void validateWalkerWeights(Communicate& comm, bool read_ok, const std::vector<QMCTraits::RealType>& weights)
 {
   int invalid = !read_ok || std::any_of(weights.begin(), weights.end(), [](auto weight) {
     return !qmcplusplus::isfinite(weight) || weight < 0;
@@ -205,7 +205,7 @@ bool HDFWalkerInput_0_4::read_hdf5(const std::filesystem::path& h5name)
   std::array<size_t, 3> dims{nw_in, num_ptcls_, OHMMS_DIM};
   Buffer_t posin(dims[0] * dims[1] * dims[2]);
   hin.readSlabReshaped(posin, dims, hdf::walkers);
-  std::vector<QMCTraits::FullPrecRealType> weights_in(nw_in, 1.0);
+  std::vector<QMCTraits::RealType> weights_in(nw_in, 1.0);
   const int weight_status = walkerWeightStatus(hin, nw_in);
   // Legacy checkpoints without walker_weights: every loaded walker gets weight 1.0 (weights_in default).
   const bool weights_ok = weight_status >= 0 && (weight_status == 0 || hin.readEntry(weights_in, hdf::walker_weights));
@@ -306,7 +306,7 @@ bool HDFWalkerInput_0_4::read_hdf5_scatter(const std::filesystem::path& h5name)
 
   std::array<size_t, 3> dims{nw_in, num_ptcls_, OHMMS_DIM};
   Buffer_t posin(nw_in * nitems);
-  std::vector<QMCTraits::FullPrecRealType> weights_in(nw_in, 1.0);
+  std::vector<QMCTraits::RealType> weights_in(nw_in, 1.0);
   bool has_weights{false};
   bool weights_ok = true;
   bool success2 = false;
@@ -329,7 +329,7 @@ bool HDFWalkerInput_0_4::read_hdf5_scatter(const std::filesystem::path& h5name)
   validateWalkerWeights(myComm, weights_ok, weights_in); // coordinate errors and abort if needed
 
   Buffer_t posout(counts[myComm.rank()]);
-  std::vector<QMCTraits::FullPrecRealType> weights_out(counts_weights[myComm.rank()], 1.0);
+  std::vector<QMCTraits::RealType> weights_out(counts_weights[myComm.rank()], 1.0);
   myComm.scatterv(posin, posout, counts, woffsets);
 
   myComm.bcast(has_weights);
@@ -438,12 +438,12 @@ bool HDFWalkerInput_0_4::read_phdf5(const std::filesystem::path& h5name)
   std::array<size_t, 3> offsets{static_cast<size_t>(woffsets[myComm.rank()]), 0, 0};
   std::array<size_t, 1> offsets_w{static_cast<size_t>(woffsets[myComm.rank()])};
   Buffer_t posin(nw_loc * dims[1] * dims[2]);
-  std::vector<QMCTraits::FullPrecRealType> weights_in(nw_loc, 1.0);
+  std::vector<QMCTraits::RealType> weights_in(nw_loc, 1.0);
 
   hyperslab_proxy<Buffer_t, 3> slab(posin, dims, counts, offsets);
   hin.read(slab, hdf::walkers);
 
-  hyperslab_proxy<std::vector<QMCTraits::FullPrecRealType>, 1> slab_w(weights_in, dims_w, counts_w, offsets_w);
+  hyperslab_proxy<std::vector<QMCTraits::RealType>, 1> slab_w(weights_in, dims_w, counts_w, offsets_w);
   const bool has_weights = weight_status == 1;
   const bool weights_ok  = !has_weights || hin.readEntry(slab_w, hdf::walker_weights);
   validateWalkerWeights(myComm, weights_ok, weights_in); // coordinate errors and abort if needed

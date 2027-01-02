@@ -26,7 +26,7 @@ public:
   SOVMCUpdatePbyP(MCWalkerConfiguration& w,
                   TrialWaveFunction& psi,
                   QMCHamiltonian& h,
-                  RandomBase<FullPrecRealType>& rg);
+                  RandomBase<RealType>& rg);
 
   ~SOVMCUpdatePbyP() override;
 

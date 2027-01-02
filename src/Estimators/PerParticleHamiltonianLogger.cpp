@@ -78,7 +78,7 @@ void PerParticleHamiltonianLogger::accumulate(const RefVector<MCPWalker>& walker
                                               const RefVector<ParticleSet>& psets,
                                               const RefVector<TrialWaveFunction>& wfns,
                                               const RefVector<QMCHamiltonian>& hams,
-                                              RandomBase<FullPrecRealType>& rng)
+                                              RandomBase<RealType>& rng)
 
 {
   // The hamiltonian doesn't know the walker ID only its index in the walker elements of the crowd

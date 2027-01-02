@@ -26,7 +26,7 @@ class DMCInput
 public:
   using IndexType             = QMCTraits::IndexType;
   using RealType              = QMCTraits::RealType;
-  using FullPrecisionRealType = QMCTraits::FullPrecRealType;
+  using FullPrecisionRealType = QMCTraits::RealType;
   DMCInput(){};
   DMCInput(int walkers_per_rank);
   void readXML(xmlNodePtr xml_input);

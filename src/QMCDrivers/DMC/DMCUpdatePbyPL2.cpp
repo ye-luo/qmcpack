@@ -31,7 +31,7 @@ using WP = WalkerProperties::Indexes;
 DMCUpdatePbyPL2::DMCUpdatePbyPL2(MCWalkerConfiguration& w,
                                  TrialWaveFunction& psi,
                                  QMCHamiltonian& h,
-                                 RandomBase<FullPrecRealType>& rg)
+                                 RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg), myTimers(getGlobalTimerManager(), DMCTimerNames, timer_level_medium)
 {}
 
@@ -53,8 +53,8 @@ void DMCUpdatePbyPL2::advanceWalker(Walker_t& thisWalker, bool recompute)
   //copy the old energy and scale factor of drift
   //EstimatorRealType eold(thisWalker.Properties(LOCALENERGY));
   //EstimatorRealType enew(eold);
-  FullPrecRealType eold(thisWalker.Properties(WP::LOCALENERGY));
-  FullPrecRealType enew(eold);
+  RealType eold(thisWalker.Properties(WP::LOCALENERGY));
+  RealType enew(eold);
   RealType rr_proposed = 0.0;
   RealType rr_accepted = 0.0;
   mPosType K;
@@ -164,12 +164,12 @@ void DMCUpdatePbyPL2::advanceWalker(Walker_t& thisWalker, bool recompute)
         }
         else
         {
-          FullPrecRealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
+          RealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
           //Use the force of the particle iat
           DriftModifier->getDrift(tauovermass, grad_iat, drtmp);
           dr                     = drtmp; // upcast for mixed precision
           dr                     = W.R[iat] - W.getActivePos() - dr;
-          FullPrecRealType logGb = -oneover2tau * dot(dr, dr);
+          RealType logGb = -oneover2tau * dot(dr, dr);
           RealType prob          = std::norm(ratio) * std::exp(logGb - logGf);
           bool is_accepted       = false;
 

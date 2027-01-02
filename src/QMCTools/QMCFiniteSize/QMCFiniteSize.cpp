@@ -208,7 +208,7 @@ UBspline_3d_d* QMCFiniteSize::getSkSpline(std::vector<RealType> sk, RealType lim
   bcz.rVal  = 1.0;
 
   //hack for QMC_MIXED_PRECISION to interface to UBspline_3d_d
-  std::vector<FullPrecRealType> sk_fp(sk.begin(), sk.end());
+  std::vector<RealType> sk_fp(sk.begin(), sk.end());
   UBspline_3d_d* spline = create_UBspline_3d_d(esgridx, esgridy, esgridz, bcx, bcy, bcz, sk_fp.data());
 
   return spline;
@@ -217,7 +217,7 @@ UBspline_3d_d* QMCFiniteSize::getSkSpline(std::vector<RealType> sk, RealType lim
 void QMCFiniteSize::getSkInfo(UBspline_3d_d* spline, std::vector<RealType>& symmatelem)
 {
   symmatelem.resize(6);
-  FullPrecRealType sx(0), sy(0), sz(0), sxy(0), sxz(0), syz(0);
+  RealType sx(0), sy(0), sz(0), sxy(0), sxz(0), syz(0);
   RealType h2 = h * h;
 
   PosType disp;
@@ -270,7 +270,7 @@ void QMCFiniteSize::getSkInfo(UBspline_3d_d* spline, std::vector<RealType>& symm
 QMCFiniteSize::RealType QMCFiniteSize::sphericalAvgSk(UBspline_3d_d* spline, RealType k)
 {
   RealType sum         = 0.0;
-  FullPrecRealType val = 0.0;
+  RealType val = 0.0;
   PosType kvec(0);
   IndexType ngrid = sphericalgrid.size();
   for (IndexType i = 0; i < ngrid; i++)
@@ -303,7 +303,7 @@ UBspline_1d_d* QMCFiniteSize::spline_clamped(std::vector<RealType>& grid,
                                              RealType rVal)
 {
   //hack to interface to NUgrid stuff in double prec for MIXED build
-  std::vector<FullPrecRealType> grid_fp(grid.begin(), grid.end());
+  std::vector<RealType> grid_fp(grid.begin(), grid.end());
 
   Grid_t lingrid;
   lingrid.set(grid_fp[0], grid_fp.back(), grid_fp.size());
@@ -315,7 +315,7 @@ UBspline_1d_d* QMCFiniteSize::spline_clamped(std::vector<RealType>& grid,
   xBC.lCode = DERIV1;
   xBC.rCode = DERIV1;
   //hack to interface to NUgrid stuff in double prec for MIXED build
-  std::vector<FullPrecRealType> vals_fp(vals.begin(), vals.end());
+  std::vector<RealType> vals_fp(vals.begin(), vals.end());
   return create_UBspline_1d_d(esgrid, xBC, vals_fp.data());
 }
 
@@ -334,7 +334,7 @@ QMCFiniteSize::RealType QMCFiniteSize::integrate_spline(UBspline_1d_d* spline, R
 
   RealType eps         = (b - a) / RealType(N);
   RealType sum         = 0.0;
-  FullPrecRealType tmp = 0.0; //hack to interface to UBspline_1d_d
+  RealType tmp = 0.0; //hack to interface to UBspline_1d_d
   RealType xi          = 0.0;
   for (int i = 1; i < N / 2; i++)
   {
@@ -514,7 +514,7 @@ void QMCFiniteSize::calcPotentialCorrection()
     std::vector<RealType> newSK_raw(SK_raw.size());
     for (int j = 0; j < SK_raw.size(); j++)
     {
-      FullPrecRealType chi;
+      RealType chi;
       chi          = rng();
       newSK_raw[j] = SK_raw[j] + SKerr_raw[j] * chi;
     }
@@ -523,7 +523,7 @@ void QMCFiniteSize::calcPotentialCorrection()
     std::vector<RealType> newSK(SK.size());
     for (int j = 0; j < SK.size(); j++)
     {
-      FullPrecRealType chi;
+      RealType chi;
       chi      = rng();
       newSK[j] = SK[j] + SKerr[j] * chi;
     }
@@ -551,7 +551,7 @@ void QMCFiniteSize::calcLeadingOrderCorrections()
     std::vector<RealType> newSK(SK.size());
     for (int j = 0; j < SK.size(); j++)
     {
-      FullPrecRealType chi;
+      RealType chi;
       chi      = rng();
       newSK[j] = SK[j] + SKerr[j] * chi;
     }

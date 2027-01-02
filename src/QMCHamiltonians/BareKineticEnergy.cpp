@@ -601,7 +601,7 @@ void BareKineticEnergy::mw_evaluatePerParticle(const RefVectorWithLeader<Operato
     {
       for (int s = 0; s < bke.minus_over_2m_.size(); ++s)
       {
-        FullPrecRealType mlambda = bke.minus_over_2m_[s];
+        RealType mlambda = bke.minus_over_2m_[s];
         for (int i = pset.first(s); i < pset.last(s); ++i)
         {
           t1 = L[i] + dot(G[i], G[i]);

@@ -79,7 +79,7 @@ void HamiltonianFactory::addMPCPotential(xmlNodePtr cur, bool isphysical)
 
 void HamiltonianFactory::addCoulombPotential(xmlNodePtr cur)
 {
-  using Return_t = QMCHamiltonian::FullPrecRealType;
+  using Return_t = QMCHamiltonian::RealType;
   std::string targetInp(targetPtcl.getName());
   std::string sourceInp(targetPtcl.getName());
   std::string title("ElecElec"), pbc("yes");

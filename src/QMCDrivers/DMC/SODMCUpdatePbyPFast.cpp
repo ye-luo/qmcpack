@@ -34,7 +34,7 @@ const TimerNameList_t<SODMCTimers> SODMCTimerNames = {{SODMC_buffer, "SODMCUpdat
 SODMCUpdatePbyPWithRejectionFast::SODMCUpdatePbyPWithRejectionFast(MCWalkerConfiguration& w,
                                                                    TrialWaveFunction& psi,
                                                                    QMCHamiltonian& h,
-                                                                   RandomBase<FullPrecRealType>& rg)
+                                                                   RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg), myTimers(getGlobalTimerManager(), SODMCTimerNames, timer_level_medium)
 
 {}
@@ -56,8 +56,8 @@ void SODMCUpdatePbyPWithRejectionFast::advanceWalker(Walker_t& thisWalker, bool 
   int nAcceptTemp(0);
   int nRejectTemp(0);
   //copy the old energy and scale factor of drift
-  FullPrecRealType eold(thisWalker.Properties(WP::LOCALENERGY));
-  FullPrecRealType enew(eold);
+  RealType eold(thisWalker.Properties(WP::LOCALENERGY));
+  RealType enew(eold);
   RealType rr_proposed = 0.0;
   RealType rr_accepted = 0.0;
   {
@@ -99,14 +99,14 @@ void SODMCUpdatePbyPWithRejectionFast::advanceWalker(Walker_t& thisWalker, bool 
         }
         else
         {
-          FullPrecRealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
+          RealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
           logGf += -0.5 * deltaS[iat] * deltaS[iat];
           //Use the force of the particle iat
           DriftModifier->getDrift(tauovermass, grad_iat, dr);
           DriftModifier->getDrift(tauovermass / spinMass, spingrad_iat, ds);
           dr                     = W.R[iat] - W.getActivePos() - dr;
           ds                     = W.spins[iat] - W.getActiveSpinVal() - ds;
-          FullPrecRealType logGb = -oneover2tau * dot(dr, dr);
+          RealType logGb = -oneover2tau * dot(dr, dr);
           logGb += -spinMass * oneover2tau * ds * ds;
           RealType prob    = std::norm(ratio) * std::exp(logGb - logGf);
           bool is_accepted = false;

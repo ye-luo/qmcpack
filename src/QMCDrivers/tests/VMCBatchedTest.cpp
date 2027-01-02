@@ -82,14 +82,14 @@ VMCBatchedSummary VMCBatchedTest::runAllParticleNoDrift(int walkers_per_crowd)
   // Match QMCMain setup: initialize distance tables and structure factors before cloning walkers.
   pools.particle_pool->reset();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
-  std::vector<std::unique_ptr<StdRandom<QMCTraits::FullPrecRealType>>> rngs;
+  using RNG = RandomBase<QMCTraits::RealType>;
+  std::vector<std::unique_ptr<StdRandom<QMCTraits::RealType>>> rngs;
   RefVector<RNG> rng_refs;
   for (int crowd = 0; crowd < crowds; ++crowd)
   {
     const auto seed =
-        static_cast<StdRandom<QMCTraits::FullPrecRealType>::uint_type>(7919 + 104729 * comm.rank() + 15485863 * crowd);
-    rngs.push_back(std::make_unique<StdRandom<QMCTraits::FullPrecRealType>>(seed));
+        static_cast<StdRandom<QMCTraits::RealType>::uint_type>(7919 + 104729 * comm.rank() + 15485863 * crowd);
+    rngs.push_back(std::make_unique<StdRandom<QMCTraits::RealType>>(seed));
     rng_refs.push_back(*rngs.back());
   }
   WalkerConfigurations walker_confs;
@@ -288,7 +288,7 @@ void VMCBatchedTest::checkAllParticleBoundaryRejection(int invalid_particle)
     crowd.addWalker(walker, particles, twf, *population.get_hamiltonians()[iw]);
   }
 
-  FakeRandom<QMCTraits::FullPrecRealType> preview_rng;
+  FakeRandom<QMCTraits::RealType> preview_rng;
   MCCoords<CoordsType::POS> deltas(4);
   makeGaussRandomWithEngine(deltas, preview_rng);
   for (int ip = 0; ip < 2; ++ip)
@@ -303,7 +303,7 @@ void VMCBatchedTest::checkAllParticleBoundaryRejection(int invalid_particle)
   DriftModifierUNR drift;
   VMCBatched::StateForThread state(qmc_input, vmc_input, drift, population, 1, false);
   QMCDriverNew::DriverTimers timers("VMCBatchedBoundaryTest::");
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   QMCDriverNew::ContextForSteps context(rng);
   // The constant wavefunction gives probability one, so only boundary validity can reject.
   VMCBatched::advanceWalkers<CoordsType::POS>(state, crowd, timers, context, false, false);

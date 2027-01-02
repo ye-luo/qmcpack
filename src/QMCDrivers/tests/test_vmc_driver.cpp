@@ -73,10 +73,10 @@ TEST_CASE("VMC", "[drivers][vmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   h.addOperator(std::make_unique<BareKineticEnergy>(elec), "Kinetic");
@@ -156,10 +156,10 @@ TEST_CASE("SOVMC", "[drivers][vmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   h.addOperator(std::make_unique<BareKineticEnergy>(elec), "Kinetic");
@@ -244,10 +244,10 @@ TEST_CASE("SOVMC-alle", "[drivers][vmc]")
   psi.registerData(elec, elec[0]->DataSet);
   elec[0]->DataSet.allocate();
 
-  using RNG = RandomBase<QMCTraits::FullPrecRealType>;
+  using RNG = RandomBase<QMCTraits::RealType>;
   UPtrVector<RNG> rngs(omp_get_max_threads());
   for (std::unique_ptr<RNG>& rng : rngs)
-    rng = std::make_unique<FakeRandom<QMCTraits::FullPrecRealType>>();
+    rng = std::make_unique<FakeRandom<QMCTraits::RealType>>();
 
   QMCHamiltonian h;
   h.addOperator(std::make_unique<BareKineticEnergy>(elec), "Kinetic");

@@ -205,9 +205,9 @@ inline QMCTraits::RealType expected_R(size_t walker_id, size_t ptcl_id, size_t d
   return static_cast<QMCTraits::RealType>(walker_id * 100.0 + ptcl_id * 10.0 + dim + 1.0);
 }
 
-inline QMCTraits::FullPrecRealType expected_weight(size_t walker_id)
+inline QMCTraits::RealType expected_weight(size_t walker_id)
 {
-  return static_cast<QMCTraits::FullPrecRealType>(1.0 + 0.125 * walker_id);
+  return static_cast<QMCTraits::RealType>(1.0 + 0.125 * walker_id);
 }
 
 void verify_walkers(const WalkerConfigurations& wc_list,
@@ -347,7 +347,7 @@ TEST_CASE("HDFWalkerInput_0_4 16 walkers repartition", "[particle]")
     hout.write(single_partition, "walker_partition");
 
     std::vector<QMCTraits::RealType> pos_data(total_walkers * num_ptcls * OHMMS_DIM);
-    std::vector<QMCTraits::FullPrecRealType> wt_data(total_walkers);
+    std::vector<QMCTraits::RealType> wt_data(total_walkers);
     for (size_t g = 0; g < total_walkers; ++g)
     {
       wt_data[g] = expected_weight(g);

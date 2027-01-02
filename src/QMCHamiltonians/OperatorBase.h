@@ -65,7 +65,7 @@ class OperatorBase : public QMCTraits
 public:
   /** type of return value of evaluate
    */
-  using Return_t = FullPrecRealType;
+  using Return_t = RealType;
 
   /** For fast derivative evaluation
    */
@@ -458,7 +458,7 @@ public:
    * TODO: add docs
    * @param rng 
    */
-  virtual void setRandomGenerator(RandomBase<FullPrecRealType>* rng);
+  virtual void setRandomGenerator(RandomBase<RealType>* rng);
 
   /**
    * @brief TODO: add docs

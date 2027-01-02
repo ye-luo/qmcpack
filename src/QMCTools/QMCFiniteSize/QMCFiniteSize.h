@@ -25,7 +25,6 @@ public:
   using mRealType        = LRHandlerType::mRealType;
   using Grid_t           = SkParserBase::Grid_t;
   using RealType         = QMCTraits::RealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   using PosType          = QMCTraits::PosType;
   QMCFiniteSize();
   QMCFiniteSize(SkParserBase* skparser_i);

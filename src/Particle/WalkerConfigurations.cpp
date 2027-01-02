@@ -135,7 +135,7 @@ void WalkerConfigurations::reset()
   }
 }
 
-void WalkerConfigurations::putConfigurations(Walker_t::RealType* target, QMCTraits::FullPrecRealType* weights) const
+void WalkerConfigurations::putConfigurations(Walker_t::RealType* target, QMCTraits::RealType* weights) const
 {
   for (const auto& walker : walker_list_)
   {

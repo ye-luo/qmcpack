@@ -93,7 +93,7 @@ public:
     std::any assignAnyEnum(const std::string& name) const override;
   };
 
-  using Real     = QMCTraits::FullPrecRealType;
+  using Real     = QMCTraits::RealType;
   using Position = TinyVector<Real, OHMMS_DIM>;
 
   /** default copy constructor

@@ -62,9 +62,9 @@ TEST_CASE("StructFact", "[lrhandler]")
 
   for (int i = 0; i < ref.groups(); i++)
   {
-    std::complex<QMCTraits::FullPrecRealType> rhok_sum;
+    std::complex<QMCTraits::RealType> rhok_sum;
     for (int ik = 0; ik < simulation_cell.getKLists().getNumK(); ik++)
-      rhok_sum += std::complex<QMCTraits::FullPrecRealType>(sk.rhok_r[i][ik], sk.rhok_i[i][ik]);
+      rhok_sum += std::complex<QMCTraits::RealType>(sk.rhok_r[i][ik], sk.rhok_i[i][ik]);
 
     //app_log() << std::setprecision(14) << rhok_sum << std::endl;
     CHECK(ComplexApprox(rhok_sum).epsilon(5e-5) == rhok_sum_ref[i]);

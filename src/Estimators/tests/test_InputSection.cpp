@@ -25,7 +25,7 @@
 namespace qmcplusplus
 {
 // Take note that all input is done at full precision.
-using Real = QMCTraits::FullPrecRealType;
+using Real = QMCTraits::RealType;
 
 enum class TestEnum1
 {

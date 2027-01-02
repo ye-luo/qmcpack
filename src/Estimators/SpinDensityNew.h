@@ -38,7 +38,7 @@ class SpinDensityNew : public OperatorEstBase
 {
 public:
   using QMCT             = QMCTraits;
-  using FullPrecRealType = QMCT::FullPrecRealType;
+  using RealType = QMCT::RealType;
 
   /** Construct a spin-density estimator.
    *
@@ -103,7 +103,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecRealType>& rng) override;
+                  RandomBase<RealType>& rng) override;
 
   /** this allows the EstimatorManagerNew to reduce without needing to know the details
    *  of SpinDensityNew's data.
@@ -179,10 +179,10 @@ private:
   /// this is a bit of a mess to get from SpeciesSet so is pulled out
   const std::vector<int> species_size_;
 
-  static constexpr FullPrecRealType folding_coordinate_tolerance = 64 * std::numeric_limits<QMCT::RealType>::epsilon();
-  static constexpr FullPrecRealType folding_commensurability_absolute_tolerance = folding_coordinate_tolerance;
-  static constexpr FullPrecRealType folding_commensurability_relative_tolerance =
-      64 * std::numeric_limits<FullPrecRealType>::epsilon();
+  static constexpr RealType folding_coordinate_tolerance = 64 * std::numeric_limits<QMCT::RealType>::epsilon();
+  static constexpr RealType folding_commensurability_absolute_tolerance = folding_coordinate_tolerance;
+  static constexpr RealType folding_commensurability_relative_tolerance =
+      64 * std::numeric_limits<RealType>::epsilon();
 
   /** @ingroup Constant Object Parameters
    *  All the following types, members, and functions handle the const

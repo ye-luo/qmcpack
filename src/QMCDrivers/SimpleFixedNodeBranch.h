@@ -199,11 +199,11 @@ struct SimpleFixedNodeBranch : public QMCTraits
    * Mostly internal
    */
   template<typename PAR_ENUM>
-  struct VParams : public std::array<FullPrecRealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>
+  struct VParams : public std::array<RealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>
   {
-    using Base = std::array<FullPrecRealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>;
-    FullPrecRealType& operator[](PAR_ENUM sbvp) { return Base::operator[](static_cast<size_t>(sbvp)); }
-    const FullPrecRealType& operator[](PAR_ENUM sbvp) const { return Base::operator[](static_cast<size_t>(sbvp)); }
+    using Base = std::array<RealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>;
+    RealType& operator[](PAR_ENUM sbvp) { return Base::operator[](static_cast<size_t>(sbvp)); }
+    const RealType& operator[](PAR_ENUM sbvp) const { return Base::operator[](static_cast<size_t>(sbvp)); }
   };
   using VParamType = VParams<SBVP>;
 
@@ -270,10 +270,10 @@ struct SimpleFixedNodeBranch : public QMCTraits
    *
    * Cutoff values are set by the variance
    */
-  inline RealType branchWeight(FullPrecRealType enew, FullPrecRealType eold) const
+  inline RealType branchWeight(RealType enew, RealType eold) const
   {
-    FullPrecRealType taueff_ = v_param_[SBVP::TAUEFF] * 0.5;
-    FullPrecRealType x       = std::max(v_param_[SBVP::EREF] - enew, v_param_[SBVP::EREF] - eold);
+    RealType taueff_ = v_param_[SBVP::TAUEFF] * 0.5;
+    RealType x       = std::max(v_param_[SBVP::EREF] - enew, v_param_[SBVP::EREF] - eold);
     if (x > v_param_[SBVP::BRANCHMAX])
       taueff_ = 0.0;
     else if (x > v_param_[SBVP::BRANCHCUTOFF])
@@ -322,8 +322,8 @@ struct SimpleFixedNodeBranch : public QMCTraits
    */
   inline RealType branchWeight(RealType enew, RealType eold, RealType scnew, RealType scold) const
   {
-    FullPrecRealType s1 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew;
-    FullPrecRealType s0 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold;
+    RealType s1 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew;
+    RealType s0 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold;
     return std::exp(v_param_[SBVP::TAUEFF] * 0.5 * (s1 + s0));
   }
 
@@ -336,8 +336,8 @@ struct SimpleFixedNodeBranch : public QMCTraits
    */
   inline RealType branchWeight(RealType enew, RealType eold, RealType scnew, RealType scold, RealType p) const
   {
-    FullPrecRealType s1 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew;
-    FullPrecRealType s0 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold;
+    RealType s1 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew;
+    RealType s0 = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold;
     return std::exp(v_param_[SBVP::TAUEFF] * (p * 0.5 * (s1 - s0) + s0));
     //return std::exp(TauEff*(p*0.5*(sp-sq)+sq));
   }
@@ -353,9 +353,9 @@ struct SimpleFixedNodeBranch : public QMCTraits
   {
     scale_sum_ += scnew + scold;
     scale_num_ += 2;
-    FullPrecRealType scavg = (scale_num_ > 10000) ? scale_sum_ / (RealType)scale_num_ : 1.0;
-    FullPrecRealType s1    = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew / scavg;
-    FullPrecRealType s0    = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold / scavg;
+    RealType scavg = (scale_num_ > 10000) ? scale_sum_ / (RealType)scale_num_ : 1.0;
+    RealType s1    = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - enew) * scnew / scavg;
+    RealType s0    = (v_param_[SBVP::ETRIAL] - v_param_[SBVP::EREF]) + (v_param_[SBVP::EREF] - eold) * scold / scavg;
     return std::exp(taueff * 0.5 * (s1 + s0));
   }
 
@@ -418,9 +418,9 @@ private:
   void registerParameters();
 
   ///set branch cutoff, max, filter
-  void setBranchCutoff(FullPrecRealType variance,
-                       FullPrecRealType targetSigma,
-                       FullPrecRealType maxSigma,
+  void setBranchCutoff(RealType variance,
+                       RealType targetSigma,
+                       RealType maxSigma,
                        int Nelec = 0);
 
   /** booleans to set the branch modes
@@ -436,7 +436,7 @@ private:
    */
   int todo_steps_;
   ///Feed*log(N)
-  FullPrecRealType log_n_;
+  RealType log_n_;
   ///save xml element
   xmlNodePtr my_node_;
   ///WalkerController
@@ -446,9 +446,9 @@ private:
 
   std::unique_ptr<EstimatorManagerBase> my_estimator_;
   ///a simple accumulator for energy
-  accumulator_set<FullPrecRealType> energy_hist_;
+  accumulator_set<RealType> energy_hist_;
   ///a simple accumulator for variance
-  accumulator_set<FullPrecRealType> variance_hist_;
+  accumulator_set<RealType> variance_hist_;
   ///a simple accumulator for energy
   accumulator_set<RealType> r2_accepted_;
   ///a simple accumulator for energy
@@ -469,7 +469,7 @@ private:
   std::vector<std::string> s_param_;
 
   /// Used for the average scaling
-  FullPrecRealType scale_sum_;
+  RealType scale_sum_;
   unsigned long scale_num_;
   ///LogJacob
   RealType log_jacob_ref_;

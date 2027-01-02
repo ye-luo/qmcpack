@@ -44,11 +44,11 @@ public:
   void testInput();
 
   /** Exercise deterministic comb assignment without constructing physical walker elements. */
-  static std::vector<int> comb(const std::vector<QMCTraits::FullPrecRealType>& weights,
-                               const std::vector<QMCTraits::FullPrecRealType>& rank_weights,
+  static std::vector<int> comb(const std::vector<QMCTraits::RealType>& weights,
+                               const std::vector<QMCTraits::RealType>& rank_weights,
                                int rank,
                                int population,
-                               QMCTraits::FullPrecRealType offset,
+                               QMCTraits::RealType offset,
                                std::vector<int>& counts);
 
   /** Check real population copying, MPI balancing, conserved non-unit weights, and RNG consumption. */
@@ -58,7 +58,7 @@ public:
   void testSkippedComb(bool debug);
 
   /** Reject invalid weights on one rank uniformly before modifying populations. */
-  void testInvalidWeights(QMCTraits::FullPrecRealType invalid_weight);
+  void testInvalidWeights(QMCTraits::RealType invalid_weight);
   /** Verify branching edge cases e.g. zero walkers/extinction. */
   void testBranching();
 

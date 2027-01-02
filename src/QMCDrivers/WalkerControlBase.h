@@ -53,8 +53,8 @@ class WalkerControlBase : public MPIObjectBase
 public:
   ///typedef of Walker_t
   using Walker_t = MCWalkerConfiguration::Walker_t;
-  ///typedef of FullPrecRealType
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  ///typedef of RealType
+  using RealType = QMCTraits::RealType;
   ///typedef of IndexType
   using IndexType = QMCTraits::IndexType;
 
@@ -103,21 +103,21 @@ public:
 
   /** set the trial energy
    */
-  inline void setTrialEnergy(FullPrecRealType et) { trialEnergy = et; }
+  inline void setTrialEnergy(RealType et) { trialEnergy = et; }
 
   /** return a value accumulated during a block
    * @param i index of the data
    *
    * use enum for i, see DMCEnergyEstimator
    */
-  inline FullPrecRealType getValue(int i) { return accumData[i]; }
+  inline RealType getValue(int i) { return accumData[i]; }
 
   /** return a current value
    * @param i index of the data
    *
    * use enum for i, see DMCEnergyEstimator
    */
-  inline FullPrecRealType getCurrentValue(int i) { return curData[i]; }
+  inline RealType getCurrentValue(int i) { return curData[i]; }
 
   /** legacy: return global population
    *  update properties without branching 
@@ -148,7 +148,7 @@ public:
    *
    *  \return global population
    */
-  virtual int branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger);
+  virtual int branch(int iter, MCWalkerConfiguration& W, RealType trigger);
 
   bool put(xmlNodePtr cur);
 
@@ -156,9 +156,9 @@ public:
 
   int get_n_max() const { return n_max_; }
   int get_n_min() const { return n_min_; }
-  FullPrecRealType get_target_sigma() const { return target_sigma_; }
-  MCDataType<FullPrecRealType>& get_ensemble_property() { return ensemble_property_; }
-  void set_ensemble_property(MCDataType<FullPrecRealType>& ensemble_property)
+  RealType get_target_sigma() const { return target_sigma_; }
+  MCDataType<RealType>& get_ensemble_property() { return ensemble_property_; }
+  void set_ensemble_property(MCDataType<RealType>& ensemble_property)
   { ensemble_property_ = ensemble_property; }
   IndexType get_num_contexts() const { return num_contexts_; }
   IndexType get_method() const { return method_; }
@@ -176,9 +176,9 @@ protected:
   ///current number of walkers per processor
   IndexType NumWalkers;
   ///trial energy energy
-  FullPrecRealType trialEnergy;
+  RealType trialEnergy;
   ///target sigma to limit fluctuations of the trial energy
-  FullPrecRealType target_sigma_;
+  RealType target_sigma_;
   ///number of particle per rank
   std::vector<int> NumPerRank;
   ///offset of the particle index
@@ -199,9 +199,9 @@ protected:
   ///0 is default
   IndexType SwapMode;
   ///any accumulated data over a block
-  std::vector<FullPrecRealType> accumData;
+  std::vector<RealType> accumData;
   ///any temporary data includes many ridiculous conversions of integral types to and from fp
-  std::vector<FullPrecRealType> curData;
+  std::vector<RealType> curData;
   ///temporary storage for good and bad walkers
   std::vector<std::unique_ptr<Walker_t>> good_w, bad_w;
   ///temporary storage for copy counters
@@ -210,7 +210,7 @@ protected:
   bool use_nonblocking;
 
   ///ensemble properties
-  MCDataType<FullPrecRealType> ensemble_property_;
+  MCDataType<RealType> ensemble_property_;
 };
 
 } // namespace qmcplusplus

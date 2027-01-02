@@ -29,18 +29,17 @@ struct NonLocalPP
   };
   /** typedefs */
   using RealType   = T;
-  using FullPrecRealType = double;
   using PosType    = TinyVector<T, D>;
   using TensorType = Tensor<T, D>;
 
   /** random number generator */
-  std::unique_ptr<RandomBase<FullPrecRealType>> myRNG;
+  std::unique_ptr<RandomBase<RealType>> myRNG;
   /** weight ot each point on the sphere */
   std::vector<RealType> weight_m;
   /** positions on a sphere */
   std::vector<PosType> sgridxyz_m;
   /** default constructor with knots=12 */
-  NonLocalPP(const RandomBase<FullPrecRealType>& rng) : myRNG(rng.makeClone())
+  NonLocalPP(const RandomBase<RealType>& rng) : myRNG(rng.makeClone())
   {
     //use fixed seed
     myRNG->init(11);

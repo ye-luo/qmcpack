@@ -23,7 +23,7 @@ public:
   DMCUpdateAllWithRejection(MCWalkerConfiguration& w,
                             TrialWaveFunction& psi,
                             QMCHamiltonian& h,
-                            RandomBase<FullPrecRealType>& rg);
+                            RandomBase<RealType>& rg);
   ///destructor
   ~DMCUpdateAllWithRejection() override;
 
@@ -42,7 +42,7 @@ public:
   DMCUpdateAllWithKill(MCWalkerConfiguration& w,
                        TrialWaveFunction& psi,
                        QMCHamiltonian& h,
-                       RandomBase<FullPrecRealType>& rg);
+                       RandomBase<RealType>& rg);
   ///destructor
   ~DMCUpdateAllWithKill() override;
 

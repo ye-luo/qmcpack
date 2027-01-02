@@ -55,7 +55,7 @@ class MCCoords<CoordsType::POS_SPIN>
 public:
   MCCoords(const std::size_t size) : positions(size), spins(size) {}
 
-  MCCoords(std::pair<std::initializer_list<QMCTraits::PosType>, std::initializer_list<QMCTraits::FullPrecRealType>>
+  MCCoords(std::pair<std::initializer_list<QMCTraits::PosType>, std::initializer_list<QMCTraits::RealType>>
                pos_spin_list);
 
   MCCoords& operator+=(const MCCoords& rhs);
@@ -66,7 +66,7 @@ public:
   void getSubset(const std::size_t offset, const std::size_t size, MCCoords<CoordsType::POS_SPIN>& out) const;
 
   std::vector<QMCTraits::PosType> positions;
-  std::vector<QMCTraits::FullPrecRealType> spins;
+  std::vector<QMCTraits::RealType> spins;
 };
 
 extern template class MCCoords<CoordsType::POS>;

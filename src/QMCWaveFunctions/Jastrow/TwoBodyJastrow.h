@@ -42,7 +42,7 @@ struct TwoBodyJastrowMultiWalkerMem;
  *
  * Based on TwoBodyJastrow.h with these considerations
  * - DistanceTable using SoA containers
- * - support mixed precision: T != FullPrecRealType
+ * - support mixed precision: T != RealType
  * - loops over the groups: elminated PairID
  * - support simd function
  * - double the loop counts

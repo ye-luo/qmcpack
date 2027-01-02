@@ -25,7 +25,7 @@ namespace qmcplusplus
 VMCUpdatePbyP::VMCUpdatePbyP(MCWalkerConfiguration& w,
                              TrialWaveFunction& psi,
                              QMCHamiltonian& h,
-                             RandomBase<FullPrecRealType>& rg)
+                             RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg),
       buffer_timer_(createGlobalTimer("VMCUpdatePbyP::Buffer", timer_level_medium)),
       movepbyp_timer_(createGlobalTimer("VMCUpdatePbyP::MovePbyP", timer_level_medium)),
@@ -121,7 +121,7 @@ void VMCUpdatePbyP::advanceWalker(Walker_t& thisWalker, bool recompute)
   buffer_timer_.stop();
   // end PbyP moves
   hamiltonian_timer_.start();
-  FullPrecRealType eloc = H.evaluate(Psi, W);
+  RealType eloc = H.evaluate(Psi, W);
   thisWalker.resetProperty(logpsi, Psi.getPhase(), eloc);
   hamiltonian_timer_.stop();
   collectables_timer_.start();

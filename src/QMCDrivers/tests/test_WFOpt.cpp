@@ -71,8 +71,8 @@ struct WFOptTestFixture
   HamiltonianPool hamiltonian_pool;
   WalkerConfigurations walker_confs;
   SampleStack samples;
-  StdRandom<QMCTraits::FullPrecRealType> rng;
-  RefVector<RandomBase<QMCTraits::FullPrecRealType>> rng_refs;
+  StdRandom<QMCTraits::RealType> rng;
+  RefVector<RandomBase<QMCTraits::RealType>> rng_refs;
   Libxml2Document wf_doc;
 
   explicit WFOptTestFixture(Communicate& comm_in)
@@ -82,7 +82,7 @@ struct WFOptTestFixture
         wavefunction_pool(
             MinimalWaveFunctionPool::make_diamondC_1x1x1(project_data.getRuntimeOptions(), comm, particle_pool)),
         hamiltonian_pool(MinimalHamiltonianPool::make_hamWithEE(comm, particle_pool, wavefunction_pool)),
-        rng(static_cast<StdRandom<QMCTraits::FullPrecRealType>::uint_type>(7919 + 104729 * comm.rank())),
+        rng(static_cast<StdRandom<QMCTraits::RealType>::uint_type>(7919 + 104729 * comm.rank())),
         rng_refs{rng}
   {
     auto& pset = *particle_pool.getParticleSet("e");
@@ -122,10 +122,10 @@ struct WFOptTestFixture
 std::string makeWFOptXml(const std::string& eigensolver,
                          int blocks,
                          int steps,
-                         QMCTraits::FullPrecRealType min_overlap_neff,
+                         QMCTraits::RealType min_overlap_neff,
                          QMCTraits::RealType shift_s                        = 1.0,
                          std::optional<QMCTraits::RealType> shift_i         = std::nullopt,
-                         std::optional<QMCTraits::FullPrecRealType> svd_tol = std::nullopt)
+                         std::optional<QMCTraits::RealType> svd_tol = std::nullopt)
 {
   std::ostringstream xml;
   xml << std::setprecision(10)
@@ -185,8 +185,8 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
 
   SECTION("throws when min_overlap_neff equals or exceeds total samples for subspace")
   {
-    for (const auto bad_neff : {static_cast<QMCTraits::FullPrecRealType>(total_samples),
-                                static_cast<QMCTraits::FullPrecRealType>(total_samples) + 1.0})
+    for (const auto bad_neff : {static_cast<QMCTraits::RealType>(total_samples),
+                                static_cast<QMCTraits::RealType>(total_samples) + 1.0})
     {
       CAPTURE(bad_neff, total_samples);
       WFOptTestFixture fixture(comm);
@@ -205,7 +205,7 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(
-        makeWFOptXml("subspace", blocks, steps, static_cast<QMCTraits::FullPrecRealType>(total_samples) - 0.5)));
+        makeWFOptXml("subspace", blocks, steps, static_cast<QMCTraits::RealType>(total_samples) - 0.5)));
     auto driver = fixture.createDriver(doc.getRoot(), "test_wfopt_valid_neff");
     CHECK_NOTHROW(driver->process(doc.getRoot()));
   }
@@ -215,7 +215,7 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(
-        makeWFOptXml("", blocks, steps, static_cast<QMCTraits::FullPrecRealType>(total_samples) - 0.5)));
+        makeWFOptXml("", blocks, steps, static_cast<QMCTraits::RealType>(total_samples) - 0.5)));
     auto driver = fixture.createDriver(doc.getRoot(), "test_wfopt_default_solver");
     REQUIRE_NOTHROW(driver->process(doc.getRoot()));
     CHECK(testing::WFOptTest::getEigensolver(*driver) == "inverse");
@@ -223,7 +223,7 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
 
   SECTION("validates and applies shift_i for subspace")
   {
-    const auto valid_neff = static_cast<QMCTraits::FullPrecRealType>(total_samples) - 0.5;
+    const auto valid_neff = static_cast<QMCTraits::RealType>(total_samples) - 0.5;
     {
       WFOptTestFixture fixture(comm);
       Libxml2Document doc;
@@ -262,7 +262,7 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
 
   SECTION("warns when svd_tol >= 1.0 for subspace")
   {
-    const auto valid_neff = static_cast<QMCTraits::FullPrecRealType>(total_samples) - 0.5;
+    const auto valid_neff = static_cast<QMCTraits::RealType>(total_samples) - 0.5;
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(makeWFOptXml("subspace", blocks, steps, valid_neff, 1.0, std::nullopt, 1.0)));
@@ -283,7 +283,7 @@ TEST_CASE("WFOpt subspace min_overlap_neff fail-fast validation", "[drivers]")
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(
-        makeWFOptXml("inverse", blocks, steps, static_cast<QMCTraits::FullPrecRealType>(total_samples) + 10.0)));
+        makeWFOptXml("inverse", blocks, steps, static_cast<QMCTraits::RealType>(total_samples) + 10.0)));
     auto driver = fixture.createDriver(doc.getRoot(), "test_wfopt_inverse_neff");
     CHECK_NOTHROW(driver->process(doc.getRoot()));
   }
@@ -304,7 +304,7 @@ TEST_CASE("WFOpt subspace skips update when all parameters are frozen", "[driver
   SECTION("all parameters frozen leaves parameters, shift_s, and accept_history unchanged")
   {
     // Overlap N_eff <= total_samples with strict inequality for non-constant sample contributions.
-    const QMCTraits::FullPrecRealType min_overlap_neff = static_cast<QMCTraits::FullPrecRealType>(total_samples) - 0.01;
+    const QMCTraits::RealType min_overlap_neff = static_cast<QMCTraits::RealType>(total_samples) - 0.01;
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(makeWFOptXml("subspace", blocks, steps, min_overlap_neff, initial_shift_s)));
@@ -346,7 +346,7 @@ TEST_CASE("WFOpt subspace skips update when all parameters are frozen", "[driver
 
   SECTION("active parameters proceed with normal shift_s and accept_history update")
   {
-    const QMCTraits::FullPrecRealType min_overlap_neff = 0.5;
+    const QMCTraits::RealType min_overlap_neff = 0.5;
     WFOptTestFixture fixture(comm);
     Libxml2Document doc;
     REQUIRE(doc.parseFromString(makeWFOptXml("subspace", blocks, steps, min_overlap_neff, initial_shift_s)));
@@ -380,7 +380,7 @@ TEST_CASE("WFOpt subspace skips update when all parameters are frozen", "[driver
   SECTION("partially frozen parameters log counts and frozen parameter names")
   {
     // First run with a tiny cutoff to measure the deterministic overlap N_eff spread for this seed.
-    std::vector<QMCTraits::FullPrecRealType> observed_neff;
+    std::vector<QMCTraits::RealType> observed_neff;
     {
       Random.init(7919 + comm.rank());
       WFOptTestFixture fixture(comm);
@@ -395,7 +395,7 @@ TEST_CASE("WFOpt subspace skips update when all parameters are frozen", "[driver
     const auto [min_it, max_it] = std::minmax_element(observed_neff.begin(), observed_neff.end());
     REQUIRE(*min_it < *max_it);
 
-    const QMCTraits::FullPrecRealType mid_neff = 0.5 * (*min_it + *max_it);
+    const QMCTraits::RealType mid_neff = 0.5 * (*min_it + *max_it);
     int expected_frozen                        = 0;
     for (const auto val : observed_neff)
       if (val <= mid_neff)
@@ -430,7 +430,7 @@ TEST_CASE("WFOpt subspace skips update when all parameters are frozen", "[driver
 
   SECTION("subspace Jacobi-scaled shift_i damps parameter update")
   {
-    const QMCTraits::FullPrecRealType min_overlap_neff = 0.5;
+    const QMCTraits::RealType min_overlap_neff = 0.5;
     auto run_subspace_step_norm = [&](QMCTraits::RealType shift_i) {
       Random.init(7919 + comm.rank());
       WFOptTestFixture fixture(comm);

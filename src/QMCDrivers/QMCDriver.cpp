@@ -344,7 +344,7 @@ void QMCDriver::setWalkerOffsets()
     W[iw]->setParentID(id);
   }
   // Compute total walker weights and counts. W.EnsembleProperty.NumSamples and W.EnsembleProperty.Weight are only set during branching / measureProperties.
-  QMCTraits::FullPrecRealType total_weight = 0;
+  QMCTraits::RealType total_weight = 0;
   for (int iw = 0; iw < nw[myComm.rank()]; ++iw)
     total_weight += W[iw]->Weight;
   myComm.allreduce(total_weight);

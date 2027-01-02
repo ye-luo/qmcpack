@@ -984,13 +984,13 @@ void TrialWaveFunction::registerData(ParticleSet& P, WFBufferType& buf)
 void TrialWaveFunction::debugOnlyCheckBuffer(WFBufferType& buffer)
 {
 #ifndef NDEBUG
-  if (buffer.size() < buffer.current() + buffer.current_scalar() * sizeof(FullPrecRealType))
+  if (buffer.size() < buffer.current() + buffer.current_scalar() * sizeof(RealType))
   {
     std::ostringstream assert_message;
     assert_message << "On thread:" << Concurrency::getWorkerId<>() << "  buf_list[iw].get().size():" << buffer.size()
                    << " < buf_list[iw].get().current():" << buffer.current()
                    << " + buf.current_scalar():" << buffer.current_scalar()
-                   << " * sizeof(FullPrecRealType):" << sizeof(FullPrecRealType) << '\n';
+                   << " * sizeof(RealType):" << sizeof(RealType) << '\n';
     throw std::runtime_error(assert_message.str());
   }
 #endif

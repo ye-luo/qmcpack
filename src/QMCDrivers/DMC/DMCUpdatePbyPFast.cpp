@@ -38,7 +38,7 @@ TimerNameList_t<DMCTimers> DMCTimerNames = {{DMC_buffer, "DMCUpdatePbyP::Buffer"
 DMCUpdatePbyPWithRejectionFast::DMCUpdatePbyPWithRejectionFast(MCWalkerConfiguration& w,
                                                                TrialWaveFunction& psi,
                                                                QMCHamiltonian& h,
-                                                               RandomBase<FullPrecRealType>& rg)
+                                                               RandomBase<RealType>& rg)
     : QMCUpdateBase(w, psi, h, rg), myTimers(getGlobalTimerManager(), DMCTimerNames, timer_level_medium)
 {}
 
@@ -58,8 +58,8 @@ void DMCUpdatePbyPWithRejectionFast::advanceWalker(Walker_t& thisWalker, bool re
   int nAcceptTemp(0);
   int nRejectTemp(0);
   //copy the old energy and scale factor of drift
-  FullPrecRealType eold(thisWalker.Properties(WP::LOCALENERGY));
-  FullPrecRealType enew(eold);
+  RealType eold(thisWalker.Properties(WP::LOCALENERGY));
+  RealType enew(eold);
   RealType rr_proposed = 0.0;
   RealType rr_accepted = 0.0;
   {
@@ -97,11 +97,11 @@ void DMCUpdatePbyPWithRejectionFast::advanceWalker(Walker_t& thisWalker, bool re
         }
         else
         {
-          FullPrecRealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
+          RealType logGf = -0.5 * dot(deltaR[iat], deltaR[iat]);
           //Use the force of the particle iat
           DriftModifier->getDrift(tauovermass, grad_iat, dr);
           dr                     = W.R[iat] - W.getActivePos() - dr;
-          FullPrecRealType logGb = -oneover2tau * dot(dr, dr);
+          RealType logGb = -oneover2tau * dot(dr, dr);
           RealType prob          = std::norm(ratio) * std::exp(logGb - logGf);
           bool is_accepted       = false;
           if (RandomGen() < prob)

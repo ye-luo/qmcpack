@@ -19,7 +19,7 @@ CostFunctionCrowdData::CostFunctionCrowdData(int crowd_size,
                                              ParticleSet& P,
                                              const TrialWaveFunction& Psi,
                                              const QMCHamiltonian& H,
-                                             RandomBase<FullPrecRealType>& Rng)
+                                             RandomBase<RealType>& Rng)
     : h0_res_("h0 resource"), e0_(0.0), e2_(0.0), wgt_(0.0)
 {
   P.createResource(driverwalker_resource_collection_.pset_res);

@@ -31,7 +31,7 @@ class CostFunction;
 class LinearMethod
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   // obtain the range of non-linear parameters
   static void getNonLinearRange(int& first, int& last, const CostFunction& optTarget);

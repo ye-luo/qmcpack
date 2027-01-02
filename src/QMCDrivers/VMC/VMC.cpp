@@ -36,7 +36,7 @@ VMC::VMC(const ProjectData& project_data,
          MCWalkerConfiguration& w,
          TrialWaveFunction& psi,
          QMCHamiltonian& h,
-         const UPtrVector<RandomBase<QMCTraits::FullPrecRealType>>& rngs,
+         const UPtrVector<RandomBase<QMCTraits::RealType>>& rngs,
          Communicate& comm,
          bool enable_profiling)
     : QMCDriver(project_data, w, psi, h, comm, "VMC", enable_profiling), UseDrift("yes"), rngs_(rngs)

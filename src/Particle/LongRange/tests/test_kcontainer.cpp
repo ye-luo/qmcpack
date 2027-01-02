@@ -171,7 +171,7 @@ TEST_CASE("kcontainer at twist in 2D", "[longrange]")
 TEST_CASE("kcontainer for diamond", "[longrange]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   Lattice lattice;
   lattice.BoxBConds = {true, true, true};

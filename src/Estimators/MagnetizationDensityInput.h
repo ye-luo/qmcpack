@@ -37,7 +37,7 @@ public:
       lookup_input_enum_value{{"integrator-simpsons", Integrator::SIMPSONS},
                               {"integrator-montecarlo", Integrator::MONTECARLO}};
   // clang-format on
-  using Real               = QMCTraits::FullPrecRealType;
+  using Real               = QMCTraits::RealType;
   using PosType            = TinyVector<Real, OHMMS_DIM>;
   using Consumer           = MagnetizationDensity;
   static constexpr int DIM = QMCTraits::DIM;

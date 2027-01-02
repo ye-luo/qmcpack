@@ -25,7 +25,7 @@ namespace qmcplusplus
 class DMCRefEnergy
 {
 public:
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   enum DataLayout
   {

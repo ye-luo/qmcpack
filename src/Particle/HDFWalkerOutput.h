@@ -71,7 +71,7 @@ private:
   /// Buffers for walker position data (index 0: local, index 1: gathered on rank 0)
   std::array<BufferType, 2> RemoteData;
   /// Buffers for walker weight data (index 0: local, index 1: gathered on rank 0)
-  std::array<std::vector<QMCTraits::FullPrecRealType>, 2> RemoteDataW;
+  std::array<std::vector<QMCTraits::RealType>, 2> RemoteDataW;
   /// Cached block number to prevent redundant buffer serialization within the same block
   int block;
 

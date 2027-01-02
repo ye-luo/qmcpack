@@ -212,7 +212,7 @@ TEST_CASE("NEEnergyDensityEstimator writes ion points separately from the grid",
   TrialWaveFunction::mw_evaluateLog(wfns, psets);
   const auto energies = QMCHamiltonian::mw_evaluate(hams, wfns, psets);
   walkers[0].Weight = walkers[1].Weight = 1;
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   CHECK_THROWS_AS(mismatched_crowd->accumulate(walkers, psets, wfns, hams, rng), UniformCommunicateError);
   crowd->accumulate(walkers, psets, wfns, hams, rng);
   estimator.collect({*crowd});

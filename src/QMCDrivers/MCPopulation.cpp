@@ -280,11 +280,11 @@ void MCPopulation::syncWalkersPerRank(Communicate& comm)
 }
 
 void MCPopulation::measureGlobalEnergyVariance(Communicate& comm,
-                                               FullPrecRealType& ener,
-                                               FullPrecRealType& variance,
+                                               RealType& ener,
+                                               RealType& variance,
                                                bool validate_weights) const
 {
-  std::vector<FullPrecRealType> weight_energy_variance(validate_weights ? 4 : 3, 0.0);
+  std::vector<RealType> weight_energy_variance(validate_weights ? 4 : 3, 0.0);
   for (int iw = 0; iw < walker_elec_particle_sets_.size(); iw++)
   {
     auto w = walkers_[iw]->Weight;

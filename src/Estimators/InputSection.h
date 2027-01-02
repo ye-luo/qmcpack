@@ -37,7 +37,7 @@ namespace qmcplusplus
 class InputSection
 {
 public:
-  using Real     = QMCTraits::FullPrecRealType;
+  using Real     = QMCTraits::RealType;
   using Position = typename QMCTypes<Real, OHMMS_DIM>::PosType;
 
   InputSection()                                     = default;

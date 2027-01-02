@@ -26,7 +26,7 @@ public:
   static constexpr std::string_view type_tag{"MomentumDistribution"};
 
   using Consumer = MomentumDistribution;
-  using Real     = QMCTraits::FullPrecRealType;
+  using Real     = QMCTraits::RealType;
 
   class MomentumDistributionInputSection : public InputSection
   {

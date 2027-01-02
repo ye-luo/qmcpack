@@ -58,7 +58,6 @@ public:
   /** typedef for real data type */
   using RealType = typename t_traits::RealType;
   /** typedef for estimator real data type */
-  using FullPrecRealType = typename t_traits::FullPrecRealType;
   /** typedef for value data type. */
   using ValueType = typename t_traits::ValueType;
   /** array of particles */
@@ -73,12 +72,12 @@ public:
   using SingleParticleValue = typename p_traits::SingleParticleValue;
 
   ///typedef for the property container, fixed size
-  using PropertyContainer_t = ConstantSizeMatrix<FullPrecRealType, std::allocator<FullPrecRealType>>;
+  using PropertyContainer_t = ConstantSizeMatrix<RealType, std::allocator<RealType>>;
 
   /** @{
    * Not really "buffers", "walker message" also used to serialize walker, rename
    */
-  using WFBuffer_t = PooledMemory<FullPrecRealType>;
+  using WFBuffer_t = PooledMemory<RealType>;
   using Buffer_t   = PooledData<RealType>;
   /** }@ */
 
@@ -110,12 +109,12 @@ public:
   ///Age is incremented when a walker is not moved after a sweep
   int Age = 0;
   ///Weight of the walker
-  FullPrecRealType Weight = 1.0;
+  RealType Weight = 1.0;
   /** Number of replicas of this walker after branching
    * When Multiplicity = 0, this walker will be destroyed.
    * PD: It seems to me that this should be an integer.
    */
-  FullPrecRealType Multiplicity = 1.0;
+  RealType Multiplicity = 1.0;
   /// mark true if this walker is being sent.
   bool SendInProgress;
 
@@ -249,16 +248,16 @@ public:
   }
 
   //return the address of the values of Hamiltonian terms
-  inline FullPrecRealType* getPropertyBase() { return Properties.data(); }
+  inline RealType* getPropertyBase() { return Properties.data(); }
 
   //return the address of the values of Hamiltonian terms
-  inline const FullPrecRealType* getPropertyBase() const { return Properties.data(); }
+  inline const RealType* getPropertyBase() const { return Properties.data(); }
 
   ///return the address of the i-th properties
-  inline FullPrecRealType* getPropertyBase(int i) { return Properties[i]; }
+  inline RealType* getPropertyBase(int i) { return Properties[i]; }
 
   ///return the address of the i-th properties
-  inline const FullPrecRealType* getPropertyBase(int i) const { return Properties[i]; }
+  inline const RealType* getPropertyBase(int i) const { return Properties[i]; }
 
   /** reset the property of a walker
    *@param logpsi \f$\log |\Psi|\f$
@@ -268,7 +267,7 @@ public:
    *Assign the values and reset the age
    * but leave the weight and multiplicity
    */
-  inline void resetProperty(FullPrecRealType logpsi, FullPrecRealType sigN, FullPrecRealType ene)
+  inline void resetProperty(RealType logpsi, RealType sigN, RealType ene)
   {
     Age = 0;
     //Weight=1.0;
@@ -288,12 +287,12 @@ public:
    *Assign the values and reset the age
    * but leave the weight and multiplicity
    */
-  inline void resetProperty(FullPrecRealType logpsi,
-                            FullPrecRealType sigN,
-                            FullPrecRealType ene,
-                            FullPrecRealType r2a,
-                            FullPrecRealType r2p,
-                            FullPrecRealType vq)
+  inline void resetProperty(RealType logpsi,
+                            RealType sigN,
+                            RealType ene,
+                            RealType r2a,
+                            RealType r2p,
+                            RealType vq)
   {
     Age                         = 0;
     Properties(WP::LOGPSI)      = logpsi;

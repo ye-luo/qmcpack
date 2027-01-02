@@ -52,7 +52,6 @@ public:
   using TensorType       = OperatorBase::TensorType;
   using RealType         = OperatorBase::RealType;
   using ValueType        = OperatorBase::ValueType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   using PropertySetType  = OperatorBase::PropertySetType;
   using BufferType       = OperatorBase::BufferType;
   using Walker_t         = OperatorBase::Walker_t;
@@ -163,10 +162,10 @@ public:
    *
    *  This creates a hard dependence on Walker using WalkerProperties to index its Properties.
    *  It also assumes no one else is sticking things into Walker's Properties and that
-   *  It can access into it as if it were a raw FullPrecRealType array.
+   *  It can access into it as if it were a raw RealType array.
    *  
    */
-  template<class IT, typename = std::enable_if_t<std::is_same<std::add_pointer<FullPrecRealType>::type, IT>::value>>
+  template<class IT, typename = std::enable_if_t<std::is_same<std::add_pointer<RealType>::type, IT>::value>>
   inline void saveProperty(IT first)
   {
     first[WP::LOCALPOTENTIAL] = LocalEnergy - KineticEnergy;
@@ -174,7 +173,7 @@ public:
   }
   /**@}*/
 
-  template<class IT, typename = std::enable_if_t<std::is_same<std::add_pointer<FullPrecRealType>::type, IT>::value>>
+  template<class IT, typename = std::enable_if_t<std::is_same<std::add_pointer<RealType>::type, IT>::value>>
   inline void setProperty(IT first)
   {
     //       LocalEnergy=first[WP::LOCALENERGY];
@@ -185,10 +184,10 @@ public:
   void updateSource(ParticleSet& s);
 
   ////return the LocalEnergy \f$=\sum_i H^{qmc}_{i}\f$
-  inline FullPrecRealType getLocalEnergy() { return LocalEnergy; }
+  inline RealType getLocalEnergy() { return LocalEnergy; }
   ////return the LocalPotential \f$=\sum_i H^{qmc}_{i} - KE\f$
-  inline FullPrecRealType getLocalPotential() { return LocalEnergy - KineticEnergy; }
-  inline FullPrecRealType getKineticEnergy() { return KineticEnergy; }
+  inline RealType getLocalPotential() { return LocalEnergy - KineticEnergy; }
+  inline RealType getKineticEnergy() { return KineticEnergy; }
   void auxHevaluate(TrialWaveFunction& psi, ParticleSet& P);
   void auxHevaluate(TrialWaveFunction& psi, ParticleSet& P, Walker_t& ThisWalker);
   void auxHevaluate(TrialWaveFunction& psi,
@@ -211,14 +210,14 @@ public:
    *
    * P.R, psi.getG() and psi.getL() are used to evaluate the LocalEnergy.
    */
-  FullPrecRealType evaluate(TrialWaveFunction& psi, ParticleSet& P);
+  RealType evaluate(TrialWaveFunction& psi, ParticleSet& P);
 
   /** evaluate Local Energy deterministically.  Defaults to evaluate(P) for operators 
    * without a stochastic component. For the nonlocal PP, the quadrature grid is not rerandomized.  
    * @param P ParticleSet
    * @return Local energy. 
    */
-  FullPrecRealType evaluateDeterministic(TrialWaveFunction& psi, ParticleSet& P);
+  RealType evaluateDeterministic(TrialWaveFunction& psi, ParticleSet& P);
   /** batched version of evaluate for LocalEnergy 
    *
    *  Encapsulation is ignored for ham_list hamiltonians method uses its status as QMCHamiltonian to break encapsulation.
@@ -226,7 +225,7 @@ public:
    *  Bugs could easily be created by accessing this scope.
    *  This should be set to static and fixed.
    */
-  static std::vector<QMCHamiltonian::FullPrecRealType> mw_evaluate(
+  static std::vector<QMCHamiltonian::RealType> mw_evaluate(
       const RefVectorWithLeader<QMCHamiltonian>& ham_list,
       const RefVectorWithLeader<TrialWaveFunction>& wf_list,
       const RefVectorWithLeader<ParticleSet>& p_list);
@@ -235,11 +234,11 @@ public:
    * @param P ParticleSEt
    * @return Local energy
    */
-  FullPrecRealType evaluateWithToperator(TrialWaveFunction& psi, ParticleSet& P);
+  RealType evaluateWithToperator(TrialWaveFunction& psi, ParticleSet& P);
 
   /** batched version of evaluate Local energy with Toperators updated.
    */
-  static std::vector<QMCHamiltonian::FullPrecRealType> mw_evaluateWithToperator(
+  static std::vector<QMCHamiltonian::RealType> mw_evaluateWithToperator(
       const RefVectorWithLeader<QMCHamiltonian>& ham_list,
       const RefVectorWithLeader<TrialWaveFunction>& wf_list,
       const RefVectorWithLeader<ParticleSet>& p_list);
@@ -252,13 +251,13 @@ public:
    * @param dhpsioverpsi \f$\partial(\hat{h}\Psi({\bf R})/\Psi({\bf R})) /\partial \alpha \f$
    * @param compute_deriv if true, compute dhpsioverpsi of the non-local potential component
    */
-  FullPrecRealType evaluateValueAndDerivatives(TrialWaveFunction& psi,
+  RealType evaluateValueAndDerivatives(TrialWaveFunction& psi,
                                                ParticleSet& P,
                                                const OptVariables& optvars,
                                                Vector<ValueType>& dlogpsi,
                                                Vector<ValueType>& dhpsioverpsi);
 
-  static std::vector<QMCHamiltonian::FullPrecRealType> mw_evaluateValueAndDerivatives(
+  static std::vector<QMCHamiltonian::RealType> mw_evaluateValueAndDerivatives(
       const RefVectorWithLeader<QMCHamiltonian>& ham_list,
       const RefVectorWithLeader<TrialWaveFunction>& wf_list,
       const RefVectorWithLeader<ParticleSet>& p_list,
@@ -393,19 +392,19 @@ public:
    * @param free_nlpp if true, non-local PP is a variable
    * @return KE + NonLocal potential
    */
-  FullPrecRealType evaluateVariableEnergy(TrialWaveFunction& psi, ParticleSet& P, bool free_nlpp);
+  RealType evaluateVariableEnergy(TrialWaveFunction& psi, ParticleSet& P, bool free_nlpp);
 
   /** return an average value of the LocalEnergy
    *
    * Introduced to get a collective value
    */
-  FullPrecRealType getEnsembleAverage();
+  RealType getEnsembleAverage();
 
   const std::string& getName() const { return myName; }
 
   bool get(std::ostream& os) const;
 
-  void setRandomGenerator(RandomBase<FullPrecRealType>* rng);
+  void setRandomGenerator(RandomBase<RealType>* rng);
 
   /// accumulate local energy and update Observables and PropertyList
   static void updateComponent(OperatorBase& op, QMCHamiltonian& ham, ParticleSet& pset);
@@ -436,11 +435,11 @@ private:
   ///starting index
   int numCollectables;
   ///Current Local Energy
-  FullPrecRealType LocalEnergy;
+  RealType LocalEnergy;
   ///Current Kinetic Energy
-  FullPrecRealType KineticEnergy;
+  RealType KineticEnergy;
   ///Current Local Energy for the proposed move
-  FullPrecRealType NewLocalEnergy;
+  RealType NewLocalEnergy;
   ///getName is in the way
   const std::string myName;
   ///vector of Hamiltonian components

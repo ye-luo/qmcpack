@@ -30,7 +30,7 @@ namespace qmcplusplus
 ///initialize the static data members
 PrimeNumberSet<RandomNumberControl::uint_type> RandomNumberControl::PrimeNumbers;
 UPtrVector<RandomNumberControl::Generator> RandomNumberControl::Children;
-RandomBase<QMCTraits::FullPrecRealType>::uint_type RandomNumberControl::Offset = 11u;
+RandomBase<QMCTraits::RealType>::uint_type RandomNumberControl::Offset = 11u;
 
 /// constructors and destructors
 RandomNumberControl::RandomNumberControl(const char* aname)

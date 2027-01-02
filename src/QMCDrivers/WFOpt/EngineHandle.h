@@ -27,7 +27,7 @@ class EngineHandle
 public:
   using Real          = QMCTraits::RealType;
   using Value         = QMCTraits::ValueType;
-  using FullPrecReal  = QMCTraits::FullPrecRealType;
+  using FullPrecReal  = QMCTraits::RealType;
   using FullPrecValue = QMCTraits::ValueType;
 
   virtual ~EngineHandle() = default;

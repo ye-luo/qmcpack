@@ -34,7 +34,7 @@ public:
   bool put(xmlNodePtr cur) override { return false; };
   bool get(std::ostream& os) const override;
   std::unique_ptr<OperatorBase> makeClone(ParticleSet& qp, const TrialWaveFunction& psi) const final;
-  void setRandomGenerator(RandomBase<FullPrecRealType>* rng) override;
+  void setRandomGenerator(RandomBase<RealType>* rng) override;
   //resize the internal data by input k-point list
   void resize(const std::vector<PosType>& kin, const int Min);
   ///number of samples
@@ -44,7 +44,7 @@ public:
   ///normalization factor for n(k)
   RealType norm_nofK;
   ///random generator
-  std::unique_ptr<RandomBase<FullPrecRealType>> myRNG;
+  std::unique_ptr<RandomBase<RealType>> myRNG;
   ///sample positions
   std::vector<PosType> vPos;
   ///wavefunction ratios

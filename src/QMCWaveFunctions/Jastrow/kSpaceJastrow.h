@@ -67,8 +67,8 @@ public:
 
 private:
   using ComplexType     = std::complex<RealType>;
-  using FullPrecPos     = TinyVector<FullPrecRealType, OHMMS_DIM>;
-  using FullPrecComplex = std::complex<FullPrecRealType>;
+  using FullPrecPos     = TinyVector<RealType, OHMMS_DIM>;
+  using FullPrecComplex = std::complex<RealType>;
   using GIndex          = TinyVector<int, OHMMS_DIM>;
 
   /// Immutable reciprocal-space G-vector set and symmetry group ranges built at construction

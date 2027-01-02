@@ -35,7 +35,7 @@ public:
                           QMCDriverInput&& input,
                           WalkerConfigurations& wc,
                           MCPopulation&& population,
-                          const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+                          const RefVector<RandomBase<RealType>>& rng_refs,
                           Communicate& comm)
       : QMCDriverNew(test_project,
                      std::move(input),

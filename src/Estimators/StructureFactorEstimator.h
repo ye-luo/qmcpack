@@ -29,7 +29,7 @@ class StructureFactorEstimator : public OperatorEstBase
 public:
   using QMCT         = QMCTraits;
   using Real         = QMCT::RealType;
-  using FullPrecReal = QMCT::FullPrecRealType;
+  using FullPrecReal = QMCT::RealType;
   using KPt          = TinyVector<Real, QMCTraits::DIM>;
   using PSPool       = typename ParticleSetPool::PoolType;
 

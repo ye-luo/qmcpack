@@ -35,9 +35,9 @@ public:
   double Rcut;                   // parameter: radial distance within which estimator is used
   int m_exp;                     // parameter: exponent in polynomial fit
   int N_basis;                   // parameter: size of polynomial basis set
-  Matrix<FullPrecRealType> Sinv; // terms in fitting polynomial
-  Vector<FullPrecRealType> h;    // terms in fitting polynomial
-  Vector<FullPrecRealType> c;    // polynomial coefficients
+  Matrix<RealType> Sinv; // terms in fitting polynomial
+  Vector<RealType> h;    // terms in fitting polynomial
+  Vector<RealType> c;    // polynomial coefficients
   // container for short-range force estimator
 
   ForceCeperley(ParticleSet& ions, ParticleSet& elns);

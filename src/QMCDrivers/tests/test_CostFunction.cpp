@@ -170,8 +170,8 @@ TEST_CASE("CostFunction empty crowds do not discard samples", "[drivers][optimiz
       pset.R[0][0] += 0.01;
       samples.appendSample(MCSample(pset));
     }
-    StdRandom<QMCTraits::FullPrecRealType> rng(1234);
-    RefVector<RandomBase<QMCTraits::FullPrecRealType>> rngs{rng};
+    StdRandom<QMCTraits::RealType> rng(1234);
+    RefVector<RandomBase<QMCTraits::RealType>> rngs{rng};
     testing::OptimizationCrowdTestCost reference(pset, psi, ham, samples, {1}, comm);
     testing::OptimizationCrowdTestCost cost(pset, psi, ham, samples, capacities, comm);
     Libxml2Document doc;

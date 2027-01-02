@@ -27,7 +27,7 @@ class NEEnergyDensityEstimator : public OperatorEstBase
 {
 public:
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
   using Point        = typename NEReferencePoints::Point;
   using Points       = typename NEReferencePoints::Points;
   using POLT         = PtclOnLatticeTraits;

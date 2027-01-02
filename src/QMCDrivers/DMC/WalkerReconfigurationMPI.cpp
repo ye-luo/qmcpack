@@ -31,7 +31,7 @@ using WP = WalkerProperties::Indexes;
 WalkerReconfigurationMPI::WalkerReconfigurationMPI(Communicate& c) : WalkerControlBase(c), TotalWalkers(0)
 { SwapMode = 1; }
 
-int WalkerReconfigurationMPI::branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger)
+int WalkerReconfigurationMPI::branch(int iter, MCWalkerConfiguration& W, RealType trigger)
 {
   int nwkept = swapWalkers(W);
   measureProperties(iter);
@@ -64,7 +64,7 @@ int WalkerReconfigurationMPI::swapWalkers(MCWalkerConfiguration& W)
     FirstWalker  = nw * MyContext;
     LastWalker   = FirstWalker + nw;
     TotalWalkers = nw * num_contexts_;
-    nwInv        = 1.0 / static_cast<FullPrecRealType>(TotalWalkers);
+    nwInv        = 1.0 / static_cast<RealType>(TotalWalkers);
     ncopy_w.resize(nw);
     wConf.resize(nw);
     //wSum.resize(NumContexts);
@@ -77,14 +77,14 @@ int WalkerReconfigurationMPI::swapWalkers(MCWalkerConfiguration& W)
   //std::fill(wSum.begin(),wSum.end(),0.0);
   MCWalkerConfiguration::iterator it(W.begin()), it_end(W.end());
   int iw                = 0;
-  FullPrecRealType esum = 0.0, e2sum = 0.0, wtot = 0.0, ecum = 0.0;
-  FullPrecRealType r2_accepted = 0.0, r2_proposed = 0.0;
+  RealType esum = 0.0, e2sum = 0.0, wtot = 0.0, ecum = 0.0;
+  RealType r2_accepted = 0.0, r2_proposed = 0.0;
   while (it != it_end)
   {
     r2_accepted += (*it)->Properties(WP::R2ACCEPTED);
     r2_proposed += (*it)->Properties(WP::R2PROPOSED);
-    FullPrecRealType wgt((*it)->Weight);
-    FullPrecRealType e((*it)->Properties(WP::LOCALENERGY));
+    RealType wgt((*it)->Weight);
+    RealType e((*it)->Properties(WP::LOCALENERGY));
     esum += wgt * e;
     e2sum += wgt * e * e;
     wtot += wgt;
@@ -115,16 +115,16 @@ int WalkerReconfigurationMPI::swapWalkers(MCWalkerConfiguration& W)
   wtot = wOffset[num_contexts_]; //wtot is the total weight
   //find the lower and upper bound of index
   int minIndex =
-      static_cast<int>((wOffset[MyContext] / wtot - DeltaStep) * static_cast<FullPrecRealType>(TotalWalkers)) - 1;
+      static_cast<int>((wOffset[MyContext] / wtot - DeltaStep) * static_cast<RealType>(TotalWalkers)) - 1;
   int maxIndex =
-      static_cast<int>((wOffset[MyContext + 1] / wtot - DeltaStep) * static_cast<FullPrecRealType>(TotalWalkers)) + 1;
+      static_cast<int>((wOffset[MyContext + 1] / wtot - DeltaStep) * static_cast<RealType>(TotalWalkers)) + 1;
   int nb = maxIndex - minIndex + 1;
-  std::vector<FullPrecRealType> Zeta(nb);
+  std::vector<RealType> Zeta(nb);
   for (int i = minIndex, ii = 0; i < maxIndex; i++, ii++)
   {
-    Zeta[ii] = wtot * (DeltaStep + static_cast<FullPrecRealType>(i) * nwInv);
+    Zeta[ii] = wtot * (DeltaStep + static_cast<RealType>(i) * nwInv);
   }
-  FullPrecRealType wCur = wOffset[MyContext];
+  RealType wCur = wOffset[MyContext];
   int ind               = 0;
   while (Zeta[ind] < wCur)
   {
@@ -134,7 +134,7 @@ int WalkerReconfigurationMPI::swapWalkers(MCWalkerConfiguration& W)
   int icdiff = 0;
   for (iw = 0; iw < nw; iw++)
   {
-    FullPrecRealType tryp = wCur + std::abs(wConf[iw]);
+    RealType tryp = wCur + std::abs(wConf[iw]);
     int ni                = 0;
     while (Zeta[ind] < tryp && Zeta[ind] >= wCur)
     {

@@ -25,7 +25,7 @@
 
 namespace qmcplusplus
 {
-using value_type = QMCTraits::FullPrecRealType;
+using value_type = QMCTraits::RealType;
 
 /** define ObservableHelper
  *

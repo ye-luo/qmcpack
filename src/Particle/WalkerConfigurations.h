@@ -58,7 +58,7 @@ class WalkerConfigurations
 public:
   /// walker type
   using Walker_t         = Walker<QMCTraits, PtclOnLatticeTraits>;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  using RealType = QMCTraits::RealType;
   ///container type of Walkers
   using walker_list__t = std::vector<std::unique_ptr<Walker_t>>;
   /// FIX: a type alias of iterator for an object should not be for just one of many objects it holds.
@@ -66,7 +66,7 @@ public:
   ///const_iterator of Walker container
   using const_iterator = walker_list__t::const_iterator;
 
-  MCDataType<FullPrecRealType> EnsembleProperty;
+  MCDataType<RealType> EnsembleProperty;
 
   WalkerConfigurations();
   ~WalkerConfigurations();
@@ -170,7 +170,7 @@ public:
   void reset();
 
   ///save the particle positions of all the walkers into target
-  void putConfigurations(Walker_t::RealType* target, QMCTraits::FullPrecRealType* weights) const;
+  void putConfigurations(Walker_t::RealType* target, QMCTraits::RealType* weights) const;
 
 protected:
   ///a collection of walkers

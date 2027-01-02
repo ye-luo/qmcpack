@@ -26,13 +26,13 @@ namespace qmcplusplus
 struct WalkerReconfiguration : public WalkerControlBase
 {
   //random number [0,1)
-  FullPrecRealType UnitZeta;
+  RealType UnitZeta;
 
   std::vector<int> IndexCopy;
   //weight per walker
-  std::vector<FullPrecRealType> wConf;
+  std::vector<RealType> wConf;
   //comb
-  std::vector<FullPrecRealType> Zeta;
+  std::vector<RealType> Zeta;
   /** default constructor
    *
    * Set the SwapMode to zero so that instantiation can be done
@@ -40,7 +40,7 @@ struct WalkerReconfiguration : public WalkerControlBase
   WalkerReconfiguration(Communicate& c);
 
   /** perform branch and swap walkers as required */
-  int branch(int iter, MCWalkerConfiguration& W, FullPrecRealType trigger) override;
+  int branch(int iter, MCWalkerConfiguration& W, RealType trigger) override;
 
   /** return the surviving Walkers
    */

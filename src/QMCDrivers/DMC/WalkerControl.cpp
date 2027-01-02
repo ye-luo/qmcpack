@@ -57,7 +57,7 @@ TimerNameList_t<WC_Timers> WalkerControlTimerNames = {{WC_branch, "WalkerControl
                                                       {WC_send, "WalkerControl::send"},
                                                       {WC_recv, "WalkerControl::recv"}};
 
-WalkerControl::WalkerControl(Communicate& c, RandomBase<FullPrecRealType>& rng, bool use_fixed_pop)
+WalkerControl::WalkerControl(Communicate& c, RandomBase<RealType>& rng, bool use_fixed_pop)
     : MPIObjectBase(c),
       rng_(rng),
       use_fixed_pop_(use_fixed_pop),
@@ -97,13 +97,13 @@ void WalkerControl::start(const std::string& root_name)
   }
 }
 
-void WalkerControl::writeDMCdat(int iter, const std::vector<FullPrecRealType>& curData)
+void WalkerControl::writeDMCdat(int iter, const std::vector<RealType>& curData)
 {
   //taking average over the walkers
-  FullPrecRealType wgtInv(use_fixed_pop_ ? 0.0 : 1.0 / curData[WEIGHT_INDEX]);
-  FullPrecRealType eavg =
+  RealType wgtInv(use_fixed_pop_ ? 0.0 : 1.0 / curData[WEIGHT_INDEX]);
+  RealType eavg =
       use_fixed_pop_ ? curData[ENERGY_INDEX] / curData[WEIGHT_INDEX] : curData[ENERGY_INDEX] * wgtInv;
-  const FullPrecRealType second_moment =
+  const RealType second_moment =
       use_fixed_pop_ ? curData[ENERGY_SQ_INDEX] / curData[WEIGHT_INDEX] : curData[ENERGY_SQ_INDEX] * wgtInv;
   ensemble_property_.Energy     = eavg;
   ensemble_property_.Weight     = curData[WEIGHT_INDEX];
@@ -112,8 +112,8 @@ void WalkerControl::writeDMCdat(int iter, const std::vector<FullPrecRealType>& c
   ensemble_property_.R2Accepted = curData[R2ACCEPTED_INDEX];
   ensemble_property_.R2Proposed = curData[R2PROPOSED_INDEX];
   ensemble_property_.LivingFraction =
-      static_cast<FullPrecRealType>(curData[FNSIZE_INDEX]) / static_cast<FullPrecRealType>(curData[WALKERSIZE_INDEX]);
-  ensemble_property_.AlternateEnergy = FullPrecRealType(0);
+      static_cast<RealType>(curData[FNSIZE_INDEX]) / static_cast<RealType>(curData[WALKERSIZE_INDEX]);
+  ensemble_property_.AlternateEnergy = RealType(0);
   // \\todo If WalkerControl is not exclusively for dmc then this shouldn't be here.
   // If it is it shouldn't be in QMDrivers but QMCDrivers/DMC
   if (dmcStream)
@@ -161,13 +161,13 @@ void WalkerControl::branch(int iter, MCPopulation& pop, bool do_not_branch)
 
   ScopedTimer branch_timer(my_timers_[WC_branch]);
   auto& walkers = pop.get_walkers();
-  FullPrecRealType offspring_weight = 1.0;
+  RealType offspring_weight = 1.0;
 
   {
     ScopedTimer prebalance_timer(my_timers_[WC_prebalance]);
     ///any temporary data includes many ridiculous conversions of integral types to and from fp
     // Fixed population mode packs its common offset and invalid-input flag into the single reduction.
-    std::vector<FullPrecRealType> curData(LE_MAX + num_ranks_ + (use_fixed_pop_ ? 2 : 0), 0.0);
+    std::vector<RealType> curData(LE_MAX + num_ranks_ + (use_fixed_pop_ ? 2 : 0), 0.0);
 
     if (use_fixed_pop_)
     {
@@ -179,7 +179,7 @@ void WalkerControl::branch(int iter, MCPopulation& pop, bool do_not_branch)
         throw UniformCommunicateError("WalkerControl: fixed population descendant weight underflow.");
       if (!do_not_branch)
       {
-        const std::vector<FullPrecRealType> rank_weights(curData.begin() + LE_MAX,
+        const std::vector<RealType> rank_weights(curData.begin() + LE_MAX,
                                                          curData.begin() + LE_MAX + num_ranks_);
         assignStochasticComb(walkers, rank_weights, rank_num_, population, curData[LE_MAX + num_ranks_], num_per_rank_);
         offspring_weight = curData[WEIGHT_INDEX] / population;
@@ -262,11 +262,11 @@ void WalkerControl::branch(int iter, MCPopulation& pop, bool do_not_branch)
 }
 
 void WalkerControl::computeCurData(const UPtrVector<MCPWalker>& walkers,
-                                   std::vector<FullPrecRealType>& curData,
+                                   std::vector<RealType>& curData,
                                    bool do_not_branch)
 {
-  FullPrecRealType esum = 0.0, e2sum = 0.0, wsum = 0.0;
-  FullPrecRealType r2_accepted = 0.0, r2_proposed = 0.0;
+  RealType esum = 0.0, e2sum = 0.0, wsum = 0.0;
+  RealType r2_accepted = 0.0, r2_proposed = 0.0;
   int num_good_walkers(0), num_total_copies(0);
   bool invalid_weights = false;
   for (const auto& walker : walkers)
@@ -278,8 +278,8 @@ void WalkerControl::computeCurData(const UPtrVector<MCPWalker>& walkers,
     // Ye : not sure about these r2
     r2_accepted += walker->Properties(WP::R2ACCEPTED);
     r2_proposed += walker->Properties(WP::R2PROPOSED);
-    FullPrecRealType e   = walker->Properties(WP::LOCALENERGY);
-    FullPrecRealType wgt = walker->Weight;
+    RealType e   = walker->Properties(WP::LOCALENERGY);
+    RealType wgt = walker->Weight;
     if (use_fixed_pop_ && (!qmcplusplus::isfinite(wgt) || wgt < 0))
     {
       invalid_weights = true;
@@ -316,7 +316,7 @@ void WalkerControl::computeCurData(const UPtrVector<MCPWalker>& walkers,
   if (use_fixed_pop_)
   {
     curData[WEIGHT_INDEX] =
-        std::accumulate(curData.begin() + LE_MAX, curData.begin() + LE_MAX + num_ranks_, FullPrecRealType(0));
+        std::accumulate(curData.begin() + LE_MAX, curData.begin() + LE_MAX + num_ranks_, RealType(0));
     if (curData[LE_MAX + num_ranks_ + 1] != 0 || !qmcplusplus::isfinite(curData[WEIGHT_INDEX]) ||
         curData[WEIGHT_INDEX] <= 0 || !qmcplusplus::isfinite(curData[ENERGY_INDEX]) ||
         !qmcplusplus::isfinite(curData[ENERGY_SQ_INDEX]))
@@ -325,10 +325,10 @@ void WalkerControl::computeCurData(const UPtrVector<MCPWalker>& walkers,
 }
 
 void WalkerControl::assignStochasticComb(const UPtrVector<MCPWalker>& walkers,
-                                         const std::vector<FullPrecRealType>& rank_weights,
+                                         const std::vector<RealType>& rank_weights,
                                          int rank,
                                          int population,
-                                         FullPrecRealType offset,
+                                         RealType offset,
                                          std::vector<int>& num_per_rank)
 {
   // Stochastic comb implementation for assigning walker multiplicities based on rank weights and a shared offset.
@@ -338,12 +338,12 @@ void WalkerControl::assignStochasticComb(const UPtrVector<MCPWalker>& walkers,
 
   // 1. Compute W from the shared rank_weights, using the same rank order on every MPI rank.
   // Validate N, the normalized offset, and W before evaluating the comb spacing or tooth indices.
-  const FullPrecRealType total = std::accumulate(rank_weights.begin(), rank_weights.end(), FullPrecRealType(0));
+  const RealType total = std::accumulate(rank_weights.begin(), rank_weights.end(), RealType(0));
   if (population <= 0 || !qmcplusplus::isfinite(total) || total <= 0 || total / population == 0 ||
       !qmcplusplus::isfinite(offset) || offset < 0 || offset >= 1 ||
       std::any_of(
           rank_weights.begin(), rank_weights.end(),
-          [](FullPrecRealType weight) { return !qmcplusplus::isfinite(weight) || weight < 0; }))
+          [](RealType weight) { return !qmcplusplus::isfinite(weight) || weight < 0; }))
     throw UniformCommunicateError("WalkerControl: invalid stochastic comb input.");
 
   // 2. Express the comb in power-of-two-scaled weight coordinates. frexp writes exponent=e such that
@@ -351,30 +351,30 @@ void WalkerControl::assignStochasticComb(const UPtrVector<MCPWalker>& walkers,
   // Scaling both C and W equally leaves C/(W/N) unchanged; binary exponent scaling is exact unless it underflows.
   // Keeping spacing near 1/N avoids reciprocal overflow/underflow if the compiler rewrites x/y as x*(1/y).
   int exponent;
-  const FullPrecRealType spacing = std::frexp(total, &exponent) / population;
+  const RealType spacing = std::frexp(total, &exponent) / population;
 
   // toothBoundary(C) counts teeth strictly below the cumulative global weight C.
   // Subtracting boundary counts at a walker's endpoints implements the half-open interval convention,
   // so a tooth exactly at an endpoint belongs to the interval *beginning* there, not ending there.
-  const auto toothBoundary = [spacing, exponent, population, offset](FullPrecRealType cumulative) {
+  const auto toothBoundary = [spacing, exponent, population, offset](RealType cumulative) {
     // scaled is C/(W/N), the endpoint in units of comb spacing.
-    const FullPrecRealType scaled = std::ldexp(cumulative, -exponent) / spacing;
+    const RealType scaled = std::ldexp(cumulative, -exponent) / spacing;
     if (scaled == 0 && cumulative > 0 && offset == 0)
       return 1; // The tooth at zero belongs to the first positive interval even if C/delta underflows.
     // whole is the integral part of scaled. The fractional part determines whether one more tooth
     // precedes C. This is ceil(scaled-offset), clamped to [0,N], without subtracting offset directly:
     // direct subtraction can round down to an integer when offset is immediately below one.
-    const FullPrecRealType whole = std::floor(scaled);
+    const RealType whole = std::floor(scaled);
     return static_cast<int>(
-        std::clamp(whole + (scaled - whole > offset ? 1 : 0), FullPrecRealType(0), FullPrecRealType(population)));
+        std::clamp(whole + (scaled - whole > offset ? 1 : 0), RealType(0), RealType(population)));
   };
 
   // 3. boundaries[r] is the global tooth index at the beginning of source rank r.
   // prefix accumulates the global weight through each rank ir; local_start records the weight
   // preceding this rank's walkers, needed to convert local cumulative weights to global endpoints.
   std::vector<int> boundaries(rank_weights.size() + 1, 0);
-  FullPrecRealType prefix      = 0;
-  FullPrecRealType local_start = 0;
+  RealType prefix      = 0;
+  RealType local_start = 0;
   for (int ir = 0; ir < rank_weights.size(); ++ir)
   {
     if (ir == rank)
@@ -402,7 +402,7 @@ void WalkerControl::assignStochasticComb(const UPtrVector<MCPWalker>& walkers,
 
   // 5. Walk the local intervals in order. cumulative is the local weight through the current walker it;
   // previous is the tooth index at its left endpoint, initially this rank's first tooth index.
-  FullPrecRealType cumulative = 0;
+  RealType cumulative = 0;
   int previous                = boundaries[rank];
   for (auto it = walkers.begin(); it != walkers.end(); ++it)
   {
@@ -663,7 +663,7 @@ void WalkerControl::swapWalkersSimple(MCPopulation& pop)
     newW[iw].walker.Multiplicity = ncopy_newW[iw] + 1;
 
 #ifndef NDEBUG
-  FullPrecRealType TotalMultiplicity = 0;
+  RealType TotalMultiplicity = 0;
   for (int iw = 0; iw < good_walkers.size(); iw++)
     TotalMultiplicity += good_walkers[iw]->Multiplicity;
   if (static_cast<int>(TotalMultiplicity) != fair_offset_[rank_num_ + 1] - fair_offset_[rank_num_])

@@ -386,7 +386,7 @@ void CostFunction::checkConfigurations(EngineHandle& handle)
       TrialWaveFunction::mw_evaluateDeltaLogSetup(wf_list, p_list, opt_data.get_log_psi_fixed(),
                                                   opt_data.get_log_psi_opt(), ref_dLogPsi, ref_d2LogPsi);
 
-      std::vector<QMCHamiltonian::FullPrecRealType> energy_list;
+      std::vector<QMCHamiltonian::RealType> energy_list;
       if (needGrads)
       {
         // Compute parameter derivatives of the wavefunction
@@ -582,7 +582,7 @@ void CostFunction::checkConfigurationsSR(EngineHandle& handle)
       TrialWaveFunction::mw_evaluateDeltaLogSetup(wf_list, p_list, opt_data.get_log_psi_fixed(),
                                                   opt_data.get_log_psi_opt(), ref_dLogPsi, ref_d2LogPsi);
 
-      std::vector<QMCHamiltonian::FullPrecRealType> energy_list;
+      std::vector<QMCHamiltonian::RealType> energy_list;
       if (needGrads)
       {
         // Compute parameter derivatives of the wavefunction
@@ -901,16 +901,16 @@ CostFunction::Return_rt CostFunction::fillOverlapHamiltonianMatrices(Matrix<Retu
   if (compute_overlap_neff)
   {
     const int numParams = getNumParams();
-    std::vector<FullPrecRealType> ovl_diag_moments(2 * numParams, 0.0);
+    std::vector<RealType> ovl_diag_moments(2 * numParams, 0.0);
     for (int iw = 0; iw < rank_local_num_samples_; iw++)
     {
       const Return_rt* restrict saved = RecordsOnNode_[iw];
-      const FullPrecRealType weight =
-          static_cast<FullPrecRealType>(saved[REWEIGHT]) * static_cast<FullPrecRealType>(wgtinv);
+      const RealType weight =
+          static_cast<RealType>(saved[REWEIGHT]) * static_cast<RealType>(wgtinv);
       const Return_t* Dsaved = DerivRecords_[iw];
       for (int pm = 0; pm < numParams; pm++)
       {
-        const FullPrecRealType y = weight * std::norm(static_cast<ValueType>(Dsaved[pm] - D_avg[pm]));
+        const RealType y = weight * std::norm(static_cast<ValueType>(Dsaved[pm] - D_avg[pm]));
         ovl_diag_moments[pm] += y;
         ovl_diag_moments[numParams + pm] += y * y;
       }
@@ -919,9 +919,9 @@ CostFunction::Return_rt CostFunction::fillOverlapHamiltonianMatrices(Matrix<Retu
     overlap_neff_.resize(numParams);
     for (int pm = 0; pm < numParams; pm++)
     {
-      const FullPrecRealType m1 = ovl_diag_moments[pm];
-      const FullPrecRealType m2 = ovl_diag_moments[numParams + pm];
-      overlap_neff_[pm]         = (m2 > FullPrecRealType(0)) ? (m1 * m1) / m2 : FullPrecRealType(0);
+      const RealType m1 = ovl_diag_moments[pm];
+      const RealType m2 = ovl_diag_moments[numParams + pm];
+      overlap_neff_[pm]         = (m2 > RealType(0)) ? (m1 * m1) / m2 : RealType(0);
     }
   }
   else
@@ -1107,7 +1107,7 @@ void CostFunction::calcOvlParmVec(const std::vector<Return_rt>& param, std::vect
   myComm.allreduce(ovlParmVec);
 }
 
-void CostFunction::setRng(RefVector<RandomBase<FullPrecRealType>> r)
+void CostFunction::setRng(RefVector<RandomBase<RealType>> r)
 {
   if (MoverRng.size() < r.size())
   {

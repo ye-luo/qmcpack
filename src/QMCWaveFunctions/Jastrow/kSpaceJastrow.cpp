@@ -192,8 +192,8 @@ kSpaceJastrow::FullPrecPos kSpaceJastrow::computeGvecFullPrec(const ParticleSet&
   FullPrecPos vec_G(0.0);
   for (int d = 0; d < OHMMS_DIM; ++d)
     for (int idim = 0; idim < OHMMS_DIM; ++idim)
-      vec_G[idim] += static_cast<FullPrecRealType>(idx[d]) * static_cast<FullPrecRealType>(Gv[d][idim]);
-  vec_G *= static_cast<FullPrecRealType>(2.0 * M_PI);
+      vec_G[idim] += static_cast<RealType>(idx[d]) * static_cast<RealType>(Gv[d][idim]);
+  vec_G *= static_cast<RealType>(2.0 * M_PI);
   return vec_G;
 }
 
@@ -208,8 +208,8 @@ void kSpaceJastrow::structureFactor(const ParticleSet& ions,
   {
     FullPrecPos r;
     for (int idim = 0; idim < OHMMS_DIM; ++idim)
-      r[idim] = static_cast<FullPrecRealType>(ions.R[iat][idim]);
-    const FullPrecRealType phase = dot(r, vec_G);
+      r[idim] = static_cast<RealType>(ions.R[iat][idim]);
+    const RealType phase = dot(r, vec_G);
     const int id                 = ions.GroupID[iat];
     rho_G[id] += FullPrecComplex(std::cos(phase), std::sin(phase));
   }
@@ -228,14 +228,14 @@ kSpaceJastrow::GVecSet kSpaceJastrow::buildGvecSet(const ParticleSet& ions,
   for (int iat = 0; iat < ions.getTotalNum(); iat++)
     num_ion_species = std::max(num_ion_species, ions.GroupID[iat] + 1);
 
-  const FullPrecRealType kc_dp  = static_cast<FullPrecRealType>(kc);
-  const FullPrecRealType kc2_dp = kc_dp * kc_dp;
+  const RealType kc_dp  = static_cast<RealType>(kc);
+  const RealType kc2_dp = kc_dp * kc_dp;
   int max_index[OHMMS_DIM];
   for (int i = 0; i < OHMMS_DIM; i++)
   {
     FullPrecPos a_dp;
     for (int idim = 0; idim < OHMMS_DIM; ++idim)
-      a_dp[idim] = static_cast<FullPrecRealType>(ions.getLattice().a(i)[idim]);
+      a_dp[idim] = static_cast<RealType>(ions.getLattice().a(i)[idim]);
     max_index[i] = 2 + static_cast<int>(std::floor(std::sqrt(dot(a_dp, a_dp)) * kc_dp / (2.0 * M_PI)));
   }
 
@@ -311,8 +311,8 @@ kSpaceJastrow::GVecSet kSpaceJastrow::buildGvecSet(const ParticleSet& ions,
     {
       PosType vec_G;
       GIndex idx;
-      FullPrecRealType G2;
-      std::vector<FullPrecRealType> SG;
+      RealType G2;
+      std::vector<RealType> SG;
     };
     const size_t num_pairs =
         (num_ion_species > 1) ? static_cast<size_t>(num_ion_species * (num_ion_species - 1) / 2) : 0;
@@ -363,7 +363,7 @@ kSpaceJastrow::GVecSet kSpaceJastrow::buildGvecSet(const ParticleSet& ions,
     {
       PosType vec_G;
       GIndex idx;
-      FullPrecRealType G2;
+      RealType G2;
     };
     std::vector<GEntry> entries(n_G);
     for (size_t m = 0; m < n_G; ++m)
@@ -377,11 +377,11 @@ kSpaceJastrow::GVecSet kSpaceJastrow::buildGvecSet(const ParticleSet& ions,
       result.Gvecs[m]        = entries[m].vec_G;
       result.Gvec_indices[m] = entries[m].idx;
     }
-    FullPrecRealType cur_mag2 = entries[0].G2;
+    RealType cur_mag2 = entries[0].G2;
     std::pair<int, int> group{0, 0};
     for (size_t i = 1; i < n_G; i++)
     {
-      const FullPrecRealType mag2 = entries[i].G2;
+      const RealType mag2 = entries[i].G2;
       if (std::abs(mag2 - cur_mag2) < 1.0e-10)
         group.second = static_cast<int>(i);
       else

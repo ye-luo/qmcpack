@@ -27,7 +27,7 @@ class StructureFactorInput
 {
 public:
   using Consumer = StructureFactorEstimator;
-  using Real     = QMCTraits::FullPrecRealType;
+  using Real     = QMCTraits::RealType;
 
   static constexpr std::string_view type_tag{"StructureFactor"};
   class StructureFactorInputSection : public InputSection

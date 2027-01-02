@@ -19,7 +19,7 @@ namespace qmcplusplus
 Hdispatcher::Hdispatcher(bool use_batch) : use_batch_(use_batch) {}
 
 
-std::vector<QMCHamiltonian::FullPrecRealType> Hdispatcher::flex_evaluate(
+std::vector<QMCHamiltonian::RealType> Hdispatcher::flex_evaluate(
     const RefVectorWithLeader<QMCHamiltonian>& ham_list,
     const RefVectorWithLeader<TrialWaveFunction>& wf_list,
     const RefVectorWithLeader<ParticleSet>& p_list) const
@@ -29,14 +29,14 @@ std::vector<QMCHamiltonian::FullPrecRealType> Hdispatcher::flex_evaluate(
     return QMCHamiltonian::mw_evaluate(ham_list, wf_list, p_list);
   else
   {
-    std::vector<FullPrecRealType> local_energies(ham_list.size());
+    std::vector<RealType> local_energies(ham_list.size());
     for (size_t iw = 0; iw < ham_list.size(); iw++)
       local_energies[iw] = ham_list[iw].evaluate(wf_list[iw], p_list[iw]);
     return local_energies;
   }
 }
 
-std::vector<QMCHamiltonian::FullPrecRealType> Hdispatcher::flex_evaluateWithToperator(
+std::vector<QMCHamiltonian::RealType> Hdispatcher::flex_evaluateWithToperator(
     const RefVectorWithLeader<QMCHamiltonian>& ham_list,
     const RefVectorWithLeader<TrialWaveFunction>& wf_list,
     const RefVectorWithLeader<ParticleSet>& p_list) const
@@ -46,7 +46,7 @@ std::vector<QMCHamiltonian::FullPrecRealType> Hdispatcher::flex_evaluateWithTope
     return QMCHamiltonian::mw_evaluateWithToperator(ham_list, wf_list, p_list);
   else
   {
-    std::vector<FullPrecRealType> local_energies(ham_list.size());
+    std::vector<RealType> local_energies(ham_list.size());
     for (size_t iw = 0; iw < ham_list.size(); iw++)
       local_energies[iw] = ham_list[iw].evaluateWithToperator(wf_list[iw], p_list[iw]);
     return local_energies;

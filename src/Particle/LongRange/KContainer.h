@@ -30,7 +30,7 @@ class KContainerT
 {
 public:
   using Real               = REAL;
-  using FullPrecReal       = QMCTraits::FullPrecRealType;
+  using FullPrecReal       = QMCTraits::RealType;
   static constexpr int DIM = OHMMS_DIM;
   using Position           = typename QMCTypes<Real, DIM>::PosType;
   using Kpts               = std::vector<TinyVector<int, DIM>>;

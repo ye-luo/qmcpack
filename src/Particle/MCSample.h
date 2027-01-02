@@ -31,7 +31,7 @@ struct MCSample
   using Walker_t = ParticleSet::Walker_t;
 
   ParticleSet::ParticlePos R;
-  ParticleSet::FullPrecRealType Weight;
+  ParticleSet::RealType Weight;
   ParticleSet::ParticleScalar spins;
   ParticleSet::ParticleGradient G;
   ParticleSet::ParticleLaplacian L;

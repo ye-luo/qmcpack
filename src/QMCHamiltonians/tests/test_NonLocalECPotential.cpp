@@ -66,7 +66,7 @@ public:
 TEST_CASE("NonLocalECPotential", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
   using Position     = QMCTraits::PosType;
   using testing::getParticularListener;
 
@@ -320,7 +320,7 @@ struct TmoveV1Result
  */
 TmoveV1Result runTmoveV1(bool batched, bool use_VP)
 {
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -413,7 +413,7 @@ namespace
  */
 TmoveV1Result runTmoveV1Ragged(bool batched, bool use_VP)
 {
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -525,7 +525,7 @@ namespace
  */
 TmoveV1Result runTmoveV1SingleWalker(bool batched, bool use_VP, const QMCTraits::PosType& elec1_pos, unsigned rng_seed)
 {
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();
   ParticleSet ions                     = makeTmoveV1Ions(simulation_cell);
@@ -606,7 +606,7 @@ TEST_CASE("NonLocalECPotential Tmove v1 batched matches serial, single walker", 
 TEST_CASE("NonLocalECPotential mw_evaluate ragged job counts", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
   Lattice lattice;
   lattice.BoxBConds = true; // periodic
@@ -743,7 +743,7 @@ TEST_CASE("NonLocalECPotential mw_evaluate ragged job counts", "[hamiltonian]")
 TEST_CASE("NonLocalECPotential mw_evaluate listeners with ragged job counts", "[hamiltonian]")
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
   using testing::getParticularListener;
 
   const SimulationCell simulation_cell = makeTmoveV1SimulationCell();

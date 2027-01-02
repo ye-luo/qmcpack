@@ -38,9 +38,9 @@ RandomNumberGeneratorPool::RandomNumberGeneratorPool(const size_t num) : rng_poo
 
 RandomNumberGeneratorPool::~RandomNumberGeneratorPool() = default;
 
-RefVector<RandomBase<RandomNumberGeneratorPool::FullPrecRealType>> RandomNumberGeneratorPool::getRngRefs()
+RefVector<RandomBase<RandomNumberGeneratorPool::RealType>> RandomNumberGeneratorPool::getRngRefs()
 {
-  RefVector<RandomBase<FullPrecRealType>> rng_refs;
+  RefVector<RandomBase<RealType>> rng_refs;
   rng_refs.reserve(rng_pool.size());
   for (auto& rng : rng_pool)
     rng_refs.push_back(rng);

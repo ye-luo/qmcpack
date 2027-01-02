@@ -36,7 +36,7 @@ class DMCBatchedTest;
 class DMCBatched : public QMCDriverNew
 {
 public:
-  using FullPrecRealType  = QMCTraits::FullPrecRealType;
+  using RealType  = QMCTraits::RealType;
   using PosType           = QMCTraits::PosType;
   using ParticlePositions = PtclOnLatticeTraits::ParticlePos;
   /** To avoid 10's of arguments to runDMCStep
@@ -91,7 +91,7 @@ public:
              DMCInput&& input,
              WalkerConfigurations& wc,
              MCPopulation&& pop,
-             const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+             const RefVector<RandomBase<RealType>>& rng_refs,
              Communicate& comm);
 
   /// Copy Constructor (disabled)

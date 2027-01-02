@@ -37,7 +37,7 @@ class hdf_archive;
  */
 struct ScalarEstimatorBase
 {
-  using RealType         = QMCTraits::FullPrecRealType;
+  using RealType         = QMCTraits::RealType;
   using accumulator_type = accumulator_set<RealType>;
   using Walker_t         = MCWalkerConfiguration::Walker_t;
   using MCPWalker        = Walker<QMCTraits, PtclOnLatticeTraits>;
@@ -106,7 +106,7 @@ struct ScalarEstimatorBase
       *first++    = scalars[i].mean();
       *first_sq++ = scalars[i].mean2();
       // For mixed precision this is where data goes from Actual QMCT::RealType
-      // to the local RealType which is hard coded to QMCTFullPrecRealType.
+      // to the local RealType which is hard coded to QMCTRealType.
       // I think it is a bad idea to have RealType to have a changing meaning,
       // I also feel like having the floating point expension needed to write always to
       // double in hdf5 is poor form especially since I had to figure this out in many

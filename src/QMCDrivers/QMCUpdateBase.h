@@ -71,13 +71,13 @@ public:
   bool UseDrift;
 
   /// Constructor.
-  QMCUpdateBase(MCWalkerConfiguration& w, TrialWaveFunction& psi, QMCHamiltonian& h, RandomBase<FullPrecRealType>& rg);
+  QMCUpdateBase(MCWalkerConfiguration& w, TrialWaveFunction& psi, QMCHamiltonian& h, RandomBase<RealType>& rg);
   ///Alt Constructor.
   QMCUpdateBase(MCWalkerConfiguration& w,
                 TrialWaveFunction& psi,
                 TrialWaveFunction& guide,
                 QMCHamiltonian& h,
-                RandomBase<FullPrecRealType>& rg);
+                RandomBase<RealType>& rg);
   ///destructor
   virtual ~QMCUpdateBase();
 
@@ -257,7 +257,7 @@ protected:
   ///Hamiltonian
   QMCHamiltonian& H;
   ///random number generator
-  RandomBase<FullPrecRealType>& RandomGen;
+  RandomBase<RealType>& RandomGen;
   ///non local operator
   NonLocalTOperator non_local_ops_;
   ///branch engine, stateless reference to the one in QMCDriver

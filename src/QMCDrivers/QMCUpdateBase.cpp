@@ -30,7 +30,7 @@ QMCUpdateBase::QMCUpdateBase(MCWalkerConfiguration& w,
                              TrialWaveFunction& psi,
                              TrialWaveFunction& guide,
                              QMCHamiltonian& h,
-                             RandomBase<FullPrecRealType>& rg)
+                             RandomBase<RealType>& rg)
     : csoffset(0),
       wlog_collector(0),
       W(w),
@@ -50,7 +50,7 @@ QMCUpdateBase::QMCUpdateBase(MCWalkerConfiguration& w,
 QMCUpdateBase::QMCUpdateBase(MCWalkerConfiguration& w,
                              TrialWaveFunction& psi,
                              QMCHamiltonian& h,
-                             RandomBase<FullPrecRealType>& rg)
+                             RandomBase<RealType>& rg)
     : csoffset(0),
       wlog_collector(0),
       W(w),
@@ -277,7 +277,7 @@ void QMCUpdateBase::checkLogAndGL(ParticleSet& pset, TrialWaveFunction& twf, con
 
   RealType threshold;
   // mixed precision can't make this test with cuda direct inversion
-  if constexpr (std::is_same<RealType, FullPrecRealType>::value)
+  if constexpr (std::is_same<RealType, RealType>::value)
     threshold = 100 * std::numeric_limits<float>::epsilon();
   else
     threshold = 500 * std::numeric_limits<float>::epsilon();
@@ -306,7 +306,7 @@ void QMCUpdateBase::checkLogAndGL(ParticleSet& pset, TrialWaveFunction& twf, con
     if (std::abs(lap_diff) > std::abs(ref_L[iel]) * threshold)
     {
       // very hard to check mixed precision case, only print, no error out
-      if (std::is_same<RealType, FullPrecRealType>::value)
+      if (std::is_same<RealType, RealType>::value)
         success = false;
       msg << "lap[" << iel << "] ref = " << ref_L[iel] << " wrong = " << L_saved[iel] << " Delta " << lap_diff
           << std::endl;

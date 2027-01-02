@@ -40,7 +40,7 @@ class OperatorEstBase
 {
 public:
   using QMCT             = QMCTraits;
-  using FullPrecRealType = QMCT::FullPrecRealType;
+  using RealType = QMCT::RealType;
   using MCPWalker        = Walker<QMCTraits, PtclOnLatticeTraits>;
   using Real             = QMCT::RealType;
   using Data             = std::vector<Real>;
@@ -76,7 +76,7 @@ public:
                           const RefVector<ParticleSet>& psets,
                           const RefVector<TrialWaveFunction>& wfns,
                           const RefVector<QMCHamiltonian>& hams,
-                          RandomBase<FullPrecRealType>& rng) = 0;
+                          RandomBase<RealType>& rng) = 0;
 
   /** Reduce estimator result data from crowds to rank
    *
@@ -183,7 +183,7 @@ public:
 
   /** Return the total walker weight for this block
    */
-  QMCT::FullPrecRealType get_walkers_weight() const { return walkers_weight_; }
+  QMCT::RealType get_walkers_weight() const { return walkers_weight_; }
 
   const std::string& getMyName() const { return my_name_; }
   const std::string& getMyType() const { return my_type_; }
@@ -236,7 +236,7 @@ protected:
   std::string my_name_;
   std::string my_type_;
 
-  QMCT::FullPrecRealType walkers_weight_;
+  QMCT::RealType walkers_weight_;
 
   // convenient Descriptors hdf5 for Operator Estimators only populated for rank scope OperatorEstimator
   std::vector<ObservableHelper> h5desc_;

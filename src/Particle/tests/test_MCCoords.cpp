@@ -106,8 +106,8 @@ TEST_CASE("MCCoords::initializer_list_constructor", "[Particle]")
     MCCoords<mct> test_list = {{{{0.1, 0.2, 0.3}, {0.4, 0.5, 0.6}}, {1.0, 1.2}}};
     CHECK(test_list.positions[0] == QMCTraits::PosType({0.1, 0.2, 0.3}));
     CHECK(test_list.positions[1] == QMCTraits::PosType({0.4, 0.5, 0.6}));
-    CHECK(test_list.spins[0] == QMCTraits::FullPrecRealType(1.0));
-    CHECK(test_list.spins[1] == QMCTraits::FullPrecRealType(1.2));
+    CHECK(test_list.spins[0] == QMCTraits::RealType(1.0));
+    CHECK(test_list.spins[1] == QMCTraits::RealType(1.2));
   }
 }
 

@@ -84,8 +84,8 @@ void SFNBranch::registerParameters()
 }
 
 int SFNBranch::initParam(const MCPopulation& population,
-                         FullPrecRealType ene,
-                         FullPrecRealType var,
+                         RealType ene,
+                         RealType var,
                          bool fixW,
                          bool killwalker)
 {
@@ -122,14 +122,14 @@ int SFNBranch::initParam(const MCPopulation& population,
   return int(round(double(iParam[B_TARGETWALKERS]) / double(nwtot_now)));
 }
 
-void SFNBranch::updateParamAfterPopControl(const MCDataType<FullPrecRealType>& wc_ensemble_prop, int Nelec)
+void SFNBranch::updateParamAfterPopControl(const MCDataType<RealType>& wc_ensemble_prop, int Nelec)
 {
   //population weight before branching
-  const FullPrecRealType pop_weight = wc_ensemble_prop.Weight;
+  const RealType pop_weight = wc_ensemble_prop.Weight;
   if (iParam[B_TARGETWALKERS] <= 0 || !qmcplusplus::isfinite(pop_weight) || pop_weight <= 0)
     throw UniformCommunicateError("SFNBranch: target and total population weight must be finite and positive.");
   // target_walkers operates as a total weight target in fixed population mode.
-  const auto logN = std::log(static_cast<FullPrecRealType>(iParam[B_TARGETWALKERS]));
+  const auto logN = std::log(static_cast<RealType>(iParam[B_TARGETWALKERS]));
   //current energy
   vParam[SBVP::ENOW] = wc_ensemble_prop.Energy;
 
@@ -262,9 +262,9 @@ bool SFNBranch::put(xmlNodePtr cur)
   return true;
 }
 
-void SFNBranch::setBranchCutoff(FullPrecRealType variance,
-                                FullPrecRealType targetSigma,
-                                FullPrecRealType maxSigma,
+void SFNBranch::setBranchCutoff(RealType variance,
+                                RealType targetSigma,
+                                RealType maxSigma,
                                 int Nelec)
 {
   if (branching_cutoff_scheme == "DRV")

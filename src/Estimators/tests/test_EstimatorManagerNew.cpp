@@ -161,7 +161,7 @@ TEST_CASE("PairCorrelation selects only the requested source", "[estimators]")
 
   OperatorEstBase::MCPWalker walker(2);
   walker.Weight = 1;
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   estimator.accumulate({walker}, {electrons}, {}, {}, rng);
 
   const auto& bins = estimator.get_data();

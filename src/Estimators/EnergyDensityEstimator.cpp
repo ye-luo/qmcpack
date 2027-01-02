@@ -388,7 +388,7 @@ void NEEnergyDensityEstimator::write(hdf_archive& file)
   file.write(particles_outside_, "outside");
   if (input_.get_ion_points() && n_ions_ > 0)
   {
-    const std::vector<QMCT::FullPrecRealType> ion_data(data_.begin() + outside_buffer_offset + N_EDVALS, data_.end());
+    const std::vector<QMCT::RealType> ion_data(data_.begin() + outside_buffer_offset + N_EDVALS, data_.end());
     ion_observable_.write(ion_data.data(), file);
   }
   for (int i = 0; i < spacegrids_.size(); i++)

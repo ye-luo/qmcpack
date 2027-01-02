@@ -140,11 +140,11 @@ public:
    * Mostly internal
    */
   template<typename PAR_ENUM>
-  struct VParams : public std::array<FullPrecRealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>
+  struct VParams : public std::array<RealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>
   {
-    using Base = std::array<FullPrecRealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>;
-    FullPrecRealType& operator[](PAR_ENUM sbvp) { return Base::operator[](static_cast<size_t>(sbvp)); }
-    const FullPrecRealType& operator[](PAR_ENUM sbvp) const { return Base::operator[](static_cast<size_t>(sbvp)); }
+    using Base = std::array<RealType, static_cast<size_t>(PAR_ENUM::VPARAM_MAX)>;
+    RealType& operator[](PAR_ENUM sbvp) { return Base::operator[](static_cast<size_t>(sbvp)); }
+    const RealType& operator[](PAR_ENUM sbvp) const { return Base::operator[](static_cast<size_t>(sbvp)); }
   };
   using VParamType = VParams<SBVP>;
 
@@ -179,7 +179,7 @@ public:
    * @param killwalker 
    * @return number of copies to make in case targetwalkers changed
    */
-  int initParam(const MCPopulation& population, FullPrecRealType ene, FullPrecRealType var, bool fixW, bool killwalker);
+  int initParam(const MCPopulation& population, RealType ene, RealType var, bool fixW, bool killwalker);
 
   /** return the bare branch weight
    *
@@ -194,10 +194,10 @@ public:
    *
    * Cutoff values are set by the variance
    */
-  inline RealType branchWeight(FullPrecRealType enew, FullPrecRealType eold) const
+  inline RealType branchWeight(RealType enew, RealType eold) const
   {
-    FullPrecRealType taueff_ = vParam[SBVP::TAUEFF] * 0.5;
-    FullPrecRealType x       = std::max(vParam[SBVP::EREF] - enew, vParam[SBVP::EREF] - eold);
+    RealType taueff_ = vParam[SBVP::TAUEFF] * 0.5;
+    RealType x       = std::max(vParam[SBVP::EREF] - enew, vParam[SBVP::EREF] - eold);
     if (x > vParam[SBVP::BRANCHMAX])
       taueff_ = 0.0;
     else if (x > vParam[SBVP::BRANCHCUTOFF])
@@ -246,8 +246,8 @@ public:
    */
   inline RealType branchWeight(RealType enew, RealType eold, RealType scnew, RealType scold) const
   {
-    FullPrecRealType s1 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - enew) * scnew;
-    FullPrecRealType s0 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - eold) * scold;
+    RealType s1 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - enew) * scnew;
+    RealType s0 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - eold) * scold;
     return std::exp(vParam[SBVP::TAUEFF] * 0.5 * (s1 + s0));
   }
 
@@ -260,8 +260,8 @@ public:
    */
   inline RealType branchWeight(RealType enew, RealType eold, RealType scnew, RealType scold, RealType p) const
   {
-    FullPrecRealType s1 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - enew) * scnew;
-    FullPrecRealType s0 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - eold) * scold;
+    RealType s1 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - enew) * scnew;
+    RealType s0 = (vParam[SBVP::ETRIAL] - vParam[SBVP::EREF]) + (vParam[SBVP::EREF] - eold) * scold;
     return std::exp(vParam[SBVP::TAUEFF] * (p * 0.5 * (s1 - s0) + s0));
     //return std::exp(TauEff*(p*0.5*(sp-sq)+sq));
   }
@@ -276,7 +276,7 @@ public:
    * @param iter current step
    * @param w Walker configuration
    */
-  void updateParamAfterPopControl(const MCDataType<FullPrecRealType>& wc_ensemble_prop, int Nelec);
+  void updateParamAfterPopControl(const MCDataType<RealType>& wc_ensemble_prop, int Nelec);
 
   bool put(xmlNodePtr cur);
 
@@ -290,9 +290,9 @@ public:
 
 private:
   ///set branch cutoff, max, filter
-  void setBranchCutoff(FullPrecRealType variance,
-                       FullPrecRealType targetSigma,
-                       FullPrecRealType maxSigma,
+  void setBranchCutoff(RealType variance,
+                       RealType targetSigma,
+                       RealType maxSigma,
                        int Nelec = 0);
 
   BranchModeType BranchMode;

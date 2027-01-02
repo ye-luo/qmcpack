@@ -40,7 +40,7 @@ public:
       MCWalkerConfiguration& w,
       TrialWaveFunction& psi,
       QMCHamiltonian& h,
-      const UPtrVector<RandomBase<QMCTraits::FullPrecRealType>>& rngs,
+      const UPtrVector<RandomBase<QMCTraits::RealType>>& rngs,
       Communicate& comm,
       bool enable_profiling);
 
@@ -53,7 +53,7 @@ private:
   friend class testing::DMCTests;
 
   ///driver level reference of Random number generators
-  const UPtrVector<RandomBase<QMCTraits::FullPrecRealType>>& rngs_;
+  const UPtrVector<RandomBase<QMCTraits::RealType>>& rngs_;
   ///Index to determine what to do when node crossing is detected
   IndexType KillNodeCrossing;
   ///Interval between branching

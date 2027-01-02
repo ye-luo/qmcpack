@@ -62,7 +62,6 @@ struct QMCTraits
   using TensorType  = QTBase::TensorType;
   ///define other types
   using IndexType        = OHMMS_INDEXTYPE;
-  using FullPrecRealType = RealType;
   ///define PropertyList_t
   using PropertySetType = RecordNamedProperty<RealType>;
 

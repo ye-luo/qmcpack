@@ -109,7 +109,7 @@ void HDFWalkerOutput::write_hdf_parallel(const WalkerConfigurations& W,
     std::array<size_t, 1> gcounts{number_of_walkers_};
     std::array<size_t, 1> counts{W.getActiveWalkers()};
     std::array<size_t, 1> offsets{static_cast<size_t>(walker_offsets[myComm.rank()])};
-    hyperslab_proxy<std::vector<QMCTraits::FullPrecRealType>, 1> slab(RemoteDataW[0], gcounts, counts, offsets);
+    hyperslab_proxy<std::vector<QMCTraits::RealType>, 1> slab(RemoteDataW[0], gcounts, counts, offsets);
     hout.write(slab, hdf::walker_weights);
   }
   hout.close();

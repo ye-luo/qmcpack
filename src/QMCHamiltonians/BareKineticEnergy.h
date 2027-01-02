@@ -160,12 +160,12 @@ private:
   bool same_mass_;
 
   ///mass of the particle
-  FullPrecRealType particle_mass_;
+  RealType particle_mass_;
 
   ///\f$ 1/(2 m^*) \f$
-  FullPrecRealType one_over_2m_;
+  RealType one_over_2m_;
   ///minus_over_2m_[i] = \f$ -1/2m[i]\f$ for the ith species
-  std::vector<FullPrecRealType> minus_over_2m_;
+  std::vector<RealType> minus_over_2m_;
 
 
   struct MultiWalkerResource;

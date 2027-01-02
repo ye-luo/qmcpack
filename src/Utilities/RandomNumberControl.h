@@ -39,7 +39,7 @@ namespace qmcplusplus
 class RandomNumberControl : public OhmmsElementBase
 {
 public:
-  using Generator = RandomBase<QMCTraits::FullPrecRealType>;
+  using Generator = RandomBase<QMCTraits::RealType>;
   using uint_type = Generator::uint_type;
   static PrimeNumberSet<uint_type> PrimeNumbers;
   //children random number generator

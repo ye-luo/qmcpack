@@ -527,7 +527,7 @@ void DescentEngine::mpi_unbiased_ratio_of_means(int numSamples,
 }
 
 // Function for updating parameters during descent optimization
-void DescentEngine::updateParameters(RandomBase<FullPrecRealType>& rng)
+void DescentEngine::updateParameters(RandomBase<RealType>& rng)
 {
   app_log() << "Number of Parameters: " << num_params_ << std::endl;
   app_log() << "Descent Number: " << descent_num_ << std::endl;

@@ -34,7 +34,6 @@ class QMCDriverInterface
 {
 public:
   using BranchEngineType              = SimpleFixedNodeBranch;
-  using FullPrecRealType              = QMCTraits::FullPrecRealType;
   virtual void run()                  = 0;
   virtual bool put(xmlNodePtr cur)    = 0;
   virtual void recordBlock(int block) = 0;

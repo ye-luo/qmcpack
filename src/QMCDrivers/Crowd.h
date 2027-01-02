@@ -40,7 +40,6 @@ public:
   using MCPWalker        = MCPopulation::MCPWalker;
   using GradType         = QMCTraits::GradType;
   using RealType         = QMCTraits::RealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
   /** The constructor
    *  this requires all the gold elements because it constructs a valid estimator_manager_crowd
    *  and valid mw resources for the crowd.  We do not want this to be a multistep process.
@@ -76,7 +75,7 @@ public:
    */
   void clearWalkers();
 
-  void accumulate(RandomBase<FullPrecRealType>& rng)
+  void accumulate(RandomBase<RealType>& rng)
   {
     if (this->size() == 0)
       return;
@@ -88,7 +87,7 @@ public:
   /// Collect walker log data
   void collectStepWalkerLog(int current_step);
 
-  void setRNGForHamiltonian(RandomBase<FullPrecRealType>& rng);
+  void setRNGForHamiltonian(RandomBase<RealType>& rng);
 
   auto beginWalkers() { return mcp_walkers_.begin(); }
   auto endWalkers() { return mcp_walkers_.end(); }

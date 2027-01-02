@@ -47,8 +47,7 @@ class EstimatorManagerBaseTest;
 class EstimatorManagerBase
 {
 public:
-  using RealType         = QMCTraits::FullPrecRealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  using RealType         = QMCTraits::RealType;
 
   using EstimatorType = ScalarEstimatorBase;
   using BufferType    = std::vector<RealType>;

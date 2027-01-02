@@ -39,7 +39,7 @@ class VMCBatchedTest;
 class VMCBatched : public QMCDriverNew
 {
 public:
-  using FullPrecRealType  = QMCTraits::FullPrecRealType;
+  using RealType  = QMCTraits::RealType;
   using PosType           = QMCTraits::PosType;
   using ParticlePositions = PtclOnLatticeTraits::ParticlePos;
 
@@ -85,7 +85,7 @@ public:
              VMCInput&& input,
              WalkerConfigurations& wc,
              MCPopulation&& pop,
-             const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+             const RefVector<RandomBase<RealType>>& rng_refs,
              SampleStack& samples_,
              Communicate& comm);
   /// Copy constructor

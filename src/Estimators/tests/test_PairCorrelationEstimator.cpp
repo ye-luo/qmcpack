@@ -38,7 +38,7 @@ TEST_CASE("PairCorrelation excludes distances beyond the allocated bins", "[esti
 
   OperatorEstBase::MCPWalker walker(2);
   walker.Weight = 1;
-  FakeRandom<QMCTraits::FullPrecRealType> rng;
+  FakeRandom<QMCTraits::RealType> rng;
   auto accumulate = [&] { estimator.accumulate({walker}, {electrons}, {}, {}, rng); };
   accumulate();
   const auto& bins = estimator.get_data();

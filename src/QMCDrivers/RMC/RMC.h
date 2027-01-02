@@ -60,7 +60,7 @@ private:
   std::vector<int> TransProb;
 
   ///driver copy of Random number generators
-  UPtrVector<RandomBase<QMCTraits::FullPrecRealType>> Rng;
+  UPtrVector<RandomBase<QMCTraits::RealType>> Rng;
 
   ///check the run-time environments
   inline void resetVars()

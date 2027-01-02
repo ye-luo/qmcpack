@@ -51,7 +51,7 @@ QMCDriverNew::QMCDriverNew(const ProjectData& project_data,
                            UPtr<EstimatorManagerNew>&& estimator_manager,
                            WalkerConfigurations& wc,
                            MCPopulation&& population,
-                           const RefVector<RandomBase<FullPrecRealType>>& rng_refs,
+                           const RefVector<RandomBase<RealType>>& rng_refs,
                            const std::string timer_prefix,
                            Communicate& comm,
                            const std::string& QMC_driver_type)
@@ -280,7 +280,7 @@ void QMCDriverNew::initialLogEvaluation(int crowd_id,
   for (int iw = 0; iw < crowd.size(); ++iw)
     saveElecPosAndGLToWalkers(walker_elecs[iw], walkers[iw]);
 
-  std::vector<QMCHamiltonian::FullPrecRealType> local_energies(
+  std::vector<QMCHamiltonian::RealType> local_energies(
       ham_dispatcher.flex_evaluate(walker_hamiltonians, walker_twfs, walker_elecs));
 
   // \todo rename these are sets not resets.
@@ -440,7 +440,7 @@ void QMCDriverNew::endBlock()
   ScopedTimer local_timer(timers_.endblock_timer);
   RefVector<ScalarEstimatorBase> main_scalar_estimators;
 
-  FullPrecRealType total_block_weight = 0.0;
+  RealType total_block_weight = 0.0;
   // Collect all the ScalarEstimatorsFrom EMCrowds
   unsigned long block_accept = 0;
   unsigned long block_reject = 0;
@@ -464,8 +464,8 @@ void QMCDriverNew::endBlock()
 
 #ifdef DEBUG_PER_STEP_ACCEPT_REJECT
   app_warning() << "accept: " << block_accept << "   reject: " << block_reject;
-  FullPrecRealType total_accept_ratio =
-      static_cast<FullPrecRealType>(block_accept) / static_cast<FullPrecRealType>(block_accept + block_reject);
+  RealType total_accept_ratio =
+      static_cast<RealType>(block_accept) / static_cast<RealType>(block_accept + block_reject);
   std::cerr << "   total_accept_ratio: << " << total_accept_ratio << '\n';
 #endif
   estimator_manager_->collectMainEstimators(main_scalar_estimators);
@@ -504,7 +504,7 @@ void QMCDriverNew::checkLogAndGL(Crowd& crowd, const std::string_view location, 
 
   RealType threshold;
   // mixed precision can't make this test with cuda direct inversion
-  if constexpr (std::is_same<RealType, FullPrecRealType>::value)
+  if constexpr (std::is_same<RealType, RealType>::value)
     threshold = 100 * std::numeric_limits<float>::epsilon();
   else
     threshold = 500 * std::numeric_limits<float>::epsilon();
@@ -535,7 +535,7 @@ void QMCDriverNew::checkLogAndGL(Crowd& crowd, const std::string_view location, 
       if (std::abs(lap_diff) > std::abs(ref_L[iel]) * threshold)
       {
         // very hard to check mixed precision case, only print, no error out
-        if (std::is_same<RealType, FullPrecRealType>::value)
+        if (std::is_same<RealType, RealType>::value)
           success = false;
         msg << "walker[" << iw << "] lap[" << iel << "] ref = " << ref_L[iel] << " wrong = " << Ls[iw][iel] << " Delta "
             << lap_diff << std::endl;

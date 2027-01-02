@@ -39,7 +39,7 @@ public:
                   const RefVector<ParticleSet>& psets,
                   const RefVector<TrialWaveFunction>& wfns,
                   const RefVector<QMCHamiltonian>& hams,
-                  RandomBase<FullPrecRealType>& rng) override;
+                  RandomBase<RealType>& rng) override;
 
   UPtr<OperatorEstBase> spawnCrowdClone() const override;
   void startBlock(int steps) override;

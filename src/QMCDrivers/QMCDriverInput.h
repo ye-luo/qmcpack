@@ -29,7 +29,7 @@ class QMCDriverInput
 public:
   using IndexType             = QMCTraits::IndexType;
   using RealType              = QMCTraits::RealType;
-  using FullPrecisionRealType = QMCTraits::FullPrecRealType;
+  using FullPrecisionRealType = QMCTraits::RealType;
 
   void readXML(xmlNodePtr cur);
 

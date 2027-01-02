@@ -72,7 +72,7 @@ public:
   using Return_rt = qmcplusplus::QMCTraits::RealType;
 
   using EffectiveWeight  = QMCTraits::RealType;
-  using FullPrecRealType = QMCTraits::FullPrecRealType;
+  using RealType = QMCTraits::RealType;
 
   ///Constructor.
   CostFunction(ParticleSet& w,
@@ -153,7 +153,7 @@ public:
                                                    bool compute_overlap_neff = false);
 
   /// Effective sample count N_eff for each parameter's overlap diagonal S_ii (populated when compute_overlap_neff is true)
-  const std::vector<FullPrecRealType>& getOverlapEffectiveSamples() const { return overlap_neff_; }
+  const std::vector<RealType>& getOverlapEffectiveSamples() const { return overlap_neff_; }
 
   virtual Return_rt fillHamVec(std::vector<Return_rt>& ham);
   virtual void calcOvlParmVec(const std::vector<Return_rt>& param, std::vector<Return_rt>& ovlParmVec);
@@ -164,7 +164,7 @@ public:
   //for SR method
   virtual void checkConfigurationsSR(EngineHandle& handle);
 
-  void setRng(RefVector<RandomBase<FullPrecRealType>> r);
+  void setRng(RefVector<RandomBase<RealType>> r);
 
   inline bool getneedGrads() const { return needGrads; }
 
@@ -250,8 +250,8 @@ protected:
   std::string RootName;
 
   ///Random number generators
-  UPtrVector<RandomBase<FullPrecRealType>> RngSaved;
-  std::vector<RandomBase<FullPrecRealType>*> MoverRng;
+  UPtrVector<RandomBase<RealType>> RngSaved;
+  std::vector<RandomBase<RealType>*> MoverRng;
 
   /// optimized parameter names
   std::vector<std::string> variational_subset_names;
@@ -276,7 +276,7 @@ protected:
   Matrix<Return_rt> HDerivRecords_;
 
   /// Effective sample count N_eff for each parameter's overlap diagonal S_ii
-  std::vector<FullPrecRealType> overlap_neff_;
+  std::vector<RealType> overlap_neff_;
 
   SampleStack& samples_;
 

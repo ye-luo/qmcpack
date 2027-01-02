@@ -24,7 +24,7 @@ class VMCInput
 public:
   using IndexType             = QMCTraits::IndexType;
   using RealType              = QMCTraits::RealType;
-  using FullPrecisionRealType = QMCTraits::FullPrecRealType;
+  using FullPrecisionRealType = QMCTraits::RealType;
   VMCInput(){};
   VMCInput(bool use_drift);
   void readXML(xmlNodePtr xml_input);

@@ -96,7 +96,7 @@ TEST_CASE("WalkerControl round trip index conversions", "[drivers][walker_contro
   for (int i = 0; i < 100000000; i += 100000)
     walker_counts.push_back(i);
 
-  std::vector<QMCTraits::FullPrecRealType> fp_counts(walker_counts.size());
+  std::vector<QMCTraits::RealType> fp_counts(walker_counts.size());
   std::vector<int> walker_count_results(walker_counts.size());
   for (int iw = 0; iw < walker_counts.size(); ++iw)
   {

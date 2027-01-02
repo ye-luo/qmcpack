@@ -63,6 +63,7 @@ public:
     Update_Particle ///move a particle by particle
   };
 
+  using RealType = ParticleSet::RealType;
   using Walker_t = WalkerConfigurations::Walker_t;
   ///container type of the Properties of a Walker
   using PropertyContainer_t = Walker_t::PropertyContainer_t;

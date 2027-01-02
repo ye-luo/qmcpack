@@ -68,7 +68,6 @@ public:
   using ComplexType = WaveFunctionComponent::ComplexType;
 
 #ifndef NDEBUG
-  using FullPrecRealType = WaveFunctionComponent::FullPrecRealType;
 #endif
 
   using ValueType    = WaveFunctionComponent::ValueType;

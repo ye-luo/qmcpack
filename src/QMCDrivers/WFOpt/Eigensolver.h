@@ -28,7 +28,7 @@ namespace qmcplusplus
 class Eigensolver
 {
   using Real         = QMCTraits::RealType;
-  using FullPrecReal = QMCTraits::FullPrecRealType;
+  using FullPrecReal = QMCTraits::RealType;
 
 public:
   /** Use generalized eigenvalue solver

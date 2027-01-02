@@ -293,7 +293,7 @@ void QMCHamiltonian::mw_registerLocalIonPotentialListener(QMCHamiltonian& ham_le
  *@param P input configuration containing N particles
  *@return the local energy
  */
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluate(TrialWaveFunction& psi, ParticleSet& P)
+QMCHamiltonian::RealType QMCHamiltonian::evaluate(TrialWaveFunction& psi, ParticleSet& P)
 {
   ScopedTimer local_timer(ham_timer_);
   LocalEnergy = 0.0;
@@ -307,7 +307,7 @@ QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluate(TrialWaveFunction& psi
   return LocalEnergy;
 }
 
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateDeterministic(TrialWaveFunction& psi, ParticleSet& P)
+QMCHamiltonian::RealType QMCHamiltonian::evaluateDeterministic(TrialWaveFunction& psi, ParticleSet& P)
 {
   ScopedTimer local_timer(ham_timer_);
   LocalEnergy = 0.0;
@@ -343,7 +343,7 @@ void QMCHamiltonian::updateKinetic(QMCHamiltonian& ham, ParticleSet& pset)
   pset.PropertyList[WP::LOCALPOTENTIAL] = ham.LocalEnergy - ham.KineticEnergy;
 }
 
-std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluate(
+std::vector<QMCHamiltonian::RealType> QMCHamiltonian::mw_evaluate(
     const RefVectorWithLeader<QMCHamiltonian>& ham_list,
     const RefVectorWithLeader<TrialWaveFunction>& wf_list,
     const RefVectorWithLeader<ParticleSet>& p_list)
@@ -389,14 +389,14 @@ std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluate(
   for (int iw = 0; iw < ham_list.size(); iw++)
     updateKinetic(ham_list[iw], p_list[iw]);
 
-  std::vector<FullPrecRealType> local_energies(ham_list.size(), 0.0);
+  std::vector<RealType> local_energies(ham_list.size(), 0.0);
   for (int iw = 0; iw < ham_list.size(); ++iw)
     local_energies[iw] = ham_list[iw].getLocalEnergy();
 
   return local_energies;
 }
 
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateValueAndDerivatives(TrialWaveFunction& psi,
+QMCHamiltonian::RealType QMCHamiltonian::evaluateValueAndDerivatives(TrialWaveFunction& psi,
                                                                              ParticleSet& P,
                                                                              const OptVariables& optvars,
                                                                              Vector<ValueType>& dlogpsi,
@@ -421,7 +421,7 @@ QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateValueAndDerivatives(Tri
   return LocalEnergy;
 }
 
-std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluateValueAndDerivatives(
+std::vector<QMCHamiltonian::RealType> QMCHamiltonian::mw_evaluateValueAndDerivatives(
     const RefVectorWithLeader<QMCHamiltonian>& ham_list,
     const RefVectorWithLeader<TrialWaveFunction>& wf_list,
     const RefVectorWithLeader<ParticleSet>& p_list,
@@ -429,7 +429,7 @@ std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluateValueAn
     RecordArray<ValueType>& dlogpsi,
     RecordArray<ValueType>& dhpsioverpsi)
 {
-  std::vector<FullPrecRealType> local_energies(ham_list.size(), 0.0);
+  std::vector<RealType> local_energies(ham_list.size(), 0.0);
   for (int iw = 0; iw < ham_list.size(); iw++)
     ham_list[iw].LocalEnergy = 0.0;
 
@@ -459,7 +459,7 @@ std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluateValueAn
   return local_energies;
 }
 
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateVariableEnergy(TrialWaveFunction& psi,
+QMCHamiltonian::RealType QMCHamiltonian::evaluateVariableEnergy(TrialWaveFunction& psi,
                                                                         ParticleSet& P,
                                                                         bool free_nlpp)
 {
@@ -517,7 +517,7 @@ void QMCHamiltonian::auxHevaluate(TrialWaveFunction& psi,
   }
 }
 
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateWithToperator(TrialWaveFunction& psi, ParticleSet& P)
+QMCHamiltonian::RealType QMCHamiltonian::evaluateWithToperator(TrialWaveFunction& psi, ParticleSet& P)
 {
   ScopedTimer local_timer(ham_timer_);
   LocalEnergy = 0.0;
@@ -531,7 +531,7 @@ QMCHamiltonian::FullPrecRealType QMCHamiltonian::evaluateWithToperator(TrialWave
   return LocalEnergy;
 }
 
-std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluateWithToperator(
+std::vector<QMCHamiltonian::RealType> QMCHamiltonian::mw_evaluateWithToperator(
     const RefVectorWithLeader<QMCHamiltonian>& ham_list,
     const RefVectorWithLeader<TrialWaveFunction>& wf_list,
     const RefVectorWithLeader<ParticleSet>& p_list)
@@ -575,7 +575,7 @@ std::vector<QMCHamiltonian::FullPrecRealType> QMCHamiltonian::mw_evaluateWithTop
   for (int iw = 0; iw < ham_list.size(); iw++)
     updateKinetic(ham_list[iw], p_list[iw]);
 
-  std::vector<FullPrecRealType> local_energies(ham_list.size());
+  std::vector<RealType> local_energies(ham_list.size());
   for (int iw = 0; iw < ham_list.size(); ++iw)
     local_energies[iw] = ham_list[iw].getLocalEnergy();
 
@@ -639,9 +639,9 @@ void QMCHamiltonian::evaluateIonDerivs(ParticleSet& P,
   }
 }
 
-QMCHamiltonian::FullPrecRealType QMCHamiltonian::getEnsembleAverage()
+QMCHamiltonian::RealType QMCHamiltonian::getEnsembleAverage()
 {
-  FullPrecRealType sum = 0.0;
+  RealType sum = 0.0;
   for (int i = 0; i < H.size(); i++)
     sum += H[i]->getEnsembleAverage();
   return sum;
@@ -669,7 +669,7 @@ RefVector<OperatorBase> QMCHamiltonian::getAuxTWFDependentComponents(bool do_pro
   return components;
 }
 
-void QMCHamiltonian::setRandomGenerator(RandomBase<FullPrecRealType>* rng)
+void QMCHamiltonian::setRandomGenerator(RandomBase<RealType>* rng)
 {
   for (int i = 0; i < H.size(); i++)
     H[i]->setRandomGenerator(rng);
