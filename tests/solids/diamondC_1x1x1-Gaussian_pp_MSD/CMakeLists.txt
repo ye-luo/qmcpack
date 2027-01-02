@@ -55,35 +55,6 @@ qmc_run_and_check(
 )
 
 #Deterministic test
-if(QMC_MIXED_PRECISION)
-  #VMC
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "totenergy" "-10.62293537 0.00002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "kinetic" "12.00640791 0.00002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "potential" "-22.62934328 0.00001")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "eeenergy" "-2.50996032 0.000002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "localecp" "-7.67975015 0.00001")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "nonlocalecp" "0.33604476 0.000005")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "ionion" "-12.77566507 0.000001")
-  if(QMC_COMPLEX)
-    #DMC
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "totenergy" "-10.99915119 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "kinetic" "11.94458085 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "potential" "-22.94378393 0.000003")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "eeenergy" "-2.97216487 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "localecp" "-6.84338204 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "nonlocalecp" "-0.35256283 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "ionion" "-12.77566507 0.000001")
-  else()
-    #DMC
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "totenergy" "-10.63742696 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "kinetic" "12.07373931 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "potential" "-22.71116627 0.00004")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "eeenergy" "-2.72638743 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "localecp" "-7.91852665 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "nonlocalecp" "0.70941796 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "ionion" "-12.77566507 0.000001")
-  endif()
-else()
   #VMC
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "totenergy" "-10.62292565 0.000001")
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_VMC_SCALARS "kinetic" "12.00640819 0.000001")
@@ -111,7 +82,6 @@ else()
     list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "nonlocalecp" "0.70942010 0.000001")
     list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS "ionion" "-12.77566743 0.000001")
   endif()
-endif()
 
 qmc_run_and_check(
   BASE_NAME deterministic-diamondC_1x1x1_pp-msd_lcao_jas-vmc
@@ -123,31 +93,6 @@ qmc_run_and_check(
     det_diamondC_1x1x1-Gaussian_pp_MSD_SHORT_DMC_SCALARS #DMC
 )
 
-if(QMC_MIXED_PRECISION)
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "totenergy" "-10.47281521 0.00002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "kinetic" "11.64925876 0.00002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "potential" "-22.12207397 0.00001")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "eeenergy" "-2.30029742 0.000002")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "localecp" "-8.06514493 0.00001")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "nonlocalecp" "1.01903583 0.000005")
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "ionion" "-12.77566746 0.000001")
-  if(QMC_COMPLEX)
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "totenergy" "-10.48206709 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "kinetic" "11.80413119 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "potential" "-22.28619828 0.000003")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "eeenergy" "-2.39168593 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "localecp" "-7.77724308 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "nonlocalecp" "0.65839819 0.000002")
-  else()
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "totenergy" "-10.88250620 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "kinetic" "13.16778193 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "potential" "-24.05028813 0.00004")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "eeenergy" "-2.53873969 0.000002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "localecp" "-8.41319765 0.00002")
-    list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "nonlocalecp" "-0.32268333 0.00002")
-  endif()
-  list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "ionion" "-12.77566746 0.000005")
-else()
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "totenergy" "-10.47281521 0.000001")
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "kinetic" "11.64925876 0.000001")
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_VMC_SCALARS "potential" "-22.12207397 0.000001")
@@ -171,7 +116,6 @@ else()
     list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "nonlocalecp" "-0.32268333 0.000001")
   endif()
   list(APPEND det_diamondC_1x1x1-Gaussian_pp_MSD_BATCHED_DMC_SCALARS "ionion" "-12.77566746 0.000001")
-endif()
 
 qmc_run_and_check(
   BASE_NAME deterministic-diamondC_1x1x1_pp-msd_lcao_jas-vmcbatch

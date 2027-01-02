@@ -115,7 +115,6 @@ run_restart_and_check(
   1
   4)
 
-if(NOT QMC_MIXED_PRECISION)  
   run_restart_and_check(
     deterministic-restart_optbatch
     "${qmcpack_SOURCE_DIR}/tests/io/restart_optbatch"
@@ -141,7 +140,6 @@ if(NOT QMC_MIXED_PRECISION)
   add_test_check_file_existence(deterministic-restart_optbatch-r1-t4 qmc_batch.s000.random.h5 TRUE)
   add_test_check_file_existence(deterministic-restart_optbatch-r1-t4 qmc_batch.s001.config.h5 FALSE)
   add_test_check_file_existence(deterministic-restart_optbatch-r1-t4 qmc_batch.s001.random.h5 FALSE)
-endif()
 
 run_restart_and_check(
   deterministic-restart_dmc

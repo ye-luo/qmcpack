@@ -1,4 +1,3 @@
-if(NOT MIXED_PRECISION)
   qmc_run_and_check(
     BASE_NAME short-bccH_3x3x3_ae-sd_jas-deriv
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/solids/bccH_3x3x3_ae"
@@ -22,9 +21,6 @@ if(NOT MIXED_PRECISION)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/solids/bccH_3x3x3_ae"
     INPUT_FILE not-orth_deriv.xml
     CHECK_SCRIPT check_deriv.py)
-else()
-  message(VERBOSE "Skipping bccH_3x3x3_ae derivative tests in mixed precision (QMC_MIXED_PRECISION=1)")
-endif(NOT MIXED_PRECISION)
 
 list(APPEND SHORT_BCCH333_SCALARS "totenergy" "-28.88967350 0.1")
 list(APPEND SHORT_BCCH333_SCALARS "kinetic" "38.55257604 0.5")

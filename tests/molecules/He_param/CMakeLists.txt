@@ -1,4 +1,3 @@
-if(NOT QMC_MIXED_PRECISION)
 
   list(APPEND HE_BSPLINE_PARAM jud_0 -0.121914 0.002) # scalar name, value, error
   list(APPEND HE_BSPLINE_PARAM jud_1 0.069689 0.002)
@@ -143,11 +142,6 @@ if(NOT QMC_MIXED_PRECISION)
     )
   endif()
 
-else()
-  message(
-    VERBOSE
-    "Skipping He_param tests because parameter output is not supported by mixed precison build (QMC_MIXED_PRECISION=1)")
-endif()
 
 get_property(CURRENT_TESTS DIRECTORY PROPERTY TESTS)
 add_labels_for_tests("${CURRENT_TESTS}")

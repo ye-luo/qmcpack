@@ -98,14 +98,6 @@ case "$1" in
       ;;
     esac
 
-    # Mixed or Non-Mixed (default, full) precision
-    if [[ "${GH_JOBNAME}" =~ (-Mixed) ]] ; then
-      echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=ON'
-      CMAKE_OPTIONS="$CMAKE_OPTIONS -DQMC_MIXED_PRECISION=ON"
-    else
-      CMAKE_OPTIONS="$CMAKE_OPTIONS -DQMC_MIXED_PRECISION=OFF"
-    fi
-
     # Sandbox only
     if [[ "${GH_JOBNAME}" =~ (-Sandbox) ]] ; then
       echo 'Configure for sandbox only build -DQMC_BUILD_SANDBOX_ONLY=ON'

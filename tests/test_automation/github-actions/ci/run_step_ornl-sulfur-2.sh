@@ -40,18 +40,6 @@ case "$1" in
       ;;
     esac
 
-    # Mixed or Non-Mixed (default, full) precision, used with GPU code
-    case "${GH_JOBNAME}" in
-      *"Mixed"*)
-        echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=1'
-        IS_MIXED_PRECISION=1
-      ;;
-      *)
-        echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=0'
-        IS_MIXED_PRECISION=0
-      ;;
-    esac
-
     cmake_exit_code=0
     case "${GH_JOBNAME}" in
 
@@ -80,7 +68,6 @@ case "$1" in
               -DQMC_GPU="cuda;openmp" \
               -DQMC_GPU_ARCHS=sm_70 \
               -DQMC_COMPLEX=$IS_COMPLEX \
-              -DQMC_MIXED_PRECISION=$IS_MIXED_PRECISION \
               -DCMAKE_BUILD_TYPE=RelWithDebInfo \
               -DQMC_DATA=$QMC_DATA_DIR \
               ${GITHUB_WORKSPACE} || cmake_exit_code=$?
@@ -106,7 +93,6 @@ case "$1" in
               -DQMC_GPU=cuda \
               -DQMC_GPU_ARCHS=sm_70 \
               -DQMC_COMPLEX=$IS_COMPLEX \
-              -DQMC_MIXED_PRECISION=$IS_MIXED_PRECISION \
               -DCMAKE_BUILD_TYPE=RelWithDebInfo \
               -DQMC_DATA=$QMC_DATA_DIR \
               ${GITHUB_WORKSPACE} || cmake_exit_code=$?

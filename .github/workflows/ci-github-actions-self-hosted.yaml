@@ -20,8 +20,6 @@ jobs:
       fail-fast: false
       matrix:
         jobname: [
-            GCC11-MPI-MKL-Real-Mixed, # mixed precision
-            GCC11-MPI-MKL-Complex-Mixed,
             GCC11-MPI-MKL-Real, # full precision
             GCC11-MPI-MKL-Complex,
           ]
@@ -115,13 +113,9 @@ jobs:
       fail-fast: false
       matrix:
         jobname: [
-            V100-Clang16-MPI-CUDA-Offload-Real-Mixed,
             V100-Clang16-MPI-CUDA-Offload-Real,
-            V100-Clang16-MPI-CUDA-Offload-Complex-Mixed,
             V100-Clang16-MPI-CUDA-Offload-Complex,
-            V100-GCC11-MPI-CUDA-Real-Mixed,
             V100-GCC11-MPI-CUDA-Real,
-            V100-GCC11-MPI-CUDA-Complex-Mixed,
             V100-GCC11-MPI-CUDA-Complex,
           ]
 
@@ -215,9 +209,7 @@ jobs:
       matrix:
         jobname:
           [
-            RadeonVII-ROCm-NoMPI-CUDA2HIP-Real-Mixed,
             RadeonVII-ROCm-NoMPI-CUDA2HIP-Real,
-            RadeonVII-ROCm-NoMPI-CUDA2HIP-Complex-Mixed,
             RadeonVII-ROCm-NoMPI-CUDA2HIP-Complex,
           ]
 
@@ -311,13 +303,9 @@ jobs:
       matrix:
         jobname:
           [
-            MI210-AMDClang-NoMPI-Offload-HIP-Real-Mixed,
             MI210-AMDClang-NoMPI-Offload-HIP-Real,
-            MI210-AMDClang-NoMPI-Offload-HIP-Complex-Mixed,
             MI210-AMDClang-NoMPI-Offload-HIP-Complex,
-            MI210-AMDClang-NoMPI-HIP-Real-Mixed,
             MI210-AMDClang-NoMPI-HIP-Real,
-            MI210-AMDClang-NoMPI-HIP-Complex-Mixed,
             MI210-AMDClang-NoMPI-HIP-Complex,
           ]
 

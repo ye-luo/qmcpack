@@ -10,7 +10,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-linear.xml
     PROCS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -22,7 +22,7 @@ if(NOT QMC_COMPLEX)
     INPUT_FILE optm-batch-linear-rescale.xml
     PROCS 4
     THREADS 4
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -33,13 +33,12 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-linear-linemin.xml
     PROCS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
 
 
-  if(NOT MIXED_PRECISION)
     check_python_reqs(h5py deterministic-H4-descent-vp ADD_DESCENT_VP_TESTS)
 
     set(H4_DETERMINISTIC_BATCHED_DESCENT_TEST deterministic-H4_ae-msd_lcao_jas-optbatch_descent_r1_t4)
@@ -85,14 +84,13 @@ if(NOT QMC_COMPLEX)
                      "QMCPACK-checking-results;deterministic")
       endif()
     endif()
-  endif()
 
   qmc_run_and_check(
     BASE_NAME short-H4_ae-msd_lcao_jas-optbatch_OneShiftOnly
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-OneShiftOnly.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -103,7 +101,7 @@ if(NOT QMC_COMPLEX)
     INPUT_FILE optm-batch-OneShiftOnly.xml
     PROCS 2
     THREADS 4
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -114,7 +112,7 @@ if(NOT QMC_COMPLEX)
     INPUT_FILE optm-batch-OneShiftOnly.xml
     PROCS 3
     THREADS 2
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -124,7 +122,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-OneShiftOnly-general.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -134,7 +132,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-OneShiftOnly-subspace.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS # OPT step 5
   )
@@ -145,7 +143,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-OneShiftOnly-onlyjas.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS_ONLY_JAS # OPT step 5
   )
@@ -157,7 +155,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-batch-OneShiftOnly-onlymsd.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 5
     SCALAR_VALUES H4_OPT_SCALARS_ONLY_MSD # OPT step 5
   )
@@ -168,7 +166,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_ae"
     INPUT_FILE optm-OneShiftOnly-multistep.xml
     THREADS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 11
     SCALAR_VALUES H4_OPT_SCALARS_ONLY_MSD # OPT step 011
   )
@@ -183,9 +181,6 @@ if(NOT QMC_COMPLEX)
     )
   # Check that the general eigenvalue solver was chosen. Overwrite the usual passing regular expression.
   set_property(TEST deterministic-H4_ae-msd_lcao_jas-optbatch_eigenvalue_choice PROPERTY PASS_REGULAR_EXPRESSION "Using generalized eigenvalue solver")
-  if (NOT ${SUCCESS_STATUS_MP})
-    set_property(TEST deterministic-H4_ae-msd_lcao_jas-optbatch_eigenvalue_choice PROPERTY WILL_FAIL TRUE)
-  endif()
 
   run_qmc_app(
     deterministic-H4_ae-msd_lcao_jas-optbatch_eigenvalue_choice_subspace
@@ -197,9 +192,6 @@ if(NOT QMC_COMPLEX)
     )
   # Check that the subspace eigenvalue solver was chosen. Overwrite the usual passing regular expression.
   set_property(TEST deterministic-H4_ae-msd_lcao_jas-optbatch_eigenvalue_choice_subspace PROPERTY PASS_REGULAR_EXPRESSION "Using Jacobi-scaled subspace eigenvalue solver")
-  if (NOT ${SUCCESS_STATUS_MP})
-    set_property(TEST deterministic-H4_ae-msd_lcao_jas-optbatch_eigenvalue_choice_subspace PROPERTY WILL_FAIL TRUE)
-  endif()
 
 else()
   message(VERBOSE "Skipping H4_ae tests because gaussian basis sets are not supported by complex build (QMC_COMPLEX=1)")

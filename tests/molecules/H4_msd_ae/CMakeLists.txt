@@ -11,7 +11,7 @@ if(NOT QMC_COMPLEX)
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/molecules/H4_msd_ae"
     INPUT_FILE H4_msd_optbatch_orb.xml
     PROCS 16
-    SHOULD_SUCCEED ${SUCCESS_STATUS_MP}
+    SHOULD_SUCCEED TRUE
     SERIES 4
     SCALAR_VALUES H4_MSD_OPT_ORB_SCALARS # OPT step 4
   )

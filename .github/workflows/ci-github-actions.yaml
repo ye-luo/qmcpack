@@ -75,8 +75,6 @@ jobs:
             GCC15-MPI-Debug-Gcov-Complex,
             GCC15-NoMPI-Werror-Real,
             GCC15-NoMPI-Werror-Complex,
-            GCC15-NoMPI-Werror-Real-Mixed,
-            GCC15-NoMPI-Werror-Complex-Mixed,
             Clang22-NoMPI-ASan-Real,
             Clang22-NoMPI-ASan-Complex,
             Clang22-NoMPI-UBSan-Real,

@@ -31,23 +31,11 @@ case "$1" in
       ;; 
     esac
 
-    # Mixed or Non-Mixed (default, full) precision, used with GPU code
-    case "${GH_JOBNAME}" in
-      *"Mixed"*)
-        echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=1'
-        IS_MIXED_PRECISION=1
-      ;; 
-      *)
-        IS_MIXED_PRECISION=0
-      ;;
-    esac
-    
     case "${GH_JOBNAME}" in
       *"ClangTidy22-NoMPI-"*)
         echo 'Configure for debug mode'
         cmake -GNinja \
               -DCMAKE_CXX_COMPILER=clang++-22 \
-              -DQMC_MIXED_PRECISION=$IS_MIXED_PRECISION \
               -DCMAKE_BUILD_TYPE=Debug \
               -DCMAKE_CXX_CLANG_TIDY="clang-tidy-22" \
               -DQMC_COMPLEX=$IS_COMPLEX \

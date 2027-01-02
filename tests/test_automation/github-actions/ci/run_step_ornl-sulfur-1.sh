@@ -35,17 +35,6 @@ case "$1" in
       ;; 
     esac
 
-    # Mixed or Non-Mixed (default, full) precision, used with GPU code
-    case "${GH_JOBNAME}" in
-      *"Mixed"*)
-        echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=1'
-        IS_MIXED_PRECISION=1
-      ;; 
-      *)
-        IS_MIXED_PRECISION=0
-      ;;
-    esac
-
     case "${GH_JOBNAME}" in
       *"GCC11-MPI-MKL"*)
         echo 'Configure for building with GCC and Intel MKL'
@@ -59,7 +48,6 @@ case "$1" in
               -DPython3_EXECUTABLE=python3.14 \
               -DMPIEXEC_EXECUTABLE=/usr/lib64/openmpi/bin/mpirun \
               -DQMC_COMPLEX=$IS_COMPLEX \
-              -DQMC_MIXED_PRECISION=$IS_MIXED_PRECISION \
               -DCMAKE_BUILD_TYPE=RelWithDebInfo \
               -DQMC_DATA=$QMC_DATA_DIR \
               ${GITHUB_WORKSPACE}

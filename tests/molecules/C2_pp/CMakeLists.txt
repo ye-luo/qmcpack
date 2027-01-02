@@ -106,7 +106,6 @@ if(NOT QMC_COMPLEX)
     SCALAR_VALUES C2_PP_MSDJ_LONG # VMC
   )
 
-  if(NOT QMC_MIXED_PRECISION)
     list(APPEND DET_C2_PP_MSDJ_PARAM CIcoeff_4 0.29020162 0.00001)
     list(APPEND DET_C2_PP_MSDJ_PARAM ud_4 0.47996413 0.00001)
     list(APPEND DET_C2_PP_MSDJ_PARAM udC_25 -4.40621245 0.00001)
@@ -128,7 +127,6 @@ if(NOT QMC_COMPLEX)
       0
       SCALAR_VALUES
       DET_C2_PP_MSDJ_PARAM)
-  endif()
 
 else()
   message(VERBOSE "Skipping C2_pp tests because gaussian basis sets are not supported by complex build (QMC_COMPLEX=1)")

@@ -36,17 +36,6 @@ case "$1" in
       ;; 
     esac
 
-    # Mixed or Non-Mixed (default, full) precision, used with GPU code
-    case "${GH_JOBNAME}" in
-      *"Mixed"*)
-        echo 'Configure for mixed precision build -DQMC_MIXED_PRECISION=1'
-        IS_MIXED_PRECISION=1
-      ;; 
-      *)
-        IS_MIXED_PRECISION=0
-      ;;
-    esac
-
     # GPU settings
     case "${GH_JOBNAME}" in
       *"Offload-HIP"*)
@@ -76,7 +65,6 @@ case "$1" in
           -DQMC_GPU_ARCHS=gfx90a \
           -DQMC_CTEST_NUM_GPUS=2 \
           -DQMC_COMPLEX=$IS_COMPLEX \
-          -DQMC_MIXED_PRECISION=$IS_MIXED_PRECISION \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DQMC_DATA=$QMC_DATA_DIR \
           ${GITHUB_WORKSPACE}

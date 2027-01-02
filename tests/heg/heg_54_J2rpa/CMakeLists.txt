@@ -23,16 +23,6 @@ qmc_run_and_check(
 # Fixed-seed references after correcting accepted k-space densities and
 # proposed gradients, checked against full recomputation (PR #6386).
 if(QMC_COMPLEX)
-  if(QMC_MIXED_PRECISION)
-    list(APPEND DET_HEG54J2RPA_SCALARS "totenergy" "-3.89404867 0.000007")
-    list(APPEND DET_HEG54J2RPA_SCALARS "kinetic" "3.43353584 0.000007")
-    list(APPEND DET_HEG54J2RPA_SCALARS "potential" "-7.32758451 0.000005")
-    list(APPEND DET_HEG54J2RPA_SCALARS "eeenergy" "-7.32758451 0.000005")
-    list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "totenergy" "-3.89404920 0.000007")
-    list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "kinetic" "3.43353510 0.000007")
-    list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "potential" "-7.32758430 0.000005")
-    list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "eeenergy" "-7.32758430 0.000005")
-  else()
     list(APPEND DET_HEG54J2RPA_SCALARS "totenergy" "-3.89404977 0.000001")
     list(APPEND DET_HEG54J2RPA_SCALARS "kinetic" "3.43353327 0.000001")
     list(APPEND DET_HEG54J2RPA_SCALARS "potential" "-7.32758304 0.000001")
@@ -41,7 +31,6 @@ if(QMC_COMPLEX)
     list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "kinetic" "3.43353327 0.000001")
     list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "potential" "-7.32758304 0.000001")
     list(APPEND DET_HEG54J2RPA_BATCHED_SCALARS "eeenergy" "-7.32758304 0.000001")
-  endif()
   qmc_run_and_check(
     BASE_NAME deterministic-heg_54-sd_jas_j2rpa-vmc
     BASE_DIR "${qmcpack_SOURCE_DIR}/tests/heg/heg_54_J2rpa"

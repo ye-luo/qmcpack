@@ -89,7 +89,6 @@ if(add_tests)
     CHECK_SUFFIX collectables
     CHECK_ARGS dat-h5_allp)
 
-  if(NOT QMC_MIXED_PRECISION)
     qmc_run_and_check(
       BASE_NAME deterministic-estimator-acforce-legacy
       BASE_DIR "${qmcpack_SOURCE_DIR}/tests/estimator/acforce"
@@ -103,15 +102,11 @@ if(add_tests)
       THREADS 16
       CHECK_SCRIPT check_forces.py
       CHECK_ARGS vmc.fast.s000.scalar.dat)
-  else()
-    message(VERBOSE "Skipping deterministic-estimator-acforce tests in mixed precision builds (QMC_MIXED_PRECISION=1)")
-  endif()
 endif()
 
 # ACStress (zero-variance zero-bias stress).  Complex builds use the twisted strained plane-wave orbitals, real builds
 # the Gamma point ones; like acforce it is skipped in mixed precision.  The orbital file and the pseudopotential are
 # shared with tests/solids and tests/pseudopotentials_for_tests to avoid copies.
-if(NOT QMC_MIXED_PRECISION)
   if(QMC_COMPLEX)
     set(acstress_build complex)
     set(acstress_orbitals "${qmcpack_SOURCE_DIR}/tests/solids/diamondC_1x1x1_pp_strained_cplx/pwscf.pwscf.h5")
@@ -131,9 +126,6 @@ if(NOT QMC_MIXED_PRECISION)
     symlink_list_of_files("${acstress_orbitals};${qmcpack_SOURCE_DIR}/tests/pseudopotentials_for_tests/C.ccECP.xml"
                           "${CMAKE_CURRENT_BINARY_DIR}/${acstress_name}-r1-t2")
   endforeach()
-else()
-  message(VERBOSE "Skipping deterministic-estimator-acstress tests (not supported in mixed precision)")
-endif()
 
 get_property(CURRENT_TESTS DIRECTORY PROPERTY TESTS)
 add_labels_for_tests("${CURRENT_TESTS}")

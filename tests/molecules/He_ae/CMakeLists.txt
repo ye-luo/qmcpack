@@ -1,8 +1,5 @@
 # Deterministic test for QMC optimizer
 
-if(MIXED_PRECISION)
-  message(VERBOSE "Skipping optimizer deterministic He tests in mixed precision (QMC_MIXED_PRECISION=1)")
-else()
   # Test batched version of optimizer
 
   list(APPEND He_batch_VMC_SCALARS "totenergy" "-3.25291030 0.000001")
@@ -66,7 +63,6 @@ else()
                  "Insufficient time for the current optimization iteration. Stopping before optimization iteration [1-9][0-9]*(.|\\n)*QMCPACK execution completed successfully")
     add_test_check_file_existence(${HE_OPTBATCH_RUNTIME_TEST} det_He_optbatch_cpu_limit.s000.opt.xml TRUE)
   endif()
-endif()
 
 get_property(CURRENT_TESTS DIRECTORY PROPERTY TESTS)
 add_labels_for_tests("${CURRENT_TESTS}")

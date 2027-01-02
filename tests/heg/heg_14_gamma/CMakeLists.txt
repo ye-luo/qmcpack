@@ -205,15 +205,9 @@ add_heg_eden_stats_check(
   qmc-ref/short_heg_SJ_dmc_eden_batch.s001.stat_ref_energydensity.dat)
 
 # batch deterministic
-if(QMC_MIXED_PRECISION)
-  list(APPEND DET_HEG14GSSJ_SCALARS "totenergy" "-1.24699382 0.00002")
-  list(APPEND DET_HEG14GSSJ_SCALARS "kinetic" "0.77668442 0.000005")
-  list(APPEND DET_HEG14GSSJ_SCALARS "potential" "-2.02367775 0.00002")
-else()
   list(APPEND DET_HEG14GSSJ_SCALARS "totenergy" "-1.24699388 0.000001")
   list(APPEND DET_HEG14GSSJ_SCALARS "kinetic" "0.77668380 0.000001")
   list(APPEND DET_HEG14GSSJ_SCALARS "potential" "-2.02367769 0.000001")
-endif()
 
 qmc_run_and_check(
   BASE_NAME deterministic-heg_14_gamma-sd_jas-vmcbatch
@@ -464,15 +458,9 @@ qmc_run_and_check(
   SCALAR_VALUES HEG14GLSJB_SCALARS # VMC
 )
 
-if(QMC_MIXED_PRECISION)
-  list(APPEND DET_HEG14GSSJB_SCALARS "totenergy" "-0.92843602  0.00002")
-  list(APPEND DET_HEG14GSSJB_SCALARS "kinetic" "0.76941696  0.000005")
-  list(APPEND DET_HEG14GSSJB_SCALARS "potential" "-1.69785298 0.00002")
-else()
   list(APPEND DET_HEG14GSSJB_SCALARS "totenergy" "-0.92845399  0.000001")
   list(APPEND DET_HEG14GSSJB_SCALARS "kinetic" "0.76941751  0.000001")
   list(APPEND DET_HEG14GSSJB_SCALARS "potential" "-1.69787150 0.000001")
-endif()
 
 qmc_run_and_check(
   BASE_NAME deterministic-heg_14_gamma-sd_bf_jas-vmc
@@ -487,7 +475,6 @@ qmc_run_and_check(
   BASE_DIR "${qmcpack_SOURCE_DIR}/tests/heg/heg_14_gamma"
   INPUT_FILE det_heg-SJB_batched.xml)
 
-if(NOT QMC_MIXED_PRECISION)
   list(APPEND DET_HEG14GSSJB_OPTBATCH_SCALARS "totenergy" "-0.93078893 0.000001")
 
   qmc_run_and_check(
@@ -499,7 +486,6 @@ if(NOT QMC_MIXED_PRECISION)
     CHECK_SCRIPT check_opt.py
     CHECK_ARGS -s 1 -p det_heg_SJB_optbatch -r ./qmc-ref/ref_det_heg_SJB_optbatch.s001.opt.xml)
 
-endif()
 
 get_property(CURRENT_TESTS DIRECTORY PROPERTY TESTS)
 add_labels_for_tests("${CURRENT_TESTS}")
