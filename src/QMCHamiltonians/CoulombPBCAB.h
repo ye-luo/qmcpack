@@ -41,7 +41,6 @@ public:
   using LRHandlerType  = LRCoulombSingleton::LRHandlerType;
   using GridType       = LRCoulombSingleton::GridType;
   using RadFunctorType = LRCoulombSingleton::RadFunctorType;
-  using mRealType      = LRHandlerType::mRealType;
 
   ///long-range Handler
   std::shared_ptr<const LRHandlerType> AB;

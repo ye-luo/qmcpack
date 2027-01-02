@@ -46,18 +46,18 @@ public:
   //Typedef for the lattice-type.
   using ParticleLayout   = Lattice;
   using BreakupBasisType = BreakupBasis;
-  using GridType         = LinearGrid<mRealType>;
+  using GridType         = LinearGrid<RealType>;
 
   bool FirstTime;
-  mRealType rs;
+  RealType rs;
   BreakupBasisType Basis; //This needs a Lattice for the constructor...
   Func myFunc;
 
-  std::vector<mRealType> Fk_copy;
+  std::vector<RealType> Fk_copy;
 
 
   //Constructor
-  LRHandlerSRCoulomb(ParticleSet& ref, mRealType kc_in = -1.0)
+  LRHandlerSRCoulomb(ParticleSet& ref, RealType kc_in = -1.0)
       : LRHandlerBase(kc_in), FirstTime(true), Basis(ref.getLRBox())
 
   {
@@ -95,7 +95,7 @@ public:
     LR_rc = Basis.get_rc();
   }
 
-  void Breakup(ParticleSet& ref, mRealType rs_ext) override
+  void Breakup(ParticleSet& ref, RealType rs_ext) override
   {
     rs = rs_ext;
     myFunc.reset(ref, rs);
@@ -107,70 +107,70 @@ public:
     LR_rc = Basis.get_rc();
   }
 
-  inline mRealType evaluate(mRealType r, mRealType rinv) const override
+  inline RealType evaluate(RealType r, RealType rinv) const override
   {
     //Right now LRHandlerSRCoulomb is the force only handler.  This is why the gcoefs are used for evaluate.
-    mRealType v = Basis.f(r, gcoefs);
+    RealType v = Basis.f(r, gcoefs);
     return v;
   }
 
-  inline mRealType evaluate_vlr_k(mRealType k) const override { return evalYk(k); }
+  inline RealType evaluate_vlr_k(RealType k) const override { return evalYk(k); }
 
   /**  evaluate the first derivative of the short range part at r
    *
    * @param r  radius
    * @param rinv 1/r
    */
-  inline mRealType srDf(mRealType r, mRealType rinv) const override
+  inline RealType srDf(RealType r, RealType rinv) const override
   {
-    mRealType df = Basis.df_dr(r, gcoefs);
+    RealType df = Basis.df_dr(r, gcoefs);
     return df;
   }
 
-  inline mRealType srDf_strain(mRealType r, mRealType rinv) const
+  inline RealType srDf_strain(RealType r, RealType rinv) const
   {
     APP_ABORT("Stresses not supported yet\n");
-    mRealType df = Basis.df_dr(r, gstraincoefs);
+    RealType df = Basis.df_dr(r, gstraincoefs);
     return df;
   }
 
-  inline mRealType lrDf(mRealType r) const override
+  inline RealType lrDf(RealType r) const override
   {
-    mRealType lr = myFunc.df(r) - srDf(r, 1.0 / r);
+    RealType lr = myFunc.df(r) - srDf(r, 1.0 / r);
     return lr;
   }
   /** evaluate the contribution from the long-range part for for spline
    */
-  inline mRealType evaluateLR(mRealType r) const override
+  inline RealType evaluateLR(RealType r) const override
   {
-    mRealType v = 0.0;
+    RealType v = 0.0;
     v           = myFunc(r, 1.0 / r) - evaluate(r, 1.0 / r);
     return v;
   }
 
-  inline mRealType evaluateSR_k0() const override
+  inline RealType evaluateSR_k0() const override
   {
-    mRealType v0 = 0.0;
+    RealType v0 = 0.0;
     for (int n = 0; n < coefs.size(); n++)
       v0 += coefs[n] * Basis.hintr2(n);
     return v0 * 2.0 * TWOPI / Basis.get_CellVolume();
   }
 
 
-  inline mRealType evaluateLR_r0() const override
+  inline RealType evaluateLR_r0() const override
   {
     //this is because the constraint v(r)=sigma(r) as r-->0.
     // so v(r)-sigma(r)="0".  Divergence prevents me from coding this.
-    mRealType v0 = 0.0;
+    RealType v0 = 0.0;
     return v0;
   }
 
   //This returns the stress derivative of Fk, except for the explicit volume dependence.  The explicit volume dependence is factored away into V.
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<pRealType, OHMMS_DIM> k,
-                                                            pRealType kmag) const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<RealType, OHMMS_DIM> k,
+                                                            RealType kmag) const override
   {
     APP_ABORT("Stresses not supported yet\n");
-    SymTensor<mRealType, OHMMS_DIM> deriv_tensor = 0;
+    SymTensor<RealType, OHMMS_DIM> deriv_tensor = 0;
     for (int dim1 = 0; dim1 < OHMMS_DIM; dim1++)
       for (int dim2 = dim1; dim2 < OHMMS_DIM; dim2++)
       {
@@ -183,13 +183,13 @@ public:
   }
 
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<pRealType, OHMMS_DIM> r,
-                                                            pRealType rmag) const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<RealType, OHMMS_DIM> r,
+                                                            RealType rmag) const override
   {
     APP_ABORT("Stresses not supported yet\n");
-    SymTensor<mRealType, OHMMS_DIM> deriv_tensor = 0;
+    SymTensor<RealType, OHMMS_DIM> deriv_tensor = 0;
 
-    mRealType Sr_r = srDf_strain(rmag, 1.0 / mRealType(rmag)) / mRealType(rmag);
+    RealType Sr_r = srDf_strain(rmag, 1.0 / RealType(rmag)) / RealType(rmag);
 
     for (int dim1 = 0; dim1 < OHMMS_DIM; dim1++)
     {
@@ -199,67 +199,67 @@ public:
     return deriv_tensor;
   }
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateSR_k0_dstrain() const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateSR_k0_dstrain() const override
   {
     APP_ABORT("Stresses not supported yet\n");
-    mRealType v0   = 0.0;
-    mRealType norm = 2.0 * TWOPI / Basis.get_CellVolume();
+    RealType v0   = 0.0;
+    RealType norm = 2.0 * TWOPI / Basis.get_CellVolume();
 
     for (int n = 0; n < coefs.size(); n++)
       v0 += gstraincoefs[n] * Basis.hintr2(n);
 
     v0 *= -norm;
-    SymTensor<mRealType, OHMMS_DIM> stress;
+    SymTensor<RealType, OHMMS_DIM> stress;
     for (int i = 0; i < OHMMS_DIM; i++)
       stress(i, i) = v0;
 
     return stress;
   }
 
-  inline mRealType evaluateLR_r0_dstrain(int i, int j) const
+  inline RealType evaluateLR_r0_dstrain(int i, int j) const
   {
     APP_ABORT("Stresses not supported yet\n");
     //the t derivative for the relevant basis elements are all zero because of constraints.
     return 0.0; //Basis.f(0,dcoefs(i,j));
   }
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateLR_r0_dstrain() const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateLR_r0_dstrain() const override
   {
     APP_ABORT("Stresses not supported yet\n");
-    SymTensor<mRealType, OHMMS_DIM> stress;
+    SymTensor<RealType, OHMMS_DIM> stress;
     return stress;
   }
 
 private:
-  inline mRealType evalYk(mRealType k) const
+  inline RealType evalYk(RealType k) const
   {
     //FatK = 4.0*M_PI/(Basis.get_CellVolume()*k*k)* std::cos(k*Basis.get_rc());
-    mRealType FatK = myFunc.Vk(k) - Basis.fk(k, coefs);
+    RealType FatK = myFunc.Vk(k) - Basis.fk(k, coefs);
     //  for(int n=0; n<Basis.NumBasisElem(); n++)
     //    FatK -= coefs[n]*Basis.c(n,k);
     return FatK;
   }
-  inline mRealType evalYkg(mRealType k) const
+  inline RealType evalYkg(RealType k) const
   {
-    mRealType FatK = myFunc.Vk(k) - Basis.fk(k, gcoefs);
+    RealType FatK = myFunc.Vk(k) - Basis.fk(k, gcoefs);
     //for(int n=0; n<Basis.NumBasisElem(); n++)
     //   FatK -= gcoefs[n]*Basis.c(n,k);
     return FatK;
   }
-  inline mRealType evalYkgstrain(mRealType k) const
+  inline RealType evalYkgstrain(RealType k) const
   {
     APP_ABORT("Stresses not supported yet\n");
-    mRealType FatK = myFunc.Vk(k) - Basis.fk(k, gstraincoefs);
+    RealType FatK = myFunc.Vk(k) - Basis.fk(k, gstraincoefs);
     //for(int n=0; n<Basis.NumBasisElem(); n++)
     //   FatK -= gcoefs[n]*Basis.c(n,k);
     return FatK;
   }
 
-  inline mRealType evaldYkgstrain(mRealType k) const
+  inline RealType evaldYkgstrain(RealType k) const
   {
     APP_ABORT("Stresses not supported yet\n");
-    mRealType dFk_dk = myFunc.dVk_dk(k) - Basis.dfk_dk(k, gstraincoefs);
-    //  mRealType dFk_dk = myFunc.dVk_dk(k,Basis.get_rc()) - Basis.dfk_dk(k,coefs);
+    RealType dFk_dk = myFunc.dVk_dk(k) - Basis.dfk_dk(k, gstraincoefs);
+    //  RealType dFk_dk = myFunc.dVk_dk(k,Basis.get_rc()) - Basis.dfk_dk(k,coefs);
     return dFk_dk;
   }
 
@@ -282,17 +282,17 @@ private:
     //Initialise the breakup - pass in basis.
     LRBreakup<BreakupBasis> breakuphandler(Basis);
     //Find size of basis from cutoffs
-    mRealType kc = (LR_kc < 0) ? ref.LR_kc : LR_kc;
+    RealType kc = (LR_kc < 0) ? ref.LR_kc : LR_kc;
     LR_kc        = kc; // set internal kc
-    //mRealType kc(ref.LR_kc); //User cutoff parameter...
+    //RealType kc(ref.LR_kc); //User cutoff parameter...
     //kcut is the cutoff for switching to approximate k-point degeneracies for
     //better performance in making the breakup. A good bet is 30*K-spacing so that
     //there are 30 "boxes" in each direction that are treated with exact degeneracies.
     //Assume orthorhombic cell just for deriving this cutoff - should be insensitive.
     //K-Spacing = (kpt_vol)**1/3 = 2*pi/(cellvol**1/3)
-    mRealType kcut = 60 * M_PI * std::pow(Basis.get_CellVolume(), -1.0 / 3.0);
+    RealType kcut = 60 * M_PI * std::pow(Basis.get_CellVolume(), -1.0 / 3.0);
     //Use 3000/LMax here...==6000/rc for non-ortho cells
-    mRealType kmax(6000.0 / ref.LR_rc);
+    RealType kmax(6000.0 / ref.LR_rc);
     MaxKshell = static_cast<int>(breakuphandler.SetupKVecs(kc, kcut, kmax));
     if (FirstTime)
     {
@@ -319,7 +319,7 @@ private:
     //These three functions are the last three basis elements in our set.
 
 
-    Vector<mRealType> constraints;
+    Vector<RealType> constraints;
 
     constraints.resize(Nbasis);
     for (int i = 0; i < Nbasis; i++)
@@ -359,9 +359,9 @@ private:
     //And now to impose the constraints
 
 
-    Vector<mRealType> chisqr(3);
+    Vector<RealType> chisqr(3);
     //    breakuphandler.DoAllBreakup(chisqr.data(), Fk.data(), Fkgstrain.data(), coefs.data(), gcoefs.data(), gstraincoefs.data(), constraints.data());
-    mRealType chisqr_force = 0;
+    RealType chisqr_force = 0;
     chisqr_force           = breakuphandler.DoGradBreakup(Fkg.data(), gcoefs.data(), constraints.data());
     //I want this in scientific notation, but I don't want to mess up formatting flags elsewhere.
     //Save stream state.
@@ -377,7 +377,7 @@ private:
   }
 
 
-  void fillVk(std::vector<TinyVector<mRealType, 2>>& KList)
+  void fillVk(std::vector<TinyVector<RealType, 2>>& KList)
   {
     Fk.resize(KList.size());
     Fkg.resize(KList.size());
@@ -385,7 +385,7 @@ private:
     // Fk_copy.resize(KList.size());
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       //      Fk[ki] = myFunc.Vk(k); //Call derived fn.
       Fkg[ki] = myFunc.Vk(k);
       //      Fkgstrain[ki] = myFunc.dVk_dk(k);
@@ -403,13 +403,13 @@ private:
     const auto& ksq = KList.getKSQ();
     for (int ks = 0, ki = 0; ks < Fk_symm.size(); ks++)
     {
-      mRealType uk = evalYk(std::sqrt(ksq[ki]));
+      RealType uk = evalYk(std::sqrt(ksq[ki]));
       Fk_symm[ks]  = uk;
       while (ki < kshell[ks + 1] && ki < Fk.size())
         Fk[ki++] = uk;
     }
     //for(int ki=0; ki<KList.getKptsCart().size(); ki++){
-    //  mRealType k=dot(KList.getKptsCart()[ki],KList.getKptsCart()[ki]);
+    //  RealType k=dot(KList.getKptsCart()[ki],KList.getKptsCart()[ki]);
     //  k=std::sqrt(k);
     //  Fk[ki] = evalFk(k); //Call derived fn.
     //}
@@ -429,7 +429,7 @@ private:
     const auto& ksq = KList.getKSQ();
     for (int ks = 0, ki = 0; ks < MaxKshell; ks++)
     {
-      mRealType uk = evalYkg(std::sqrt(ksq[ki]));
+      RealType uk = evalYkg(std::sqrt(ksq[ki]));
 
       while (ki < kshell[ks + 1] && ki < Fkg.size())
         Fkg[ki++] = uk;
@@ -450,7 +450,7 @@ private:
     const auto& ksq = KList.getKSQ();
     for (int ks = 0, ki = 0; ks < MaxKshell; ks++)
     {
-      mRealType uk = evalYkgstrain(std::sqrt(ksq[ki]));
+      RealType uk = evalYkgstrain(std::sqrt(ksq[ki]));
       while (ki < kshell[ks + 1] && ki < Fkgstrain.size())
         Fkgstrain[ki++] = uk;
     }

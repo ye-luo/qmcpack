@@ -37,9 +37,8 @@ struct CoulombPBCAA : public OperatorDependsOnlyOnParticleSet, public ForceBase
 {
   using LRHandlerType  = LRCoulombSingleton::LRHandlerType;
   using GridType       = LRCoulombSingleton::GridType;
-  using RadFunctorType = LRCoulombSingleton::RadFunctorType;
-  using mRealType      = LRHandlerType::mRealType;
-  using OffloadSpline     = OneDimCubicSplineLinearGrid<LRCoulombSingleton::pRealType>;
+  using RadFunctorType    = LRCoulombSingleton::RadFunctorType;
+  using OffloadSpline     = OneDimCubicSplineLinearGrid<RealType>;
   using OffloadSplineFP32 = OneDimCubicSplineLinearGrid<float>;
 
   /// energy-optimized long range handle
@@ -84,7 +83,7 @@ struct CoulombPBCAA : public OperatorDependsOnlyOnParticleSet, public ForceBase
 
 
   /// setup-time geometry metadata cached for evalConsts() in quasi-2D mode
-  const mRealType wigner_seitz_radius_;
+  const RealType wigner_seitz_radius_;
   const std::vector<int> k_shell_;
 
   /** Pointer to the source (ion) ParticleSet when !is_active; nullptr for active (electron-electron) instances.

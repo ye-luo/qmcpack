@@ -17,7 +17,6 @@
 #define QMCPLUSPLUS_EWALD_HANLDER3D_H
 
 #include "LongRange/LRHandlerBase.h"
-#include "coulomb_types.h"
 
 namespace qmcplusplus
 {
@@ -30,17 +29,17 @@ public:
   ///type of supercell
   int SuperCellEnum;
   /// Related to the Gaussian width: \f$ v_l = v(r)erf(\sigma r)\f$
-  mRealType Sigma;
+  RealType Sigma;
   ///Volume of the supercell
-  mRealType Volume;
+  RealType Volume;
   ///Area of the supercell: always z is the slab direction
-  mRealType Area;
+  RealType Area;
 
-  TinyVector<mRealType, 4> PreFactors;
+  TinyVector<RealType, 4> PreFactors;
   ///store |k|
-  std::vector<mRealType> kMag;
+  std::vector<RealType> kMag;
   /// Constructor
-  EwaldHandler3D(ParticleSet& ref, mRealType kc_in = -1.0) : LRHandlerBase(kc_in)
+  EwaldHandler3D(ParticleSet& ref, RealType kc_in = -1.0) : LRHandlerBase(kc_in)
   {
     LRHandlerBase::ClassName = "EwaldHandler3D";
     Sigma = LR_kc = ref.getLattice().LR_kc;
@@ -59,30 +58,30 @@ public:
 
   void initBreakup(ParticleSet& ref) override;
 
-  void Breakup(ParticleSet& ref, mRealType rs_in) override { initBreakup(ref); }
+  void Breakup(ParticleSet& ref, RealType rs_in) override { initBreakup(ref); }
 
-  inline mRealType evaluate(mRealType r, mRealType rinv) const override { return erfc(r * Sigma) * rinv; }
+  inline RealType evaluate(RealType r, RealType rinv) const override { return erfc(r * Sigma) * rinv; }
 
   /** evaluate the contribution from the long-range part for for spline
    */
-  inline mRealType evaluateLR(mRealType r) const override { return erf(r * Sigma) / r; }
+  inline RealType evaluateLR(RealType r) const override { return erf(r * Sigma) / r; }
 
-  inline mRealType evaluateSR_k0() const override
+  inline RealType evaluateSR_k0() const override
   {
-    mRealType v0 = M_PI / Sigma / Sigma / Volume;
+    RealType v0 = M_PI / Sigma / Sigma / Volume;
     return v0;
   }
 
-  mRealType evaluate_vlr_k(mRealType k) const override;
+  RealType evaluate_vlr_k(RealType k) const override;
 
-  mRealType evaluateLR_r0() const override { return 2.0 * Sigma / std::sqrt(M_PI); }
+  RealType evaluateLR_r0() const override { return 2.0 * Sigma / std::sqrt(M_PI); }
 
   /**  evaluate the first derivative of the short range part at r
    *
    * @param r  radius
    * @param rinv 1/r
    */
-  inline mRealType srDf(mRealType r, mRealType rinv) const override
+  inline RealType srDf(RealType r, RealType rinv) const override
   {
     return -2.0 * Sigma * std::exp(-Sigma * Sigma * r * r) / (std::sqrt(M_PI) * r) - erfc(Sigma * r) * rinv * rinv;
   }
@@ -91,9 +90,9 @@ public:
    *
    * @param r  radius
    */
-  inline mRealType lrDf(mRealType r) const override
+  inline RealType lrDf(RealType r) const override
   {
-    mRealType rinv = 1.0 / r;
+    RealType rinv = 1.0 / r;
     return 2.0 * Sigma * std::exp(-Sigma * Sigma * r * r) / (std::sqrt(M_PI) * r) - erf(Sigma * r) * rinv * rinv;
   }
 
@@ -107,7 +106,7 @@ public:
     const auto& ksq = KList.getKSQ();
     for (int ks = 0, ki = 0; ks < MaxKshell; ks++)
     {
-      mRealType uk = evalYkgstrain(std::sqrt(ksq[ki]));
+      RealType uk = evalYkgstrain(std::sqrt(ksq[ki]));
       while (ki < kshell[ks + 1] && ki < Fkgstrain.size())
         Fkgstrain[ki++] = uk;
     }
@@ -125,10 +124,10 @@ public:
   }
 
   //This returns the stress derivative of Fk, except for the explicit volume dependence.  The explicit volume dependence is factored away into V.
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<pRealType, OHMMS_DIM> k,
-                                                            pRealType kmag) const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<RealType, OHMMS_DIM> k,
+                                                            RealType kmag) const override
   {
-    SymTensor<mRealType, OHMMS_DIM> deriv_tensor = 0;
+    SymTensor<RealType, OHMMS_DIM> deriv_tensor = 0;
 
     for (int dim1 = 0; dim1 < OHMMS_DIM; dim1++)
       for (int dim2 = dim1; dim2 < OHMMS_DIM; dim2++)
@@ -145,12 +144,12 @@ public:
   }
 
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<pRealType, OHMMS_DIM> r,
-                                                            pRealType rmag) const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<RealType, OHMMS_DIM> r,
+                                                            RealType rmag) const override
   {
-    SymTensor<mRealType, OHMMS_DIM> deriv_tensor = 0;
+    SymTensor<RealType, OHMMS_DIM> deriv_tensor = 0;
 
-    mRealType Sr_r = srDf(rmag, 1.0 / mRealType(rmag)) / mRealType(rmag);
+    RealType Sr_r = srDf(rmag, 1.0 / RealType(rmag)) / RealType(rmag);
 
     for (int dim1 = 0; dim1 < OHMMS_DIM; dim1++)
     {
@@ -163,39 +162,39 @@ public:
     return deriv_tensor;
   }
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateSR_k0_dstrain() const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateSR_k0_dstrain() const override
   {
-    mRealType v0 = -M_PI / Sigma / Sigma / Volume;
-    SymTensor<mRealType, OHMMS_DIM> stress;
+    RealType v0 = -M_PI / Sigma / Sigma / Volume;
+    SymTensor<RealType, OHMMS_DIM> stress;
     for (int i = 0; i < OHMMS_DIM; i++)
       stress(i, i) = v0;
 
     return stress;
   }
 
-  inline mRealType evaluateLR_r0_dstrain(int i, int j) const { return 0.0; }
+  inline RealType evaluateLR_r0_dstrain(int i, int j) const { return 0.0; }
 
-  inline SymTensor<mRealType, OHMMS_DIM> evaluateLR_r0_dstrain() const override
+  inline SymTensor<RealType, OHMMS_DIM> evaluateLR_r0_dstrain() const override
   {
-    SymTensor<mRealType, OHMMS_DIM> stress;
+    SymTensor<RealType, OHMMS_DIM> stress;
     return stress;
   }
 
 private:
-  inline mRealType evalYkgstrain(mRealType k) const
+  inline RealType evalYkgstrain(RealType k) const
   {
-    mRealType norm  = 4.0 * M_PI / Volume;
-    mRealType denom = 4.0 * Sigma * Sigma;
-    mRealType k2    = k * k;
+    RealType norm  = 4.0 * M_PI / Volume;
+    RealType denom = 4.0 * Sigma * Sigma;
+    RealType k2    = k * k;
     return norm * std::exp(-k2 / denom) / k2;
   }
 
-  inline mRealType evaldYkgstrain(mRealType k) const
+  inline RealType evaldYkgstrain(RealType k) const
   {
-    mRealType norm   = 4.0 * M_PI / Volume;
-    mRealType denom  = 4.0 * Sigma * Sigma;
-    mRealType sigma2 = Sigma * Sigma;
-    mRealType k2     = k * k;
+    RealType norm   = 4.0 * M_PI / Volume;
+    RealType denom  = 4.0 * Sigma * Sigma;
+    RealType sigma2 = Sigma * Sigma;
+    RealType k2     = k * k;
     return -norm * std::exp(-k2 / denom) * (denom + k2) / (k * k2 * 2.0 * sigma2);
   }
 };

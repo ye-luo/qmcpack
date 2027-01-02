@@ -14,7 +14,7 @@
 namespace qmcplusplus
 {
 
-EwaldHandler2D::EwaldHandler2D(ParticleSet& ref, mRealType kc_in)
+EwaldHandler2D::EwaldHandler2D(ParticleSet& ref, RealType kc_in)
   : LRHandlerBase(kc_in)
 {
   if (ref.getLattice().ndim != 2)
@@ -30,9 +30,9 @@ EwaldHandler2D::EwaldHandler2D(ParticleSet& ref, mRealType kc_in)
 
 void EwaldHandler2D::fillFk(const KContainer& KList)
 {
-  const mRealType knorm = 2.0*M_PI / area;
-  const mRealType kalpha = 1.0 / (2.0*alpha);
-  mRealType kmag, uk;
+  const RealType knorm = 2.0*M_PI / area;
+  const RealType kalpha = 1.0 / (2.0*alpha);
+  RealType kmag, uk;
 
   Fk.resize(KList.getKptsCart().size());
   const auto& kshell = KList.getKShell();

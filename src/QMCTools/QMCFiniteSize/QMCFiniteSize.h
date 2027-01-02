@@ -22,7 +22,6 @@ public:
   using LRHandlerType    = LRCoulombSingleton::LRHandlerType;
   using GridType         = LRCoulombSingleton::GridType;
   using RadFunctorType   = LRCoulombSingleton::RadFunctorType;
-  using mRealType        = LRHandlerType::mRealType;
   using Grid_t           = SkParserBase::Grid_t;
   using RealType         = QMCTraits::RealType;
   using PosType          = QMCTraits::PosType;

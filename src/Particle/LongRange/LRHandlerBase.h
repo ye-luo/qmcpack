@@ -19,7 +19,6 @@
 #ifndef QMCPLUSPLUS_LRHANLDERBASE_AND_DUMMY_H
 #define QMCPLUSPLUS_LRHANLDERBASE_AND_DUMMY_H
 
-#include "coulomb_types.h"
 #include "LongRange/PhaseFactors1D.h"
 #include "LongRange/StructFact.h"
 #include "Particle/ParticleSet.h"
@@ -30,53 +29,54 @@ namespace qmcplusplus
  */
 struct LRHandlerBase
 {
-  DECLARE_COULOMB_TYPES
+  using RealType = QMCTraits::RealType;
+  using PosType  = QMCTraits::PosType;
 
   /// Maxkimum Kshell for the given Kc
   int MaxKshell;
   /// Maximum k cutoff
-  mRealType LR_kc;
+  RealType LR_kc;
   /// Maximum r cutoff
-  mRealType LR_rc;
+  RealType LR_rc;
   ///Fourier component for all the k-point
-  Vector<mRealType> Fk;
+  Vector<RealType> Fk;
   ///Fourier component of the LR part, fit to optimize the gradients.
-  Vector<mRealType> Fkg;
+  Vector<RealType> Fkg;
   ///Fourier component of the LR part of strain tensor, by optimized breakup.
-  std::vector<SymTensor<mRealType, OHMMS_DIM>> dFk_dstrain;
+  std::vector<SymTensor<RealType, OHMMS_DIM>> dFk_dstrain;
   ///Vector of df_k/dk, fit as to optimize strains.
-  Vector<mRealType> Fkgstrain;
+  Vector<RealType> Fkgstrain;
   ///Fourier component for each k-shell
-  Vector<mRealType> Fk_symm;
+  Vector<RealType> Fk_symm;
 
   ///Fourier component for each k-shell
   ///Coefficient
-  std::vector<mRealType> coefs;
+  std::vector<RealType> coefs;
   ///Coefficient for gradient fit.
-  std::vector<mRealType> gcoefs;
+  std::vector<RealType> gcoefs;
   ///Coefficient for strain fit.
-  std::vector<mRealType> gstraincoefs;
+  std::vector<RealType> gstraincoefs;
 
-  virtual mRealType evaluate_vlr_k(mRealType k) const = 0;
+  virtual RealType evaluate_vlr_k(RealType k) const = 0;
 
 
   //constructor
-  explicit LRHandlerBase(mRealType kc) : MaxKshell(0), LR_kc(kc), LR_rc(0), ClassName("LRHandlerBase") {}
+  explicit LRHandlerBase(RealType kc) : MaxKshell(0), LR_kc(kc), LR_rc(0), ClassName("LRHandlerBase") {}
 
   // virtual destructor
   virtual ~LRHandlerBase() = default;
 
   //return r cutoff
-  inline mRealType get_rc() const { return LR_rc; }
+  inline RealType get_rc() const { return LR_rc; }
   //return k cutoff
-  inline mRealType get_kc() const { return LR_kc; }
+  inline RealType get_kc() const { return LR_kc; }
 
-  inline mRealType evaluate_w_sk(const std::vector<int>& kshell, const pRealType* restrict sk) const
+  inline RealType evaluate_w_sk(const std::vector<int>& kshell, const RealType* restrict sk) const
   {
-    mRealType vk = 0.0;
+    RealType vk = 0.0;
     for (int ks = 0, ki = 0; ks < MaxKshell; ks++)
     {
-      mRealType u = 0;
+      RealType u = 0;
       for (; ki < kshell[ks + 1]; ki++)
         u += (*sk++);
       vk += Fk_symm[ks] * u;
@@ -91,16 +91,16 @@ struct LRHandlerBase
    *
    * Valid for the strictly ordered k and \f$F_{k}\f$.
    */
-  inline mRealType evaluate(const std::vector<int>& kshell,
-                            const pRealType* restrict rk1_r,
-                            const pRealType* restrict rk1_i,
-                            const pRealType* restrict rk2_r,
-                            const pRealType* restrict rk2_i) const
+  inline RealType evaluate(const std::vector<int>& kshell,
+                            const RealType* restrict rk1_r,
+                            const RealType* restrict rk1_i,
+                            const RealType* restrict rk2_r,
+                            const RealType* restrict rk2_i) const
   {
-    mRealType vk = 0.0;
+    RealType vk = 0.0;
     for (int ks = 0, ki = 0; ks < MaxKshell; ks++)
     {
-      mRealType u = 0;
+      RealType u = 0;
       for (; ki < kshell[ks + 1]; ki++)
         u += ((*rk1_r++) * (*rk2_r++) + (*rk1_i++) * (*rk2_i++));
       vk += Fk_symm[ks] * u;
@@ -109,17 +109,17 @@ struct LRHandlerBase
   }
 
   /** Evaluate the long-range slab self-term (z = 0) with open BC in the D-1 direction */
-  virtual mRealType evaluate_slab_r0(const std::vector<int>& kshell) const { return 0.0; }
+  virtual RealType evaluate_slab_r0(const std::vector<int>& kshell) const { return 0.0; }
 
   /** Evaluate the charge-weighted long-range slab potential over a row of n_pairs minimum-image displacements dr.
    *  Requires zero twist in klists (minimum-image lattice shifts R satisfy k.R = 2*pi*n.m only when twist == 0).
    */
-  virtual mRealType evaluate_slab(const Lattice& lrbox,
+  virtual RealType evaluate_slab(const Lattice& lrbox,
                                   const KContainer& klists,
-                                  const VectorSoaContainer<pRealType, OHMMS_DIM>& dr,
+                                  const VectorSoaContainer<RealType, OHMMS_DIM>& dr,
                                   size_t n_pairs,
-                                  const pRealType* restrict charges,
-                                  PhaseFactors1D<OHMMS_DIM, 64, pRealType>& phase1d) const
+                                  const RealType* restrict charges,
+                                  PhaseFactors1D<OHMMS_DIM, 64, RealType>& phase1d) const
   {
     return 0.0;
   }
@@ -130,10 +130,10 @@ struct LRHandlerBase
    *  Returns the sum over all particles i of the added contributions.
    */
   template<typename OutReal>
-  inline mRealType evaluatePerParticle(const ParticleSet& A,
+  inline RealType evaluatePerParticle(const ParticleSet& A,
                                        const ParticleSet& B,
-                                       const std::vector<pRealType>& chargeA,
-                                       const std::vector<pRealType>& chargeB_spec,
+                                       const std::vector<RealType>& chargeA,
+                                       const std::vector<RealType>& chargeB_spec,
                                        OutReal* v_out) const
   {
     const auto& klists         = B.getSimulationCell().getKLists();
@@ -143,16 +143,16 @@ struct LRHandlerBase
     const size_t nk            = kshell[MaxKshell];
     const size_t num_species_B = chargeB_spec.size();
 
-    std::vector<mRealType> fk_rhok_r(nk, 0.0);
-    std::vector<mRealType> fk_rhok_i(nk, 0.0);
+    std::vector<RealType> fk_rhok_r(nk, 0.0);
+    std::vector<RealType> fk_rhok_i(nk, 0.0);
     for (size_t s = 0; s < num_species_B; ++s)
     {
-      const mRealType qs        = chargeB_spec[s];
-      const pRealType* rhok_r_s = skB.rhok_r[s];
-      const pRealType* rhok_i_s = skB.rhok_i[s];
+      const RealType qs        = chargeB_spec[s];
+      const RealType* rhok_r_s = skB.rhok_r[s];
+      const RealType* rhok_i_s = skB.rhok_i[s];
       for (int ks = 0, ki = 0; ks < MaxKshell; ++ks)
       {
-        const mRealType w = qs * Fk_symm[ks];
+        const RealType w = qs * Fk_symm[ks];
         for (; ki < kshell[ks + 1]; ++ki)
         {
           fk_rhok_r[ki] += w * rhok_r_s[ki];
@@ -165,11 +165,11 @@ struct LRHandlerBase
     const auto& pos_soa         = A.getCoordinates().getAllParticlePos();
     const size_t num_ptcls_A    = chargeA.size();
     constexpr size_t block_size = 64;
-    PhaseFactors1D<OHMMS_DIM, block_size, pRealType> phase1d(klists.getMMax(), klists.getTwist());
-    alignas(QMC_SIMD_ALIGNMENT) pRealType cr[block_size];
-    alignas(QMC_SIMD_ALIGNMENT) pRealType ci[block_size];
-    alignas(QMC_SIMD_ALIGNMENT) mRealType v_block[block_size];
-    mRealType vlr_tot = 0.0;
+    PhaseFactors1D<OHMMS_DIM, block_size, RealType> phase1d(klists.getMMax(), klists.getTwist());
+    alignas(QMC_SIMD_ALIGNMENT) RealType cr[block_size];
+    alignas(QMC_SIMD_ALIGNMENT) RealType ci[block_size];
+    alignas(QMC_SIMD_ALIGNMENT) RealType v_block[block_size];
+    RealType vlr_tot = 0.0;
 
     for (size_t ip = 0; ip < num_ptcls_A; ip += block_size)
     {
@@ -180,15 +180,15 @@ struct LRHandlerBase
       for (size_t ki = 0; ki < nk; ++ki)
       {
         phase1d.evalBatch(kpts[ki], nb, cr, ci);
-        const mRealType wr = fk_rhok_r[ki];
-        const mRealType wi = fk_rhok_i[ki];
+        const RealType wr = fk_rhok_r[ki];
+        const RealType wi = fk_rhok_i[ki];
 #pragma omp simd
         for (size_t p = 0; p < nb; ++p)
           v_block[p] += wr * cr[p] + wi * ci[p];
       }
       for (size_t p = 0; p < nb; ++p)
       {
-        const mRealType v1 = 0.5 * chargeA[ip + p] * v_block[p];
+        const RealType v1 = 0.5 * chargeA[ip + p] * v_block[p];
         v_out[ip + p] += v1;
         vlr_tot += v1;
       }
@@ -207,23 +207,23 @@ struct LRHandlerBase
   inline void evaluateGrad(const ParticleSet& A,
                            const ParticleSet& B,
                            int specB,
-                           std::vector<pRealType>& Zat,
-                           std::vector<TinyVector<pRealType, OHMMS_DIM>>& grad1) const
+                           std::vector<RealType>& Zat,
+                           std::vector<TinyVector<RealType, OHMMS_DIM>>& grad1) const
   {
     const auto& klists                    = A.getSimulationCell().getKLists();
     const auto& kpts                      = klists.getKpts();
     const std::vector<PosType>& kpts_cart = klists.getKptsCart();
-    const pRealType* rhokB_r              = B.getSK().rhok_r[specB];
-    const pRealType* rhokB_i              = B.getSK().rhok_i[specB];
+    const RealType* rhokB_r              = B.getSK().rhok_r[specB];
+    const RealType* rhokB_i              = B.getSK().rhok_i[specB];
     const size_t nk                       = Fk.size();
     const auto& lrbox                     = A.getLRBox();
     const auto& pos_soa                   = A.getCoordinates().getAllParticlePos();
     const size_t num_ptcls_A              = Zat.size();
     constexpr size_t block_size           = 64;
-    PhaseFactors1D<OHMMS_DIM, block_size, pRealType> phase1d(klists.getMMax(), klists.getTwist());
-    alignas(QMC_SIMD_ALIGNMENT) pRealType cr[block_size];
-    alignas(QMC_SIMD_ALIGNMENT) pRealType ci[block_size];
-    alignas(QMC_SIMD_ALIGNMENT) mRealType g_block[OHMMS_DIM][block_size];
+    PhaseFactors1D<OHMMS_DIM, block_size, RealType> phase1d(klists.getMMax(), klists.getTwist());
+    alignas(QMC_SIMD_ALIGNMENT) RealType cr[block_size];
+    alignas(QMC_SIMD_ALIGNMENT) RealType ci[block_size];
+    alignas(QMC_SIMD_ALIGNMENT) RealType g_block[OHMMS_DIM][block_size];
 
     for (size_t ip = 0; ip < num_ptcls_A; ip += block_size)
     {
@@ -235,11 +235,11 @@ struct LRHandlerBase
       for (size_t ki = 0; ki < nk; ++ki)
       {
         phase1d.evalBatch(kpts[ki], nb, cr, ci);
-        const mRealType fr = Fkg[ki] * rhokB_r[ki];
-        const mRealType fi = Fkg[ki] * rhokB_i[ki];
+        const RealType fr = Fkg[ki] * rhokB_r[ki];
+        const RealType fi = Fkg[ki] * rhokB_i[ki];
         for (int d = 0; d < OHMMS_DIM; ++d)
         {
-          const mRealType kd = kpts_cart[ki][d];
+          const RealType kd = kpts_cart[ki][d];
 #pragma omp simd
           for (size_t p = 0; p < nb; ++p)
             g_block[d][p] += kd * (cr[p] * fi - ci[p] * fr);
@@ -252,13 +252,13 @@ struct LRHandlerBase
   }
 
   ///FIX_PRECISION
-  inline SymTensor<pRealType, OHMMS_DIM> evaluateStress(const std::vector<int>& kshell,
-                                                        const pRealType* rhokA_r,
-                                                        const pRealType* rhokA_i,
-                                                        const pRealType* rhokB_r,
-                                                        const pRealType* rhokB_i) const
+  inline SymTensor<RealType, OHMMS_DIM> evaluateStress(const std::vector<int>& kshell,
+                                                        const RealType* rhokA_r,
+                                                        const RealType* rhokA_i,
+                                                        const RealType* rhokB_r,
+                                                        const RealType* rhokB_i) const
   {
-    SymTensor<pRealType, OHMMS_DIM> stress;
+    SymTensor<RealType, OHMMS_DIM> stress;
     for (int ki = 0; ki < dFk_dstrain.size(); ki++)
     {
       stress += (rhokA_r[ki] * rhokB_r[ki] + rhokA_i[ki] * rhokB_i[ki]) * dFk_dstrain[ki];
@@ -269,32 +269,32 @@ struct LRHandlerBase
 
   /** evaluate \f$ v_{s}(k=0) = \frac{4\pi}{V}\int_0^{r_c} r^2 v_s(r) dr \f$
    */
-  virtual mRealType evaluateSR_k0() const { return 0.0; }
+  virtual RealType evaluateSR_k0() const { return 0.0; }
   /** evaluate \f$ v_s(r=0) \f$ for the self-interaction term
    */
-  virtual mRealType evaluateLR_r0() const { return 0.0; }
+  virtual RealType evaluateLR_r0() const { return 0.0; }
 
   ///These functions return the strain derivatives of all corresponding quantities
   /// in total energy.  See documentation (forthcoming).
-  virtual SymTensor<mRealType, OHMMS_DIM> evaluateLR_r0_dstrain() const { return 0; };
-  virtual SymTensor<mRealType, OHMMS_DIM> evaluateSR_k0_dstrain() const { return 0; };
-  virtual SymTensor<mRealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<pRealType, OHMMS_DIM> k, pRealType kmag) const
+  virtual SymTensor<RealType, OHMMS_DIM> evaluateLR_r0_dstrain() const { return 0; };
+  virtual SymTensor<RealType, OHMMS_DIM> evaluateSR_k0_dstrain() const { return 0; };
+  virtual SymTensor<RealType, OHMMS_DIM> evaluateLR_dstrain(TinyVector<RealType, OHMMS_DIM> k, RealType kmag) const
   {
     return 0;
   };
-  virtual SymTensor<mRealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<pRealType, OHMMS_DIM> r, pRealType rmag) const
+  virtual SymTensor<RealType, OHMMS_DIM> evaluateSR_dstrain(TinyVector<RealType, OHMMS_DIM> r, RealType rmag) const
   {
     return 0;
   };
 
   virtual void initBreakup(ParticleSet& ref)              = 0;
-  virtual void Breakup(ParticleSet& ref, mRealType rs_in) = 0;
+  virtual void Breakup(ParticleSet& ref, RealType rs_in) = 0;
 
-  virtual mRealType evaluate(mRealType r, mRealType rinv) const = 0;
-  virtual mRealType evaluateLR(mRealType r) const               = 0;
-  virtual mRealType srDf(mRealType r, mRealType rinv) const     = 0;
+  virtual RealType evaluate(RealType r, RealType rinv) const = 0;
+  virtual RealType evaluateLR(RealType r) const               = 0;
+  virtual RealType srDf(RealType r, RealType rinv) const     = 0;
 
-  virtual mRealType lrDf(mRealType r) const
+  virtual RealType lrDf(RealType r) const
   {
     APP_ABORT("Error: lrDf(r) is not implemented in " + ClassName + "\n");
     return 0.0;
@@ -318,14 +318,14 @@ struct DummyLRHandler : public LRHandlerBase
 {
   Func myFunc;
 
-  DummyLRHandler(mRealType kc = -1.0) : LRHandlerBase(kc) {}
+  DummyLRHandler(RealType kc = -1.0) : LRHandlerBase(kc) {}
 
   DummyLRHandler(const DummyLRHandler& aLR) : LRHandlerBase(aLR) {}
 
   void initBreakup(ParticleSet& ref) override
   {
-    mRealType norm = 4.0 * M_PI / ref.getLattice().Volume;
-    mRealType kcsq = LR_kc * LR_kc;
+    RealType norm = 4.0 * M_PI / ref.getLattice().Volume;
+    RealType kcsq = LR_kc * LR_kc;
     auto& KList(ref.getSimulationCell().getKLists());
     int maxshell = KList.getKShell().size() - 1;
     const auto& kk(KList.getKSQ());
@@ -341,18 +341,18 @@ struct DummyLRHandler : public LRHandlerBase
     Fk.resize(KList.getKptsCart().size());
     for (ksh = 0, ik = 0; ksh < MaxKshell; ksh++, ik++)
     {
-      mRealType v  = norm * myFunc(kk[KList.getKShell()[ksh]]); //rpa=u0/kk[ik];
+      RealType v  = norm * myFunc(kk[KList.getKShell()[ksh]]); //rpa=u0/kk[ik];
       Fk_symm[ksh] = v;
       for (; ik < KList.getKShell()[ksh + 1]; ik++)
         Fk[ik] = v;
     }
   }
 
-  mRealType evaluate_vlr_k(mRealType k) const override { return 0.0; }
-  mRealType evaluate(mRealType r, mRealType rinv) const override { return 0.0; }
-  mRealType evaluateLR(mRealType r) const override { return 0.0; }
-  mRealType srDf(mRealType r, mRealType rinv) const override { return 0.0; }
-  void Breakup(ParticleSet& ref, mRealType rs_in) override {}
+  RealType evaluate_vlr_k(RealType k) const override { return 0.0; }
+  RealType evaluate(RealType r, RealType rinv) const override { return 0.0; }
+  RealType evaluateLR(RealType r) const override { return 0.0; }
+  RealType srDf(RealType r, RealType rinv) const override { return 0.0; }
+  void Breakup(ParticleSet& ref, RealType rs_in) override {}
   LRHandlerBase* makeClone(ParticleSet& ref) const override { return new DummyLRHandler<Func>(LR_kc); }
 };
 

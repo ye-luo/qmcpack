@@ -17,7 +17,7 @@
 
 namespace qmcplusplus
 {
-using mRealType = EwaldHandler3D::mRealType;
+using RealType = EwaldHandler3D::RealType;
 
 /** evalaute bare Coulomb using EwaldHandler3D
  */
@@ -49,8 +49,8 @@ TEST_CASE("ewald3d", "[lrhandler]")
   CHECK(handler.LR_rc == Approx(2.5));
   CHECK(handler.LR_kc == Approx(12));
 
-  mRealType r, dr, rinv;
-  mRealType vsr, vlr;
+  RealType r, dr, rinv;
+  RealType vsr, vlr;
   int nr = 101;
   dr     = 5.0 / nr; // L/[# of grid points]
   for (int ir = 1; ir < nr; ir++)
@@ -97,11 +97,11 @@ TEST_CASE("ewald3d df", "[lrhandler]")
   CHECK(handler.LR_rc == Approx(2.5));
   CHECK(handler.LR_kc == Approx(12));
 
-  mRealType r, dr, rinv;
-  mRealType rm, rp; // minus (m), plus (p)
-  mRealType vsrm, vsrp, dvsr, vlrm, vlrp, dvlr;
+  RealType r, dr, rinv;
+  RealType rm, rp; // minus (m), plus (p)
+  RealType vsrm, vsrp, dvsr, vlrm, vlrp, dvlr;
   dr                           = 0.00001; // finite difference step
-  std::vector<mRealType> rlist = {0.1, 0.5, 1.0, 2.0, 2.5};
+  std::vector<RealType> rlist = {0.1, 0.5, 1.0, 2.0, 2.5};
   for (auto it = rlist.begin(); it != rlist.end(); ++it)
   {
     r = *it;

@@ -17,7 +17,7 @@
 
 namespace qmcplusplus
 {
-using pRealType = qmcplusplus::LRHandlerBase::pRealType;
+using RealType = qmcplusplus::LRHandlerBase::RealType;
 
 struct CoulombF2
 {
@@ -51,8 +51,8 @@ TEST_CASE("dummy", "[lrhandler]")
   CHECK(handler.LR_kc == Approx(12));
   CHECK(handler.LR_rc == Approx(0));
 
-  std::vector<pRealType> rhok1(handler.MaxKshell);
-  std::vector<pRealType> rhok2(handler.MaxKshell);
+  std::vector<RealType> rhok1(handler.MaxKshell);
+  std::vector<RealType> rhok2(handler.MaxKshell);
   CoulombF2 fk;
   double norm = 4 * M_PI / lattice.Volume;
   // no actual LR breakup happened in DummyLRHandler,

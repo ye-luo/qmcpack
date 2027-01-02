@@ -17,7 +17,7 @@
 
 namespace qmcplusplus
 {
-using mRealType = LRHandlerBase::mRealType;
+using RealType = LRHandlerBase::RealType;
 
 struct EslerCoulomb3D
 { // stripped down version of LRCoulombSingleton::CoulombFunctor for 3D
@@ -58,8 +58,8 @@ TEST_CASE("temp3d", "[lrhandler]")
   CHECK(Approx(handler.LR_rc) == 2.5);
   CHECK(Approx(handler.LR_kc) == 12);
 
-  mRealType r, dr, rinv;
-  mRealType vsr, vlr;
+  RealType r, dr, rinv;
+  RealType vsr, vlr;
   int nr = 101;
   dr     = 5.0 / nr; // L/[# of grid points]
   for (int ir = 1; ir < nr; ir++)

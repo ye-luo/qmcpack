@@ -35,27 +35,26 @@ namespace qmcplusplus
 template<class Func, class BreakupBasis = LPQHIBasis>
 struct LRRPAHandlerTemp : public LRHandlerBase
 {
-  DECLARE_COULOMB_TYPES
 
   //Typedef for the lattice-type.
   using ParticleLayout   = Lattice;
   using BreakupBasisType = BreakupBasis;
 
   bool FirstTime;
-  mRealType rs;
-  mRealType kc;
+  RealType rs;
+  RealType kc;
   BreakupBasisType Basis; //This needs a Lattice for the constructor...
   Func myFunc;
 
   //Constructor
-  LRRPAHandlerTemp(ParticleSet& ref, mRealType kc_in = -1.0)
+  LRRPAHandlerTemp(ParticleSet& ref, RealType kc_in = -1.0)
       : LRHandlerBase(kc_in), FirstTime(true), Basis(ref.getLattice())
   {
     LRHandlerBase::ClassName = "LRRPAHandlerTemp";
     myFunc.reset(ref);
   }
 
-  //LRHandlerTemp(ParticleSet& ref, mRealType rs, mRealType kc=-1.0): LRHandlerBase(kc), Basis(ref.getLattice())
+  //LRHandlerTemp(ParticleSet& ref, RealType rs, RealType kc=-1.0): LRHandlerBase(kc), Basis(ref.getLattice())
   //{
   //  myFunc.reset(ref,rs);
   //}
@@ -86,22 +85,22 @@ struct LRRPAHandlerTemp : public LRHandlerBase
     LR_rc = Basis.get_rc();
   }
 
-  void Breakup(ParticleSet& ref, mRealType rs_ext) override
+  void Breakup(ParticleSet& ref, RealType rs_ext) override
   {
     //ref.getLattice().Volume=ref.getTotalNum()*4.0*M_PI/3.0*rs*rs*rs;
     if (rs_ext > 0)
       rs = rs_ext;
     else
-      rs = std::pow(3.0 / 4.0 / M_PI * ref.getLattice().Volume / static_cast<mRealType>(ref.getTotalNum()), 1.0 / 3.0);
+      rs = std::pow(3.0 / 4.0 / M_PI * ref.getLattice().Volume / static_cast<RealType>(ref.getTotalNum()), 1.0 / 3.0);
     myFunc.reset(ref, rs);
     InitBreakup(ref.getLattice(), 1);
     fillFk(ref.getSimulationCell().getKLists());
     LR_rc = Basis.get_rc();
   }
 
-  inline mRealType evaluate(mRealType r, mRealType rinv) const override
+  inline RealType evaluate(RealType r, RealType rinv) const override
   {
-    mRealType v = 0.0;
+    RealType v = 0.0;
     for (int n = 0; n < coefs.size(); n++)
       v += coefs[n] * Basis.h(n, r);
     return v;
@@ -112,10 +111,10 @@ struct LRRPAHandlerTemp : public LRHandlerBase
    * @param r  radius
    * @param rinv 1/r
    */
-  inline mRealType srDf(mRealType r, mRealType rinv) const override
+  inline RealType srDf(RealType r, RealType rinv) const override
   {
-    mRealType df = 0.0;
-    //mRealType df = myFunc.df(r, rinv);
+    RealType df = 0.0;
+    //RealType df = myFunc.df(r, rinv);
     for (int n = 0; n < coefs.size(); n++)
       df += coefs[n] * Basis.dh_dr(n, r);
     return df;
@@ -123,29 +122,29 @@ struct LRRPAHandlerTemp : public LRHandlerBase
 
   /** evaluate the contribution from the long-range part for for spline
    */
-  inline mRealType evaluateLR(mRealType r) const override
+  inline RealType evaluateLR(RealType r) const override
   {
-    mRealType vk = 0.0;
+    RealType vk = 0.0;
     return vk;
     //       for(int n=0; n<coefs.size(); n++) v -= coefs[n]*Basis.h(n,r);
   }
 
   // use what is put in fillFk. Multiplies evalFk by -1
-  inline mRealType evaluate_vlr_k(mRealType k) const override { return -1.0 * evalFk(k); }
+  inline RealType evaluate_vlr_k(RealType k) const override { return -1.0 * evalFk(k); }
 
 private:
-  inline mRealType evalFk(mRealType k) const
+  inline RealType evalFk(RealType k) const
   {
     //FatK = 4.0*M_PI/(Basis.get_CellVolume()*k*k)* std::cos(k*Basis.get_rc());
-    mRealType FatK = myFunc.Fk(k, Basis.get_rc());
+    RealType FatK = myFunc.Fk(k, Basis.get_rc());
     for (int n = 0; n < Basis.NumBasisElem(); n++)
       FatK += coefs[n] * Basis.c(n, k);
     return FatK;
   }
 
-  inline mRealType evalXk(mRealType k) const
+  inline RealType evalXk(RealType k) const
   {
-    //mRealType FatK;
+    //RealType FatK;
     //FatK = -4.0*M_PI/(Basis.get_CellVolume()*k*k)* std::cos(k*Basis.get_rc());
     //return (FatK);
     return myFunc.Xk(k, Basis.get_rc());
@@ -172,15 +171,15 @@ private:
     //       std::cout<<" finding kc:  "<<ref.LR_kc<<" , "<<LR_kc<< std::endl;
     //Find size of basis from cutoffs
     kc = (LR_kc < 0) ? ref.LR_kc : LR_kc;
-    //mRealType kc(ref.LR_kc); //User cutoff parameter...
+    //RealType kc(ref.LR_kc); //User cutoff parameter...
     //kcut is the cutoff for switching to approximate k-point degeneracies for
     //better performance in making the breakup. A good bet is 30*K-spacing so that
     //there are 30 "boxes" in each direction that are treated with exact degeneracies.
     //Assume orthorhombic cell just for deriving this cutoff - should be insensitive.
     //K-Spacing = (kpt_vol)**1/3 = 2*pi/(cellvol**1/3)
-    mRealType kcut = (30.0) * 2 * M_PI * std::pow(Basis.get_CellVolume(), -1.0 / 3.0);
+    RealType kcut = (30.0) * 2 * M_PI * std::pow(Basis.get_CellVolume(), -1.0 / 3.0);
     //Use 3000/LMax here...==6000/rc for non-ortho cells
-    mRealType kmax(6000.0 / ref.LR_rc);
+    RealType kmax(6000.0 / ref.LR_rc);
     //       std::cout<<"K_STATS !!!  "<<kcut<<"  "<<kmax<<std::endl;
     MaxKshell = static_cast<int>(breakuphandler.SetupKVecs(kc, kcut, kmax));
     if (FirstTime)
@@ -201,12 +200,12 @@ private:
     breakuphandler.DoBreakup(Fk.data(), coefs.data()); //Fill array of coefficients.
   }
 
-  void fillXk(std::vector<TinyVector<mRealType, 2>>& KList)
+  void fillXk(std::vector<TinyVector<RealType, 2>>& KList)
   {
     Fk.resize(KList.size());
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       Fk[ki]      = evalXk(k); //Call derived fn.
     }
   }
@@ -221,15 +220,15 @@ private:
     //       std::cout<<"Filling FK :"<<std::endl;
     for (int ks = 0, ki = 0; ks < Fk_symm.size(); ks++)
     {
-      mRealType k  = std::pow(KList.getKSQ()[ki], 0.5);
-      mRealType uk = -1.0 * evalFk(k);
+      RealType k  = std::pow(KList.getKSQ()[ki], 0.5);
+      RealType uk = -1.0 * evalFk(k);
       Fk_symm[ks]  = uk;
       //         std::cout<<uk<<std::endl;
       while (ki < KList.getKShell()[ks + 1] && ki < Fk.size())
         Fk[ki++] = uk;
     }
     //for(int ki=0; ki<KList.kpts_cart.size(); ki++){
-    //  mRealType k=dot(KList.kpts_cart[ki],KList.kpts_cart[ki]);
+    //  RealType k=dot(KList.kpts_cart[ki],KList.kpts_cart[ki]);
     //  k=std::sqrt(k);
     //  Fk[ki] = evalFk(k); //Call derived fn.
     //}

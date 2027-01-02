@@ -33,7 +33,7 @@ void LPQHIBasis::set_NumKnots(int n)
 }
 
 
-void LPQHIBasis::set_rc(mRealType rc)
+void LPQHIBasis::set_rc(RealType rc)
 {
   m_rc = rc;
   if (NumKnots != 0)
@@ -45,16 +45,16 @@ void LPQHIBasis::set_rc(mRealType rc)
 
 
 //LPQHIBasis::RealType
-//LPQHIBasis::h(int n, mRealType r) {
+//LPQHIBasis::h(int n, RealType r) {
 //  int i=n/3;
 //  int alpha = n-3*i;
-//  mRealType ra = delta*(i-1);
-//  mRealType rb = delta*i;
-//  mRealType rc = delta*(i+1);
+//  RealType ra = delta*(i-1);
+//  RealType rb = delta*i;
+//  RealType rc = delta*(i+1);
 //  rc = std::min(m_rc, rc);
 //  if ((r > ra) && (r <= rb)) {
-//    mRealType sum = 0.0;
-//    mRealType prod = 1.0;
+//    RealType sum = 0.0;
+//    RealType prod = 1.0;
 //    for (int j=0; j<=5; j++) {
 //      sum += (S(alpha,j) * prod);
 //      prod *= ((rb - r) * deltainv);
@@ -64,8 +64,8 @@ void LPQHIBasis::set_rc(mRealType rc)
 //    return (sum);
 //  }
 //  else if ((r > rb) && (r <= rc)) {
-//    mRealType sum = 0.0;
-//    mRealType prod = 1.0;
+//    RealType sum = 0.0;
+//    RealType prod = 1.0;
 //    for (int j=0; j<=5; j++) {
 //      sum += S(alpha,j) * prod;
 //      prod *= ((r-rb) * deltainv);
@@ -76,12 +76,12 @@ void LPQHIBasis::set_rc(mRealType rc)
 //}
 
 
-LPQHIBasis::mRealType LPQHIBasis::hintr2(int n) const
+LPQHIBasis::RealType LPQHIBasis::hintr2(int n) const
 {
   int j                 = n / 3;
   int alpha             = n - 3 * j;
-  mRealType deltap3     = delta * delta * delta;
-  mRealType min1toalpha = 1.0;
+  RealType deltap3     = delta * delta * delta;
+  RealType min1toalpha = 1.0;
   bool alphaeven        = true;
   //Constants above correct for alpha==0
   if (alpha == 1)
@@ -89,7 +89,7 @@ LPQHIBasis::mRealType LPQHIBasis::hintr2(int n) const
     min1toalpha = -1.0;
     alphaeven   = false;
   }
-  mRealType sum = 0.0;
+  RealType sum = 0.0;
   if (j == 0)
   {
     for (int i = 0; i <= 5; i++)
@@ -98,9 +98,9 @@ LPQHIBasis::mRealType LPQHIBasis::hintr2(int n) const
   }
   else if (j == (NumKnots - 1))
   {
-    mRealType prod1 = 1.0 / 3.0;
-    mRealType prod2 = -j;
-    mRealType prod3 = j * j;
+    RealType prod1 = 1.0 / 3.0;
+    RealType prod2 = -j;
+    RealType prod3 = j * j;
     for (int i = 0; i <= 5; i++)
     {
       sum += S(alpha, i) * (prod1 + prod2 + prod3);
@@ -115,8 +115,8 @@ LPQHIBasis::mRealType LPQHIBasis::hintr2(int n) const
   {
     if (alphaeven)
     {
-      mRealType prod1 = 1.0 / 3.0;
-      mRealType prod2 = j * j;
+      RealType prod1 = 1.0 / 3.0;
+      RealType prod2 = j * j;
       for (int i = 0; i <= 5; i++)
       {
         sum += S(alpha, i) * (prod1 + prod2);
@@ -136,11 +136,11 @@ LPQHIBasis::mRealType LPQHIBasis::hintr2(int n) const
 }
 
 
-LPQHIBasis::mRealType LPQHIBasis::c(int m, mRealType k) const
+LPQHIBasis::RealType LPQHIBasis::c(int m, RealType k) const
 {
   int i         = m / 3;
   int alpha     = m - 3 * i;
-  mRealType sum = 0.0;
+  RealType sum = 0.0;
   if (i == 0)
   {
     for (int n = 0; n <= 5; n++)
@@ -152,7 +152,7 @@ LPQHIBasis::mRealType LPQHIBasis::c(int m, mRealType k) const
   {
     for (int n = 0; n <= 5; n++)
     {
-      mRealType sign = ((alpha + n) & 1) ? -1.0 : 1.0;
+      RealType sign = ((alpha + n) & 1) ? -1.0 : 1.0;
       sum += S(alpha, n) * (Dminus(i, k, n) * sign);
     }
   }
@@ -160,7 +160,7 @@ LPQHIBasis::mRealType LPQHIBasis::c(int m, mRealType k) const
   {
     for (int n = 0; n <= 5; n++)
     {
-      mRealType sign = ((alpha + n) & 1) ? -1.0 : 1.0;
+      RealType sign = ((alpha + n) & 1) ? -1.0 : 1.0;
       sum += S(alpha, n) * (Dplus(i, k, n) + Dminus(i, k, n) * sign);
     }
   }
@@ -168,58 +168,58 @@ LPQHIBasis::mRealType LPQHIBasis::c(int m, mRealType k) const
 }
 
 
-inline std::complex<LPQHIBasis::mRealType> LPQHIBasis::Eplus(int i, mRealType k, int n) const
+inline std::complex<LPQHIBasis::RealType> LPQHIBasis::Eplus(int i, RealType k, int n) const
 {
-  std::complex<mRealType> eye(0.0, 1.0);
+  std::complex<RealType> eye(0.0, 1.0);
   if (n == 0)
   {
-    std::complex<mRealType> e1(cos(k * delta) - 1.0, sin(k * delta));
-    std::complex<mRealType> e2(cos(k * delta * i), sin(k * delta * i));
+    std::complex<RealType> e1(cos(k * delta) - 1.0, sin(k * delta));
+    std::complex<RealType> e2(cos(k * delta * i), sin(k * delta * i));
     return (-(eye / k) * e1 * e2);
   }
   else
   {
-    std::complex<mRealType> t1, t2;
-    t1 = std::complex<mRealType>(cos(k * delta * (i + 1)), sin(k * delta * (i + 1)));
-    t2 = -(mRealType)n / delta * Eplus(i, k, n - 1);
+    std::complex<RealType> t1, t2;
+    t1 = std::complex<RealType>(cos(k * delta * (i + 1)), sin(k * delta * (i + 1)));
+    t2 = -(RealType)n / delta * Eplus(i, k, n - 1);
     ;
     return (-(eye / k) * (t1 + t2));
   }
 }
 
 
-inline std::complex<LPQHIBasis::mRealType> LPQHIBasis::Eminus(int i, mRealType k, int n) const
+inline std::complex<LPQHIBasis::RealType> LPQHIBasis::Eminus(int i, RealType k, int n) const
 {
-  std::complex<mRealType> eye(0.0, 1.0);
+  std::complex<RealType> eye(0.0, 1.0);
   if (n == 0)
   {
-    std::complex<mRealType> e1(cos(k * delta) - 1.0, -sin(k * delta));
-    std::complex<mRealType> e2(cos(k * delta * i), sin(k * delta * i));
+    std::complex<RealType> e1(cos(k * delta) - 1.0, -sin(k * delta));
+    std::complex<RealType> e2(cos(k * delta * i), sin(k * delta * i));
     return (-(eye / k) * e1 * e2);
   }
   else
   {
-    std::complex<mRealType> t1, t2;
-    mRealType sign = (n & 1) ? -1.0 : 1.0;
-    t1             = sign * std::complex<mRealType>(cos(k * delta * (i - 1)), sin(k * delta * (i - 1)));
-    t2             = -(mRealType)n / delta * Eminus(i, k, n - 1);
+    std::complex<RealType> t1, t2;
+    RealType sign = (n & 1) ? -1.0 : 1.0;
+    t1             = sign * std::complex<RealType>(cos(k * delta * (i - 1)), sin(k * delta * (i - 1)));
+    t2             = -(RealType)n / delta * Eminus(i, k, n - 1);
     return (-(eye / k) * (t1 + t2));
   }
 }
 
 
-inline LPQHIBasis::mRealType LPQHIBasis::Dplus(int i, mRealType k, int n) const
+inline LPQHIBasis::RealType LPQHIBasis::Dplus(int i, RealType k, int n) const
 {
-  std::complex<mRealType> Z1 = Eplus(i, k, n + 1);
-  std::complex<mRealType> Z2 = Eplus(i, k, n);
+  std::complex<RealType> Z1 = Eplus(i, k, n + 1);
+  std::complex<RealType> Z2 = Eplus(i, k, n);
   return 4.0 * M_PI / (k * Lattice.Volume) * (delta * Z1.imag() + i * delta * Z2.imag());
 }
 
 
-inline LPQHIBasis::mRealType LPQHIBasis::Dminus(int i, mRealType k, int n) const
+inline LPQHIBasis::RealType LPQHIBasis::Dminus(int i, RealType k, int n) const
 {
-  std::complex<mRealType> Z1 = Eminus(i, k, n + 1);
-  std::complex<mRealType> Z2 = Eminus(i, k, n);
+  std::complex<RealType> Z1 = Eminus(i, k, n + 1);
+  std::complex<RealType> Z2 = Eminus(i, k, n);
   return -4.0 * M_PI / (k * Lattice.Volume) * (delta * Z1.imag() + i * delta * Z2.imag());
 }
 } // namespace qmcplusplus

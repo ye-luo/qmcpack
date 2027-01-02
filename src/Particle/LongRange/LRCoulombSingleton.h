@@ -31,11 +31,12 @@ namespace qmcplusplus
 {
 struct LRCoulombSingleton
 {
-  DECLARE_COULOMB_TYPES
+  using RealType = QMCTraits::RealType;
+  using PosType  = QMCTraits::PosType;
 
   using LRHandlerType  = LRHandlerBase;
-  using GridType       = LinearGrid<pRealType>;
-  using RadFunctorType = OneDimCubicSpline<pRealType>;
+  using GridType       = LinearGrid<RealType>;
+  using RadFunctorType = OneDimCubicSpline<RealType>;
 
   enum lr_type
   {
@@ -71,7 +72,7 @@ struct LRCoulombSingleton
    * \f$r V_{S} = r \times (V(r)-V_{L})\f$
    */
   static std::unique_ptr<RadFunctorType> createSpline4RbyVs(const LRHandlerType* aLR,
-                                                            mRealType rcut,
+                                                            RealType rcut,
                                                             const GridType& agrid);
   /** create a linear spline of the derivative of short-range potential
    * @param aLR LRHandler
@@ -83,7 +84,7 @@ struct LRCoulombSingleton
    * \f$r \frac{d}{dr} V_{S} = \frac{d}{dr}\left(r \times (V(r)-V_{L})\right)\f$
    */
   static std::unique_ptr<RadFunctorType> createSpline4RbyVsDeriv(const LRHandlerType* aLR,
-                                                                 mRealType rcut,
+                                                                 RealType rcut,
                                                                  const GridType& agrid);
 };
 

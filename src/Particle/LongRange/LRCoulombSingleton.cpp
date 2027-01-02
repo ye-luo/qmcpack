@@ -65,7 +65,7 @@ std::unique_ptr<LRCoulombSingleton::LRHandlerType> LRCoulombSingleton::getHandle
     if (this_lr_type == ESLER)
     {
       app_log() << "\n  Creating CoulombHandler with the Esler Optimized Breakup. " << std::endl;
-      CoulombHandler = std::make_unique<LRHandlerTemp<CoulombFunctor<mRealType>, LPQHIBasis>>(ref);
+      CoulombHandler = std::make_unique<LRHandlerTemp<CoulombFunctor<RealType>, LPQHIBasis>>(ref);
     }
     else if (this_lr_type == EWALD)
     {
@@ -75,7 +75,7 @@ std::unique_ptr<LRCoulombSingleton::LRHandlerType> LRCoulombSingleton::getHandle
     else if (this_lr_type == NATOLI)
     {
       app_log() << "\n  Creating CoulombHandler with the Natoli Optimized Breakup. " << std::endl;
-      CoulombHandler = std::make_unique<LRHandlerSRCoulomb<CoulombFunctor<mRealType>, LPQHISRCoulombBasis>>(ref);
+      CoulombHandler = std::make_unique<LRHandlerSRCoulomb<CoulombFunctor<RealType>, LPQHISRCoulombBasis>>(ref);
     }
     else if (this_lr_type == STRICT2D)
     {
@@ -118,7 +118,7 @@ std::unique_ptr<LRCoulombSingleton::LRHandlerType> LRCoulombSingleton::getDerivH
     else if (this_lr_type == NATOLI)
     {
       app_log() << "\n  Creating CoulombDerivHandler with the Natoli Optimized Breakup. " << std::endl;
-      CoulombDerivHandler = std::make_unique<LRHandlerSRCoulomb<CoulombFunctor<mRealType>, LPQHISRCoulombBasis>>(ref);
+      CoulombDerivHandler = std::make_unique<LRHandlerSRCoulomb<CoulombFunctor<RealType>, LPQHISRCoulombBasis>>(ref);
     }
     else if (this_lr_type == ESLER)
     {
@@ -196,18 +196,18 @@ std::unique_ptr<OneDimCubicSpline<T>> createSpline4RbyVsDeriv_temp(const LRHandl
 
 
 std::unique_ptr<LRCoulombSingleton::RadFunctorType> LRCoulombSingleton::createSpline4RbyVs(const LRHandlerType* aLR,
-                                                                                           mRealType rcut,
+                                                                                           RealType rcut,
                                                                                            const GridType& agrid)
 {
-  return createSpline4RbyVs_temp(aLR, static_cast<pRealType>(rcut), agrid);
+  return createSpline4RbyVs_temp(aLR, static_cast<RealType>(rcut), agrid);
 }
 
 std::unique_ptr<LRCoulombSingleton::RadFunctorType> LRCoulombSingleton::createSpline4RbyVsDeriv(
     const LRHandlerType* aLR,
-    mRealType rcut,
+    RealType rcut,
     const GridType& agrid)
 {
-  return createSpline4RbyVsDeriv_temp(aLR, static_cast<pRealType>(rcut), agrid);
+  return createSpline4RbyVsDeriv_temp(aLR, static_cast<RealType>(rcut), agrid);
 }
 
 

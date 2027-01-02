@@ -156,7 +156,7 @@ void CoulombPBCAA::addObservables(PropertySetType& plist, BufferType& collectabl
 void CoulombPBCAA::updateSource(ParticleSet& s)
 {
   s.update();
-  mRealType eL(0.0), eS(0.0);
+  RealType eL(0.0), eS(0.0);
   if (ComputeForces)
   {
     forces_ = 0.0;
@@ -230,9 +230,9 @@ void CoulombPBCAA::mw_evaluatePerParticle(const RefVectorWithLeader<OperatorBase
   auto evaluate_walker = [num_centers, &v_sample,
                           &pp_consts](const int iw, const CoulombPBCAA& cpbcaa, const ParticleSet& pset,
                                       Matrix<RealType>& pp_sr_values) -> RealType {
-    mRealType Vsr = 0.0;
-    mRealType Vlr = 0.0;
-    mRealType Vc  = cpbcaa.myConst;
+    RealType Vsr = 0.0;
+    RealType Vlr = 0.0;
+    RealType Vc  = cpbcaa.myConst;
     v_sample.zero();
     {
       const StructFact& PtclRhoK(pset.getSK());
@@ -524,10 +524,10 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalSRwithForces(ParticleSet& P)
   const auto& d_aa(P.getDistTableAA(d_aa_ID));
   DistanceTable::DistRow dist(NumCenters);
   DistanceTable::DisplRow dr(NumCenters);
-  mRealType SR = 0.0;
+  RealType SR = 0.0;
   for (size_t ipart = 1; ipart < (NumCenters / 2 + 1); ipart++)
   {
-    mRealType esum = 0.0;
+    RealType esum = 0.0;
     d_aa.evalRow(P, ipart, dist, dr, 0, ipart);
     for (size_t j = 0; j < ipart; ++j)
     {
@@ -580,10 +580,10 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalSRwithForces(ParticleSet& P)
  */
 CoulombPBCAA::Return_t CoulombPBCAA::evalConsts(bool report)
 {
-  mRealType Consts = 0.0; // constant term
-  mRealType v1;           //single particle energy
-  mRealType vl_r0 = lr_aa_->evaluateLR_r0();
-  mRealType vs_k0 = lr_aa_->evaluateSR_k0();
+  RealType Consts = 0.0; // constant term
+  RealType v1;           //single particle energy
+  RealType vl_r0 = lr_aa_->evaluateLR_r0();
+  RealType vs_k0 = lr_aa_->evaluateSR_k0();
 
   if (quasi2d) // background term has z dependence
   {            // just evaluate the Madelung term
@@ -596,8 +596,8 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalConsts(bool report)
       app_log() << "   1/V vsr_k0 = " << vs_k0 << std::endl;
     }
     // make sure we can ignore the short-range Madelung sum
-    mRealType Rws           = wigner_seitz_radius_;
-    mRealType rvsr_at_image = Rws * lr_aa_->evaluate(Rws, 1.0 / Rws);
+    RealType Rws           = wigner_seitz_radius_;
+    RealType rvsr_at_image = Rws * lr_aa_->evaluate(Rws, 1.0 / Rws);
     if (rvsr_at_image > 1e-6)
     {
       std::ostringstream msg;
@@ -646,7 +646,7 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalSR(const ParticleSet& P) const
 {
   ScopedTimer local_timer(evalSR_timer_);
   const auto& d_aa(P.getDistTableAA(d_aa_ID));
-  mRealType SR = 0.0;
+  RealType SR = 0.0;
 #pragma omp parallel reduction(+ : SR)
   {
     DistanceTable::DistRow dist(NumCenters);
@@ -654,7 +654,7 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalSR(const ParticleSet& P) const
 #pragma omp for
     for (size_t ipart = 1; ipart < (NumCenters / 2 + 1); ipart++)
     {
-      mRealType esum = 0.0;
+      RealType esum = 0.0;
       d_aa.evalRow(P, ipart, dist, displ, 0, ipart);
       for (size_t j = 0; j < ipart; ++j)
         esum += Zat[j] * rVs->splint(dist[j]) / dist[j];
@@ -717,7 +717,7 @@ static void evalSR_offload_chunks(const size_t nw,
     PRAGMA_OFFLOAD("omp target teams distribute num_teams(nw)")
     for (std::uint32_t iw = 0; iw < nw; iw++)
     {
-      CoulombPBCAA::mRealType SR = 0.0;
+      CoulombPBCAA::RealType SR = 0.0;
       PRAGMA_OFFLOAD("omp parallel for reduction(+ : SR)")
       for (std::uint32_t jcol = 0; jcol < total_num; jcol++)
         for (std::uint32_t irow = first; irow < last; irow++)
@@ -729,7 +729,7 @@ static void evalSR_offload_chunks(const size_t nw,
           const size_t i = irow < jcol ? irow : total_num - 1 - irow;
           const size_t j = irow < jcol ? jcol : total_num - 1 - jcol;
 
-          SR += static_cast<CoulombPBCAA::mRealType>(
+          SR += static_cast<CoulombPBCAA::RealType>(
               Zat[i] * Zat[j] *
               OneDimCubicSplineLinearGrid<SplineT>::splint(r_min, r_max, X, delta_inv, m_Y, m_Y2, first_deriv,
                                                            const_value, static_cast<SplineT>(dist)) /
@@ -837,7 +837,7 @@ Matrix<CoulombPBCAA::RealType> CoulombPBCAA::mw_evalSRPerParticle(const RefVecto
 CoulombPBCAA::Return_t CoulombPBCAA::evalLR(const ParticleSet& P) const
 {
   ScopedTimer local_timer(evalLR_timer_);
-  mRealType res = 0.0;
+  RealType res = 0.0;
   const StructFact& PtclRhoK(P.getSK());
   if (quasi2d)
   {
@@ -859,10 +859,10 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalLR(const ParticleSet& P) const
   {
     for (int spec1 = 0; spec1 < NumSpecies; spec1++)
     {
-      mRealType Z1 = Zspec[spec1];
+      RealType Z1 = Zspec[spec1];
       for (int spec2 = spec1; spec2 < NumSpecies; spec2++)
       {
-        mRealType temp = lr_aa_->evaluate(P.getSimulationCell().getKLists().getKShell(), PtclRhoK.rhok_r[spec1],
+        RealType temp = lr_aa_->evaluate(P.getSimulationCell().getKLists().getKShell(), PtclRhoK.rhok_r[spec1],
                                           PtclRhoK.rhok_i[spec1], PtclRhoK.rhok_r[spec2], PtclRhoK.rhok_i[spec2]);
         if (spec2 == spec1)
           temp *= 0.5;
@@ -875,9 +875,9 @@ CoulombPBCAA::Return_t CoulombPBCAA::evalLR(const ParticleSet& P) const
 
 void CoulombPBCAA::evalPerParticleConsts(Vector<RealType>& pp_consts) const
 {
-  mRealType v1; //single particle energy
-  mRealType vl_r0 = lr_aa_->evaluateLR_r0();
-  mRealType vs_k0 = lr_aa_->evaluateSR_k0();
+  RealType v1; //single particle energy
+  RealType vl_r0 = lr_aa_->evaluateLR_r0();
+  RealType vs_k0 = lr_aa_->evaluateSR_k0();
 
   if (quasi2d)
     throw std::runtime_error("Batched per particle eval is not supported for quasi2d");

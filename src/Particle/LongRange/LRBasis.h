@@ -18,7 +18,6 @@
 
 #include "Particle/ParticleSet.h"
 #include "Pools/PooledData.h"
-#include "coulomb_types.h"
 
 namespace qmcplusplus
 {
@@ -32,12 +31,13 @@ namespace qmcplusplus
 
 struct LRBasis
 {
-  DECLARE_COULOMB_TYPES
+  using RealType = QMCTraits::RealType;
+  using PosType  = QMCTraits::PosType;
 
   ///size of the basis elements
   int BasisSize;
   ///Real-space cutoff for short-range part
-  mRealType m_rc;
+  RealType m_rc;
 
   ///Typedef for the lattice-type. We don't need the full particle-set.
   using ParticleLayout = qmcplusplus::Lattice;
@@ -56,19 +56,19 @@ public:
   inline int NumBasisElem() const { return BasisSize; }
 
   //Real-space basis function + integral: override these
-  virtual mRealType h(int n, mRealType r) const = 0;
-  virtual mRealType hintr2(int n) const         = 0;
-  virtual mRealType dh_dr(int n, mRealType r) const { return 0.0; };
+  virtual RealType h(int n, RealType r) const = 0;
+  virtual RealType hintr2(int n) const         = 0;
+  virtual RealType dh_dr(int n, RealType r) const { return 0.0; };
   //k-space basis function: override this
-  virtual mRealType c(int m, mRealType k) const = 0;
+  virtual RealType c(int m, RealType k) const = 0;
   //k-space basis function k space derivative.
-  virtual mRealType dc_dk(int m, mRealType k) const { return 0.0; };
+  virtual RealType dc_dk(int m, RealType k) const { return 0.0; };
 
   //
   // df(m,r) is included for legacy reasons.  Please use dh_dr
   //
 
-  inline mRealType df(int m, mRealType r) const { return dh_dr(m, r); };
+  inline RealType df(int m, RealType r) const { return dh_dr(m, r); };
 
   ///$f(r,{tn})$ returns the value of $\sum_n t_n*h_{\alpha n}(r)$
   ///   r is radial position (scalar)
@@ -83,9 +83,9 @@ public:
  * 
  */
 
-  inline mRealType f(mRealType r, const std::vector<mRealType>& coefs) const
+  inline RealType f(RealType r, const std::vector<RealType>& coefs) const
   {
-    mRealType f = 0.0;
+    RealType f = 0.0;
     //RealType df = myFunc.df(r, rinv);
     for (int n = 0; n < coefs.size(); n++)
       f += coefs[n] * h(n, r);
@@ -101,9 +101,9 @@ public:
  * 
  */
 
-  inline mRealType df_dr(mRealType r, const std::vector<mRealType>& coefs) const
+  inline RealType df_dr(RealType r, const std::vector<RealType>& coefs) const
   {
-    mRealType df = 0.0;
+    RealType df = 0.0;
     //RealType df = myFunc.df(r, rinv);
     for (int n = 0; n < coefs.size(); n++)
       df += coefs[n] * dh_dr(n, r);
@@ -120,9 +120,9 @@ public:
  */
 
 
-  inline mRealType fk(mRealType k, const std::vector<mRealType> coefs) const
+  inline RealType fk(RealType k, const std::vector<RealType> coefs) const
   {
-    mRealType fk = 0.0;
+    RealType fk = 0.0;
     for (int n = 0; n < coefs.size(); n++)
       fk += coefs[n] * c(n, k);
     return fk;
@@ -137,18 +137,18 @@ public:
  * 
  */
 
-  inline mRealType dfk_dk(mRealType k, const std::vector<mRealType> coefs) const
+  inline RealType dfk_dk(RealType k, const std::vector<RealType> coefs) const
   {
-    mRealType dfk = 0.0;
+    RealType dfk = 0.0;
     for (int n = 0; n < coefs.size(); n++)
       dfk += coefs[n] * dc_dk(n, k);
     return dfk;
   }
 
   //May need extra functionality when resetting rc. Override this.
-  virtual void set_rc(mRealType rc) = 0;
-  inline mRealType get_rc() const { return m_rc; }
-  inline mRealType get_CellVolume() const { return Lattice.Volume; }
+  virtual void set_rc(RealType rc) = 0;
+  inline RealType get_rc() const { return m_rc; }
+  inline RealType get_CellVolume() const { return Lattice.Volume; }
   inline void set_Lattice(const ParticleLayout& ref) { Lattice = ref; }
   inline const ParticleLayout& get_Lattice() const { return Lattice; }
 };

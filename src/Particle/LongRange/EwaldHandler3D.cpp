@@ -62,13 +62,13 @@ void EwaldHandler3D::fillFk(const KContainer& KList)
 
   Fk_symm.resize(MaxKshell);
   kMag.resize(MaxKshell);
-  mRealType kgauss = 1.0 / (4 * Sigma * Sigma);
-  mRealType knorm  = 4 * M_PI / Volume;
+  RealType kgauss = 1.0 / (4 * Sigma * Sigma);
+  RealType knorm  = 4 * M_PI / Volume;
   const auto ksq = KList.getKSQ();
   for (int ks = 0, ki = 0; ks < Fk_symm.size(); ks++)
   {
-    mRealType t2e = ksq[ki] * kgauss;
-    mRealType uk  = knorm * std::exp(-t2e) / ksq[ki];
+    RealType t2e = ksq[ki] * kgauss;
+    RealType uk  = knorm * std::exp(-t2e) / ksq[ki];
     Fk_symm[ks]   = uk;
     while (ki < kshell[ks + 1] && ki < Fk.size())
       Fk[ki++] = uk;
@@ -81,11 +81,11 @@ void EwaldHandler3D::fillFk(const KContainer& KList)
   app_log().flush();
 }
 
-EwaldHandler3D::mRealType EwaldHandler3D::evaluate_vlr_k(mRealType k) const
+EwaldHandler3D::RealType EwaldHandler3D::evaluate_vlr_k(RealType k) const
 {
-  mRealType kgauss = 1.0 / (4 * Sigma * Sigma);
-  mRealType knorm  = 4 * M_PI / Volume;
-  mRealType k2     = k * k;
+  RealType kgauss = 1.0 / (4 * Sigma * Sigma);
+  RealType knorm  = 4 * M_PI / Volume;
+  RealType k2     = k * k;
   return knorm * std::exp(-k2 * kgauss) / k2;
 }
 

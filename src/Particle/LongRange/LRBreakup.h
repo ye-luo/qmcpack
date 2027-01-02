@@ -28,7 +28,8 @@ namespace qmcplusplus
 template<class BreakupBasis>
 struct LRBreakup
 {
-  DECLARE_COULOMB_TYPES
+  using RealType = QMCTraits::RealType;
+  using PosType  = QMCTraits::PosType;
 
   //Typedef for the lattice-type. We don't need the full particle-set.
   using ParticleLayout = Lattice;
@@ -36,47 +37,47 @@ struct LRBreakup
   //We use an internal k-list with degeneracies to do the breakup.
   //We do this because the number of vectors is much larger than we'd
   //use elsewhere.
-  void AddKToList(mRealType k, mRealType degeneracy = 1.0);
+  void AddKToList(RealType k, RealType degeneracy = 1.0);
 
   ///The basis to be used for breakup.
   BreakupBasis& Basis;
   /// For each k,  KList[k][0] = |k| and KList[k][1] = degeneracy
-  std::vector<TinyVector<mRealType, 2>> KList;
+  std::vector<TinyVector<RealType, 2>> KList;
   /** setup KList
    * @param kc k-space cutoff for long-range sums
    * @param kcont  k at which approximate (spherical shell) degeneracies are used.
    * @param kmax largest k used for performing the breakup
    * @return the maximum kshell for the given kc
    */
-  int SetupKVecs(mRealType kc, mRealType kcont, mRealType kmax);
+  int SetupKVecs(RealType kc, RealType kcont, RealType kmax);
 
   //Fk is FT of F_full(r) up to kmax
   //adjust is used for constraining values in the breakup
 
   /* REPLACED SO WE CAN USE TYPES OTHER THAN STL VECTOR.
-      mRealType DoBreakup(const std::vector<mRealType> &Fk, std::vector<mRealType> &t,
+      RealType DoBreakup(const std::vector<RealType> &Fk, std::vector<RealType> &t,
   		       const std::vector<bool> &adjust);
-      mRealType DoBreakup(const std::vector<mRealType> &Fk, std::vector<mRealType> &t);
+      RealType DoBreakup(const std::vector<RealType> &Fk, std::vector<RealType> &t);
   */
-  mRealType DoBreakup(mRealType* Fk, mRealType* t, mRealType* adjust);
-  mRealType DoGradBreakup(mRealType* Fk, mRealType* t, mRealType* adjust);
-  mRealType DoStrainBreakup(mRealType* Fk, mRealType* dFk, mRealType* t, mRealType* adjust);
-  void DoAllBreakup(mRealType* chisqr,
-                    mRealType* Fk,
-                    mRealType* dFk,
-                    mRealType* t,
-                    mRealType* gt,
-                    mRealType* dt,
-                    mRealType* adjust);
-  mRealType DoBreakup(mRealType* Fk, mRealType* t)
+  RealType DoBreakup(RealType* Fk, RealType* t, RealType* adjust);
+  RealType DoGradBreakup(RealType* Fk, RealType* t, RealType* adjust);
+  RealType DoStrainBreakup(RealType* Fk, RealType* dFk, RealType* t, RealType* adjust);
+  void DoAllBreakup(RealType* chisqr,
+                    RealType* Fk,
+                    RealType* dFk,
+                    RealType* t,
+                    RealType* gt,
+                    RealType* dt,
+                    RealType* adjust);
+  RealType DoBreakup(RealType* Fk, RealType* t)
   {
-    const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+    const RealType tolerance = std::numeric_limits<RealType>::epsilon();
     //t must be allocated up to Basis.NumBasisElem();
     //Fk must be allocated and filled up to KList.size();
     //  assert(t.size()==Basis.NumBasisElem());
-    Matrix<mRealType> A;
-    std::vector<mRealType> b;
-    Matrix<mRealType> cnk;
+    Matrix<RealType> A;
+    std::vector<RealType> b;
+    Matrix<RealType> cnk;
     int numElem = Basis.NumBasisElem(); //t.size();
     A.resize(numElem, numElem);
     b.resize(numElem, 0.0);
@@ -88,7 +89,7 @@ struct LRBreakup
     {
       for (int ki = 0; ki < KList.size(); ki++)
       {
-        mRealType k = KList[ki][0];
+        RealType k = KList[ki][0];
         cnk(n, ki)  = Basis.c(n, k);
       }
     }
@@ -105,18 +106,18 @@ struct LRBreakup
     }
     //////////////////////////
     //Do the SVD:
-    // Matrix<mRealType> U(numElem, numElem), V(numElem, numElem);
-    // std::vector<mRealType> S(numElem), Sinv(numElem);
+    // Matrix<RealType> U(numElem, numElem), V(numElem, numElem);
+    // std::vector<RealType> S(numElem), Sinv(numElem);
     //////////////////////////
     //  SVdecomp(A, U, S, V);
     //////////////////////////
     int M = A.rows();
     int N = A.cols();
-    Matrix<mRealType> Atrans(N, M);
-    Matrix<mRealType> U, V;
+    Matrix<RealType> Atrans(N, M);
+    Matrix<RealType> U, V;
     U.resize(std::min(M, N), M);
     V.resize(N, std::min(M, N));
-    std::vector<mRealType> S, Sinv;
+    std::vector<RealType> S, Sinv;
     S.resize(std::min(N, M));
     //Do the transpose
     for (int i = 0; i < M; i++)
@@ -130,13 +131,13 @@ struct LRBreakup
     int LDU    = M;
     int LDVT   = std::min(M, N);
     int LWORK  = 10 * std::max(3 * std::min(N, M) + std::max(M, N), 5 * std::min(M, N));
-    std::vector<mRealType> WORK(LWORK);
+    std::vector<RealType> WORK(LWORK);
     int INFO;
     LAPACK::gesvd(JOBU, JOBVT, M, N, Atrans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
     assert(INFO == 0);
     int ur = U.rows();
     int uc = U.cols();
-    Matrix<mRealType> Utrans(uc, ur);
+    Matrix<RealType> Utrans(uc, ur);
     for (int i = 0; i < ur; i++)
     {
       for (int j = 0; j < uc; j++)
@@ -146,7 +147,7 @@ struct LRBreakup
     U = Utrans;
     ///////////////////////////////////
     // Zero out near-singular values
-    mRealType Smax = S[0];
+    RealType Smax = S[0];
     for (int i = 1; i < S.size(); i++)
       Smax = std::max(S[i], Smax);
     Sinv.resize(S.size());
@@ -163,7 +164,7 @@ struct LRBreakup
     // Compute t_n, removing singular values
     for (int i = 0; i < numElem; i++)
     {
-      mRealType coef = 0.0;
+      RealType coef = 0.0;
       for (int j = 0; j < numElem; j++)
         coef += U(j, i) * b[j];
       coef *= Sinv[i];
@@ -171,7 +172,7 @@ struct LRBreakup
         t[k] += coef * V(k, i);
     }
     // Calculate chi-squared
-    mRealType Yk, chi2;
+    RealType Yk, chi2;
     chi2 = 0.0;
     for (int ki = 0; ki < KList.size(); ki++)
     {
@@ -193,15 +194,15 @@ struct LRBreakup
   }
 
 
-  mRealType DoGradBreakup(mRealType* Fk, mRealType* t)
+  RealType DoGradBreakup(RealType* Fk, RealType* t)
   {
-    const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+    const RealType tolerance = std::numeric_limits<RealType>::epsilon();
     //t must be allocated up to Basis.NumBasisElem();
     //Fk must be allocated and filled up to KList.size();
     //  assert(t.size()==Basis.NumBasisElem());
-    Matrix<mRealType> A;
-    std::vector<mRealType> b;
-    Matrix<mRealType> cnk;
+    Matrix<RealType> A;
+    std::vector<RealType> b;
+    Matrix<RealType> cnk;
     int numElem = Basis.NumBasisElem(); //t.size();
     A.resize(numElem, numElem);
     b.resize(numElem, 0.0);
@@ -211,7 +212,7 @@ struct LRBreakup
     {
       for (int ki = 0; ki < KList.size(); ki++)
       {
-        mRealType k = KList[ki][0];
+        RealType k = KList[ki][0];
         cnk(n, ki)  = Basis.c(n, k);
       }
     }
@@ -222,7 +223,7 @@ struct LRBreakup
     {
       for (int ki = 0; ki < KList.size(); ki++)
       {
-        mRealType k2 = KList[ki][0] * KList[ki][0];
+        RealType k2 = KList[ki][0] * KList[ki][0];
         b[l] += k2 * KList[ki][1] * Fk[ki] * cnk(l, ki);
         for (int n = 0; n < numElem; n++)
           A(l, n) += k2 * KList[ki][1] * cnk(l, ki) * cnk(n, ki);
@@ -230,18 +231,18 @@ struct LRBreakup
     }
     //////////////////////////
     //Do the SVD:
-    // Matrix<mRealType> U(numElem, numElem), V(numElem, numElem);
-    // std::vector<mRealType> S(numElem), Sinv(numElem);
+    // Matrix<RealType> U(numElem, numElem), V(numElem, numElem);
+    // std::vector<RealType> S(numElem), Sinv(numElem);
     //////////////////////////
     //  SVdecomp(A, U, S, V);
     //////////////////////////
     int M = A.rows();
     int N = A.cols();
-    Matrix<mRealType> Atrans(N, M);
-    Matrix<mRealType> U, V;
+    Matrix<RealType> Atrans(N, M);
+    Matrix<RealType> U, V;
     U.resize(std::min(M, N), M);
     V.resize(N, std::min(M, N));
-    std::vector<mRealType> S, Sinv;
+    std::vector<RealType> S, Sinv;
     S.resize(std::min(N, M));
     //Do the transpose
     for (int i = 0; i < M; i++)
@@ -255,13 +256,13 @@ struct LRBreakup
     int LDU    = M;
     int LDVT   = std::min(M, N);
     int LWORK  = 10 * std::max(3 * std::min(N, M) + std::max(M, N), 5 * std::min(M, N));
-    std::vector<mRealType> WORK(LWORK);
+    std::vector<RealType> WORK(LWORK);
     int INFO;
     LAPACK::gesvd(JOBU, JOBVT, M, N, Atrans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
     assert(INFO == 0);
     int ur = U.rows();
     int uc = U.cols();
-    Matrix<mRealType> Utrans(uc, ur);
+    Matrix<RealType> Utrans(uc, ur);
     for (int i = 0; i < ur; i++)
     {
       for (int j = 0; j < uc; j++)
@@ -271,7 +272,7 @@ struct LRBreakup
     U = Utrans;
     ///////////////////////////////////
     // Zero out near-singular values
-    mRealType Smax = S[0];
+    RealType Smax = S[0];
     for (int i = 1; i < S.size(); i++)
       Smax = std::max(S[i], Smax);
     Sinv.resize(S.size());
@@ -288,7 +289,7 @@ struct LRBreakup
     // Compute t_n, removing singular values
     for (int i = 0; i < numElem; i++)
     {
-      mRealType coef = 0.0;
+      RealType coef = 0.0;
       for (int j = 0; j < numElem; j++)
         coef += U(j, i) * b[j];
       coef *= Sinv[i];
@@ -296,11 +297,11 @@ struct LRBreakup
         t[k] += coef * V(k, i);
     }
     // Calculate chi-squared
-    mRealType Yk, chi2;
+    RealType Yk, chi2;
     chi2 = 0.0;
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k2 = KList[ki][0] * KList[ki][0];
+      RealType k2 = KList[ki][0] * KList[ki][0];
       Yk           = Fk[ki];
       for (int n = 0; n < numElem; n++)
       {
@@ -313,7 +314,7 @@ struct LRBreakup
 };
 
 template<class BreakupBasis>
-void LRBreakup<BreakupBasis>::AddKToList(mRealType k, mRealType degeneracy /* =1.0 */)
+void LRBreakup<BreakupBasis>::AddKToList(RealType k, RealType degeneracy /* =1.0 */)
 {
   //Search for this k already in list
   int ki = 0;
@@ -321,7 +322,7 @@ void LRBreakup<BreakupBasis>::AddKToList(mRealType k, mRealType degeneracy /* =1
     ki++;
   if (ki == KList.size())
   {
-    TinyVector<mRealType, 2> temp(k, degeneracy);
+    TinyVector<RealType, 2> temp(k, degeneracy);
     KList.push_back(temp);
   }
   else
@@ -330,17 +331,17 @@ void LRBreakup<BreakupBasis>::AddKToList(mRealType k, mRealType degeneracy /* =1
 
 
 template<class BreakupBasis>
-int LRBreakup<BreakupBasis>::SetupKVecs(mRealType kc, mRealType kcont, mRealType kmax)
+int LRBreakup<BreakupBasis>::SetupKVecs(RealType kc, RealType kcont, RealType kmax)
 {
   //Add low |k| ( < kcont) k-points with exact degeneracy
   KContainer kexact;
   const auto& basis_lattice = Basis.get_Lattice();
   kexact.updateKLists(basis_lattice, kcont, basis_lattice.ndim);
   bool findK    = true;
-  mRealType kc2 = kc * kc;
+  RealType kc2 = kc * kc;
   //use at least one shell
   size_t ks = 0;
-  kc2       = std::max(kc2, static_cast<mRealType>(kexact.getKSQ()[kexact.getKShell()[ks]]));
+  kc2       = std::max(kc2, static_cast<RealType>(kexact.getKSQ()[kexact.getKShell()[ks]]));
   while (findK)
   {
     if (kexact.getKSQ()[kexact.getKShell()[ks]] > kc2)
@@ -354,7 +355,7 @@ int LRBreakup<BreakupBasis>::SetupKVecs(mRealType kc, mRealType kcont, mRealType
     AddKToList(std::sqrt(kexact.getKSQ()[kexact.getKShell()[ks]]), kexact.getKShell()[ks + 1] - kexact.getKShell()[ks]);
     ////Add these vectors to the internal list
     //int numk=0;
-    //mRealType modk2;
+    //RealType modk2;
     //for(int ki=0; ki<kexact.numk; ki++) {
     //  modk2 = dot(kexact.kpts_cart[ki],kexact.kpts_cart[ki]);
     //  if(modk2 > (kc*kc)) { //Breakup needs kc < k < kcont.
@@ -364,17 +365,17 @@ int LRBreakup<BreakupBasis>::SetupKVecs(mRealType kc, mRealType kcont, mRealType
     //}
     //Add high |k| ( >kcont, <kmax) k-points with approximate degeneracy
     //Volume of 1 K-point is (2pi)^3/(a1.a2^a3)
-  mRealType kelemvol = 8 * M_PI * M_PI * M_PI / Basis.get_CellVolume();
+  RealType kelemvol = 8 * M_PI * M_PI * M_PI / Basis.get_CellVolume();
   //Generate 4000 shells:
   const int N      = 4000;
-  mRealType deltak = (kmax - kcont) / N;
+  RealType deltak = (kmax - kcont) / N;
   for (int i = 0; i < N; i++)
   {
-    mRealType k1         = kcont + deltak * i;
-    mRealType k2         = k1 + deltak;
-    mRealType kmid       = 0.5 * (k1 + k2);
-    mRealType shellvol   = 4.0 * M_PI * (k2 * k2 * k2 - k1 * k1 * k1) / 3.0;
-    mRealType degeneracy = shellvol / kelemvol;
+    RealType k1         = kcont + deltak * i;
+    RealType k2         = k1 + deltak;
+    RealType kmid       = 0.5 * (k1 + k2);
+    RealType shellvol   = 4.0 * M_PI * (k2 * k2 * k2 - k1 * k1 * k1) / 3.0;
+    RealType degeneracy = shellvol / kelemvol;
     AddKToList(kmid, degeneracy);
     numk += static_cast<int>(degeneracy);
   }
@@ -387,18 +388,18 @@ int LRBreakup<BreakupBasis>::SetupKVecs(mRealType kc, mRealType kcont, mRealType
 
 //Do the constrained breakup
 template<class BreakupBasis>
-typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(mRealType* Fk,
-                                                                               mRealType* t,
-                                                                               mRealType* adjust)
+typename LRBreakup<BreakupBasis>::RealType LRBreakup<BreakupBasis>::DoBreakup(RealType* Fk,
+                                                                               RealType* t,
+                                                                               RealType* adjust)
 {
-  const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+  const RealType tolerance = std::numeric_limits<RealType>::epsilon();
   //t and adjust must be allocated up to Basis.NumBasisElem();
   //Fk must be allocated and filled up to KList.size();
   //  assert(t.size()==adjust.size());
   //  assert(t.size()==Basis.NumBasisElem());
-  Matrix<mRealType> A;
-  std::vector<mRealType> b;
-  Matrix<mRealType> cnk;
+  Matrix<RealType> A;
+  std::vector<RealType> b;
+  Matrix<RealType> cnk;
   int N = Basis.NumBasisElem(); //t.size();
   A.resize(N, N);
   b.resize(N, 0.0);
@@ -408,7 +409,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       cnk(n, ki)  = Basis.c(n, k);
     }
   }
@@ -429,9 +430,9 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
     if (!adjust[i])
       M--;
   //The c is for "constrained"
-  Matrix<mRealType> Ac;
+  Matrix<RealType> Ac;
   Ac.resize(M, M);
-  std::vector<mRealType> bc(M, 0.0), tc(M, 0.0);
+  std::vector<RealType> bc(M, 0.0), tc(M, 0.0);
   //Build constrained Ac and bc
   int j = 0;
   for (int col = 0; col < N; col++)
@@ -464,17 +465,17 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
     }
   // Do SVD:
   // -------
-  // Matrix<mRealType> U(M, M), V(M, M);
-  // std::vector<mRealType> S(M), Sinv(M);
+  // Matrix<RealType> U(M, M), V(M, M);
+  // std::vector<RealType> S(M), Sinv(M);
   // SVdecomp(Ac, U, S, V);
   ////////////////////////////////
   int m = Ac.rows();
   int n = Ac.cols();
-  Matrix<mRealType> Atrans(n, m);
-  Matrix<mRealType> U, V;
+  Matrix<RealType> Atrans(n, m);
+  Matrix<RealType> U, V;
   U.resize(std::min(m, n), m);
   V.resize(n, std::min(m, n));
-  std::vector<mRealType> S, Sinv;
+  std::vector<RealType> S, Sinv;
   S.resize(std::min(n, m));
   //do the transpose
   for (int i = 0; i < m; i++)
@@ -488,13 +489,13 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
   int LDU    = m;
   int LDVT   = std::min(m, n);
   int LWORK  = 10 * std::max(3 * std::min(n, m) + std::max(m, n), 5 * std::min(m, n));
-  std::vector<mRealType> WORK(LWORK);
+  std::vector<RealType> WORK(LWORK);
   int INFO;
   LAPACK::gesvd(JOBU, JOBVT, m, n, Atrans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
   assert(INFO == 0);
   int ur = U.rows();
   int uc = U.cols();
-  Matrix<mRealType> Utrans(uc, ur);
+  Matrix<RealType> Utrans(uc, ur);
   for (int i = 0; i < ur; i++)
   {
     for (int j = 0; j < uc; j++)
@@ -504,7 +505,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
   U = Utrans;
   //////////////////////////////////
   // Zero out near-singular values
-  mRealType Smax = S[0];
+  RealType Smax = S[0];
   for (int i = 1; i < M; i++)
     Smax = std::max(S[i], Smax);
   for (int i = 0; i < M; i++)
@@ -523,7 +524,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
   // Compute t_n, removing singular values
   for (int i = 0; i < M; i++)
   {
-    mRealType coef = 0.0;
+    RealType coef = 0.0;
     for (int j = 0; j < M; j++)
       coef += U(j, i) * bc[j];
     coef *= Sinv[i];
@@ -539,7 +540,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
       j++;
     }
   // Calculate chi-squared
-  mRealType Yk, chi2;
+  RealType Yk, chi2;
   chi2 = 0.0;
   for (int ki = 0; ki < KList.size(); ki++)
   {
@@ -555,18 +556,18 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoBreakup(m
 
 
 template<class BreakupBasis>
-typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreakup(mRealType* Fk,
-                                                                                   mRealType* t,
-                                                                                   mRealType* adjust)
+typename LRBreakup<BreakupBasis>::RealType LRBreakup<BreakupBasis>::DoGradBreakup(RealType* Fk,
+                                                                                   RealType* t,
+                                                                                   RealType* adjust)
 {
-  const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+  const RealType tolerance = std::numeric_limits<RealType>::epsilon();
   //t and adjust must be allocated up to Basis.NumBasisElem();
   //Fk must be allocated and filled up to KList.size();
   //  assert(t.size()==adjust.size());
   //  assert(t.size()==Basis.NumBasisElem());
-  Matrix<mRealType> A;
-  std::vector<mRealType> b;
-  Matrix<mRealType> cnk;
+  Matrix<RealType> A;
+  std::vector<RealType> b;
+  Matrix<RealType> cnk;
   int N = Basis.NumBasisElem(); //t.size();
   A.resize(N, N);
   b.resize(N, 0.0);
@@ -576,7 +577,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       cnk(n, ki)  = Basis.c(n, k);
     }
   }
@@ -586,7 +587,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k2 = KList[ki][0] * KList[ki][0];
+      RealType k2 = KList[ki][0] * KList[ki][0];
       b[l] += k2 * KList[ki][1] * Fk[ki] * cnk(l, ki);
       for (int n = 0; n < N; n++)
         A(l, n) += k2 * KList[ki][1] * cnk(l, ki) * cnk(n, ki);
@@ -598,9 +599,9 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
     if (!adjust[i])
       M--;
   //The c is for "constrained"
-  Matrix<mRealType> Ac;
+  Matrix<RealType> Ac;
   Ac.resize(M, M);
-  std::vector<mRealType> bc(M, 0.0), tc(M, 0.0);
+  std::vector<RealType> bc(M, 0.0), tc(M, 0.0);
   //Build constrained Ac and bc
   int j = 0;
   for (int col = 0; col < N; col++)
@@ -633,17 +634,17 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
     }
   // Do SVD:
   // -------
-  // Matrix<mRealType> U(M, M), V(M, M);
-  // std::vector<mRealType> S(M), Sinv(M);
+  // Matrix<RealType> U(M, M), V(M, M);
+  // std::vector<RealType> S(M), Sinv(M);
   // SVdecomp(Ac, U, S, V);
   ////////////////////////////////
   int m = Ac.rows();
   int n = Ac.cols();
-  Matrix<mRealType> Atrans(n, m);
-  Matrix<mRealType> U, V;
+  Matrix<RealType> Atrans(n, m);
+  Matrix<RealType> U, V;
   U.resize(std::min(m, n), m);
   V.resize(n, std::min(m, n));
-  std::vector<mRealType> S, Sinv;
+  std::vector<RealType> S, Sinv;
   S.resize(std::min(n, m));
   //do the transpose
   for (int i = 0; i < m; i++)
@@ -657,13 +658,13 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   int LDU    = m;
   int LDVT   = std::min(m, n);
   int LWORK  = 10 * std::max(3 * std::min(n, m) + std::max(m, n), 5 * std::min(m, n));
-  std::vector<mRealType> WORK(LWORK);
+  std::vector<RealType> WORK(LWORK);
   int INFO;
   LAPACK::gesvd(JOBU, JOBVT, m, n, Atrans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
   assert(INFO == 0);
   int ur = U.rows();
   int uc = U.cols();
-  Matrix<mRealType> Utrans(uc, ur);
+  Matrix<RealType> Utrans(uc, ur);
   for (int i = 0; i < ur; i++)
   {
     for (int j = 0; j < uc; j++)
@@ -673,7 +674,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   U = Utrans;
   //////////////////////////////////
   // Zero out near-singular values
-  mRealType Smax = S[0];
+  RealType Smax = S[0];
   for (int i = 1; i < M; i++)
     Smax = std::max(S[i], Smax);
   for (int i = 0; i < M; i++)
@@ -692,7 +693,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   // Compute t_n, removing singular values
   for (int i = 0; i < M; i++)
   {
-    mRealType coef = 0.0;
+    RealType coef = 0.0;
     for (int j = 0; j < M; j++)
       coef += U(j, i) * bc[j];
     coef *= Sinv[i];
@@ -708,7 +709,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
       j++;
     }
   // Calculate chi-squared
-  mRealType Yk, chi2;
+  RealType Yk, chi2;
   chi2 = 0.0;
   for (int ki = 0; ki < KList.size(); ki++)
   {
@@ -722,19 +723,19 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoGradBreak
   return (chi2);
 }
 template<class BreakupBasis>
-typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBreakup(mRealType* Fk,
-                                                                                     mRealType* dFk,
-                                                                                     mRealType* t,
-                                                                                     mRealType* adjust)
+typename LRBreakup<BreakupBasis>::RealType LRBreakup<BreakupBasis>::DoStrainBreakup(RealType* Fk,
+                                                                                     RealType* dFk,
+                                                                                     RealType* t,
+                                                                                     RealType* adjust)
 {
-  const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+  const RealType tolerance = std::numeric_limits<RealType>::epsilon();
   //t and adjust must be allocated up to Basis.NumBasisElem();
   //Fk must be allocated and filled up to KList.size();
   //  assert(t.size()==adjust.size());
   //  assert(t.size()==Basis.NumBasisElem());
-  Matrix<mRealType> A;
-  std::vector<mRealType> b;
-  Matrix<mRealType> dcnk;
+  Matrix<RealType> A;
+  std::vector<RealType> b;
+  Matrix<RealType> dcnk;
   int N = Basis.NumBasisElem(); //t.size();
   A.resize(N, N);
   b.resize(N, 0.0);
@@ -744,7 +745,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       dcnk(n, ki) = Basis.dc_dk(n, k); //-Basis.c(n,k);
     }
   }
@@ -754,7 +755,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k2 = KList[ki][0] * KList[ki][0];
+      RealType k2 = KList[ki][0] * KList[ki][0];
       //    b[l] += k2*KList[ki][1]*(dFk[ki]-Fk[ki]) * dcnk(l, ki);
       b[l] += k2 * KList[ki][1] * (dFk[ki]) * dcnk(l, ki);
       for (int n = 0; n < N; n++)
@@ -767,9 +768,9 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
     if (!adjust[i])
       M--;
   //The c is for "constrained"
-  Matrix<mRealType> Ac;
+  Matrix<RealType> Ac;
   Ac.resize(M, M);
-  std::vector<mRealType> bc(M, 0.0), tc(M, 0.0);
+  std::vector<RealType> bc(M, 0.0), tc(M, 0.0);
   //Build constrained Ac and bc
   int j = 0;
   for (int col = 0; col < N; col++)
@@ -802,17 +803,17 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
     }
   // Do SVD:
   // -------
-  // Matrix<mRealType> U(M, M), V(M, M);
-  // std::vector<mRealType> S(M), Sinv(M);
+  // Matrix<RealType> U(M, M), V(M, M);
+  // std::vector<RealType> S(M), Sinv(M);
   // SVdecomp(Ac, U, S, V);
   ////////////////////////////////
   int m = Ac.rows();
   int n = Ac.cols();
-  Matrix<mRealType> Atrans(n, m);
-  Matrix<mRealType> U, V;
+  Matrix<RealType> Atrans(n, m);
+  Matrix<RealType> U, V;
   U.resize(std::min(m, n), m);
   V.resize(n, std::min(m, n));
-  std::vector<mRealType> S, Sinv;
+  std::vector<RealType> S, Sinv;
   S.resize(std::min(n, m));
   //do the transpose
   for (int i = 0; i < m; i++)
@@ -826,13 +827,13 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
   int LDU    = m;
   int LDVT   = std::min(m, n);
   int LWORK  = 10 * std::max(3 * std::min(n, m) + std::max(m, n), 5 * std::min(m, n));
-  std::vector<mRealType> WORK(LWORK);
+  std::vector<RealType> WORK(LWORK);
   int INFO;
   LAPACK::gesvd(JOBU, JOBVT, m, n, Atrans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
   assert(INFO == 0);
   int ur = U.rows();
   int uc = U.cols();
-  Matrix<mRealType> Utrans(uc, ur);
+  Matrix<RealType> Utrans(uc, ur);
   for (int i = 0; i < ur; i++)
   {
     for (int j = 0; j < uc; j++)
@@ -842,7 +843,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
   U = Utrans;
   //////////////////////////////////
   // Zero out near-singular values
-  mRealType Smax = S[0];
+  RealType Smax = S[0];
   for (int i = 1; i < M; i++)
     Smax = std::max(S[i], Smax);
   for (int i = 0; i < M; i++)
@@ -861,7 +862,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
   // Compute t_n, removing singular values
   for (int i = 0; i < M; i++)
   {
-    mRealType coef = 0.0;
+    RealType coef = 0.0;
     for (int j = 0; j < M; j++)
       coef += U(j, i) * bc[j];
     coef *= Sinv[i];
@@ -877,7 +878,7 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
       j++;
     }
   // Calculate chi-squared
-  mRealType Yk, chi2;
+  RealType Yk, chi2;
   chi2 = 0.0;
   for (int ki = 0; ki < KList.size(); ki++)
   {
@@ -892,29 +893,29 @@ typename LRBreakup<BreakupBasis>::mRealType LRBreakup<BreakupBasis>::DoStrainBre
 }
 
 template<class BreakupBasis>
-void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
-                                           mRealType* Fk,
-                                           mRealType* dFk,
-                                           mRealType* t,
-                                           mRealType* gt,
-                                           mRealType* dt,
-                                           mRealType* adjust)
+void LRBreakup<BreakupBasis>::DoAllBreakup(RealType* chisqrlist,
+                                           RealType* Fk,
+                                           RealType* dFk,
+                                           RealType* t,
+                                           RealType* gt,
+                                           RealType* dt,
+                                           RealType* adjust)
 {
-  const mRealType tolerance = std::numeric_limits<mRealType>::epsilon();
+  const RealType tolerance = std::numeric_limits<RealType>::epsilon();
   //t and adjust must be allocated up to Basis.NumBasisElem();
   //Fk must be allocated and filled up to KList.size();
   //  assert(t.size()==adjust.size());
   //  assert(t.size()==Basis.NumBasisElem());
-  Matrix<mRealType> A;
-  Matrix<mRealType> Af;
-  Matrix<mRealType> As;
+  Matrix<RealType> A;
+  Matrix<RealType> Af;
+  Matrix<RealType> As;
 
-  std::vector<mRealType> b;
-  std::vector<mRealType> bf;
-  std::vector<mRealType> bs;
+  std::vector<RealType> b;
+  std::vector<RealType> bf;
+  std::vector<RealType> bs;
 
-  Matrix<mRealType> cnk;
-  Matrix<mRealType> dcnk;
+  Matrix<RealType> cnk;
+  Matrix<RealType> dcnk;
 
   int N = Basis.NumBasisElem(); //t.size();
 
@@ -933,7 +934,7 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k = KList[ki][0];
+      RealType k = KList[ki][0];
       cnk(n, ki)  = Basis.c(n, k);
       dcnk(n, ki) = Basis.dc_dk(n, k); //-Basis.c(n,k);
     }
@@ -947,9 +948,9 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
   {
     for (int ki = 0; ki < KList.size(); ki++)
     {
-      mRealType k2 = KList[ki][0] * KList[ki][0];
+      RealType k2 = KList[ki][0] * KList[ki][0];
 
-      mRealType temp = KList[ki][1] * Fk[ki] * cnk(l, ki);
+      RealType temp = KList[ki][1] * Fk[ki] * cnk(l, ki);
       //    b[l] += k2*KList[ki][1]*(dFk[ki]-Fk[ki]) * dcnk(l, ki);
       b[l] += temp;
       bf[l] += k2 * temp;
@@ -974,13 +975,13 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
     if (!adjust[i])
       M--;
   //The c is for "constrained"
-  Matrix<mRealType> Ac;
-  Matrix<mRealType> Afc;
-  Matrix<mRealType> Asc;
+  Matrix<RealType> Ac;
+  Matrix<RealType> Afc;
+  Matrix<RealType> Asc;
   Ac.resize(M, M);
   Afc.resize(M, M);
   Asc.resize(M, M);
-  std::vector<mRealType> bc(M, 0.0), bfc(M, 0.0), bsc(M, 0.0), tc(M, 0.0), tfc(M, 0.0), tsc(M, 0.0);
+  std::vector<RealType> bc(M, 0.0), bfc(M, 0.0), bsc(M, 0.0), tc(M, 0.0), tfc(M, 0.0), tsc(M, 0.0);
   //Build constrained Ac and bc
   int j = 0;
   for (int col = 0; col < N; col++)
@@ -1021,18 +1022,18 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
     }
   // Do SVD:
   // -------
-  // Matrix<mRealType> U(M, M), V(M, M);
-  // std::vector<mRealType> S(M), Sinv(M);
+  // Matrix<RealType> U(M, M), V(M, M);
+  // std::vector<RealType> S(M), Sinv(M);
   // SVdecomp(Ac, U, S, V);
   ////////////////////////////////
   int m = Ac.rows();
   int n = Ac.cols();
-  Matrix<mRealType> A_trans(n, m);
-  Matrix<mRealType> Af_trans(n, m);
-  Matrix<mRealType> As_trans(n, m);
-  Matrix<mRealType> U, V;
-  Matrix<mRealType> Uf, Vf;
-  Matrix<mRealType> Us, Vs;
+  Matrix<RealType> A_trans(n, m);
+  Matrix<RealType> Af_trans(n, m);
+  Matrix<RealType> As_trans(n, m);
+  Matrix<RealType> U, V;
+  Matrix<RealType> Uf, Vf;
+  Matrix<RealType> Us, Vs;
 
   U.resize(std::min(m, n), m);
   V.resize(n, std::min(m, n));
@@ -1043,13 +1044,13 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
   Us.resize(std::min(m, n), m);
   Vs.resize(n, std::min(m, n));
 
-  std::vector<mRealType> S, Sinv;
+  std::vector<RealType> S, Sinv;
   S.resize(std::min(n, m));
 
-  std::vector<mRealType> Sf, Sfinv;
+  std::vector<RealType> Sf, Sfinv;
   Sf.resize(std::min(n, m));
 
-  std::vector<mRealType> Ss, Ssinv;
+  std::vector<RealType> Ss, Ssinv;
   Ss.resize(std::min(n, m));
   //do the transpose
   for (int i = 0; i < m; i++)
@@ -1067,7 +1068,7 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
   int LDU    = m;
   int LDVT   = std::min(m, n);
   int LWORK  = 10 * std::max(3 * std::min(n, m) + std::max(m, n), 5 * std::min(m, n));
-  std::vector<mRealType> WORK(LWORK);
+  std::vector<RealType> WORK(LWORK);
   int INFO;
   LAPACK::gesvd(JOBU, JOBVT, m, n, A_trans.data(), LDA, &S[0], U.data(), LDU, V.data(), LDVT, &WORK[0], LWORK, INFO);
   assert(INFO == 0);
@@ -1082,9 +1083,9 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
 
   int ur = U.rows();
   int uc = U.cols();
-  Matrix<mRealType> U_trans(uc, ur);
-  Matrix<mRealType> Uf_trans(uc, ur);
-  Matrix<mRealType> Us_trans(uc, ur);
+  Matrix<RealType> U_trans(uc, ur);
+  Matrix<RealType> Uf_trans(uc, ur);
+  Matrix<RealType> Us_trans(uc, ur);
   for (int i = 0; i < ur; i++)
   {
     for (int j = 0; j < uc; j++)
@@ -1106,7 +1107,7 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
   // Zero out near-singular values
 
   //First, do normal breakup.
-  mRealType Smax = S[0];
+  RealType Smax = S[0];
   for (int i = 1; i < M; i++)
     Smax = std::max(S[i], Smax);
   for (int i = 0; i < M; i++)
@@ -1164,9 +1165,9 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
 
   for (int i = 0; i < M; i++)
   {
-    mRealType coef   = 0.0;
-    mRealType coef_f = 0.0;
-    mRealType coef_s = 0.0;
+    RealType coef   = 0.0;
+    RealType coef_f = 0.0;
+    RealType coef_s = 0.0;
 
     for (int j = 0; j < M; j++)
     {
@@ -1197,9 +1198,9 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
       j++;
     }
   // Calculate chi-squared
-  mRealType Yk(0.0), chi2(0.0);
-  mRealType Yk_f(0.0), chi2_f(0.0);
-  mRealType Yk_s(0.0), chi2_s(0.0);
+  RealType Yk(0.0), chi2(0.0);
+  RealType Yk_f(0.0), chi2_f(0.0);
+  RealType Yk_s(0.0), chi2_s(0.0);
 
   for (int ki = 0; ki < KList.size(); ki++)
   {
@@ -1217,7 +1218,7 @@ void LRBreakup<BreakupBasis>::DoAllBreakup(mRealType* chisqrlist,
     chi2_f += KList[ki][0] * KList[ki][0] * KList[ki][1] * Yk_f * Yk_f;
     chi2_s += KList[ki][0] * KList[ki][0] * KList[ki][1] * Yk_s * Yk_s;
   }
-  //  std::vector<mRealType> chisqrtmp(3);
+  //  std::vector<RealType> chisqrtmp(3);
 
   chisqrlist[0] = chi2;
   chisqrlist[1] = chi2_f;

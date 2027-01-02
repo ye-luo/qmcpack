@@ -188,9 +188,9 @@ CoulombPBCAB::Return_t CoulombPBCAB::evalConsts(const ParticleSet& Peln, bool re
 {
   int nelns = Peln.getTotalNum();
   int nions = pset_ions_.getTotalNum();
-  mRealType Consts = 0.0;
-  mRealType vs_k0  = AB->evaluateSR_k0();
-  mRealType v1; //single particle energy
+  RealType Consts = 0.0;
+  RealType vs_k0  = AB->evaluateSR_k0();
+  RealType v1; //single particle energy
   for (int i = 0; i < nelns; ++i)
   {
     v1 = 0.0;
@@ -215,14 +215,14 @@ CoulombPBCAB::Return_t CoulombPBCAB::evalConsts(const ParticleSet& Peln, bool re
 
 CoulombPBCAB::Return_t CoulombPBCAB::evalSR(ParticleSet& P)
 {
-  constexpr mRealType czero(0);
+  constexpr RealType czero(0);
   const auto& d_ab(P.getDistTableAB(myTableIndex));
-  mRealType res = czero;
+  RealType res = czero;
   //can be optimized but not important enough
   for (size_t b = 0; b < NptclB; ++b)
   {
     const auto& dist = d_ab.getDistRow(b);
-    mRealType esum   = czero;
+    RealType esum   = czero;
     for (size_t a = 0; a < NptclA; ++a)
       esum += Zat[a] * Vat[a]->splint(dist[a]) / dist[a];
     res += esum * Qat[b];
@@ -233,7 +233,7 @@ CoulombPBCAB::Return_t CoulombPBCAB::evalSR(ParticleSet& P)
 
 CoulombPBCAB::Return_t CoulombPBCAB::evalLR(ParticleSet& P)
 {
-  mRealType res = 0.0;
+  RealType res = 0.0;
   const StructFact& RhoKA(pset_ions_.getSK());
   const StructFact& RhoKB(P.getSK());
   if (RhoKA.SuperCellEnum == SUPERCELL_SLAB)
@@ -244,7 +244,7 @@ CoulombPBCAB::Return_t CoulombPBCAB::evalLR(ParticleSet& P)
   {
     for (int i = 0; i < NumSpeciesA; i++)
     {
-      mRealType esum = 0.0;
+      RealType esum = 0.0;
       for (int j = 0; j < NumSpeciesB; j++)
         esum += Qspec[j] *
             AB->evaluate(pset_ions_.getSimulationCell().getKLists().getKShell(), RhoKA.rhok_r[i], RhoKA.rhok_i[i],
@@ -461,20 +461,20 @@ CoulombPBCAB::Return_t CoulombPBCAB::evalLRwithForces(ParticleSet& P)
 
 CoulombPBCAB::Return_t CoulombPBCAB::evalSRwithForces(ParticleSet& P)
 {
-  constexpr mRealType czero(0);
+  constexpr RealType czero(0);
   const auto& d_ab(P.getDistTableAB(myTableIndex));
-  mRealType res = czero;
+  RealType res = czero;
   //Temporary variables for computing energy and forces.
-  mRealType rV(0);
-  mRealType frV(0), fdrV(0);
-  mRealType rinv(1.0);
+  RealType rV(0);
+  RealType frV(0), fdrV(0);
+  RealType rinv(1.0);
   //Magnitude of force.
-  mRealType dvdr(0.0);
+  RealType dvdr(0.0);
   for (size_t b = 0; b < NptclB; ++b)
   {
     const auto& dist = d_ab.getDistRow(b);
     const auto& dr   = d_ab.getDisplRow(b);
-    mRealType esum   = czero;
+    RealType esum   = czero;
     for (size_t a = 0; a < NptclA; ++a)
     {
       //Low hanging SIMD fruit here.  See J1/J2 grad computation.

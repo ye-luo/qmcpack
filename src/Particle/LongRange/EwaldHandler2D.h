@@ -24,39 +24,39 @@ namespace qmcplusplus
 class EwaldHandler2D : public LRHandlerBase
 {
 public:
-  EwaldHandler2D(ParticleSet& ref, mRealType kc_in=-1.0);
+  EwaldHandler2D(ParticleSet& ref, RealType kc_in=-1.0);
 
   // copy constructor
   LRHandlerBase* makeClone(ParticleSet& ref) const override { return new EwaldHandler2D(*this); }
 
   // short-range part
-  inline mRealType evaluate(mRealType r, mRealType rinv) const override { return erfc(alpha*r) * rinv; }
-  inline mRealType evaluateLR_r0() const override { return 2.0 * alpha / std::sqrt(M_PI); }
+  inline RealType evaluate(RealType r, RealType rinv) const override { return erfc(alpha*r) * rinv; }
+  inline RealType evaluateLR_r0() const override { return 2.0 * alpha / std::sqrt(M_PI); }
 
   // long-range part
-  inline mRealType evaluateLR(mRealType r) const override { return erf(alpha*r) / r; }
-  inline mRealType evaluateSR_k0() const override { return 2.0 * std::sqrt(M_PI) / (alpha*area); }
+  inline RealType evaluateLR(RealType r) const override { return erf(alpha*r) / r; }
+  inline RealType evaluateSR_k0() const override { return 2.0 * std::sqrt(M_PI) / (alpha*area); }
   void fillFk(const KContainer& KList);
 
   // begin required overrides
-  inline mRealType srDf(mRealType r, mRealType rinv) const override
+  inline RealType srDf(RealType r, RealType rinv) const override
   {
     throw std::runtime_error("2D Ewald sr derivative not implemented");
   }
-  inline mRealType lrDf(mRealType r) const override
+  inline RealType lrDf(RealType r) const override
   {
     throw std::runtime_error("2D Ewald lr derivative not implemented");
   }
-  virtual mRealType evaluate_vlr_k(mRealType k) const override
+  virtual RealType evaluate_vlr_k(RealType k) const override
   {
     throw std::runtime_error("2D Ewald vlr_k not implemented");
   }
   void initBreakup(ParticleSet& ref) override {}
-  void Breakup(ParticleSet& ref, mRealType rs_in) override { initBreakup(ref); }
+  void Breakup(ParticleSet& ref, RealType rs_in) override { initBreakup(ref); }
   // overrides end
 private:
-  mRealType alpha;
-  mRealType area;
+  RealType alpha;
+  RealType area;
 };
 } // qmcplusplus
 #endif

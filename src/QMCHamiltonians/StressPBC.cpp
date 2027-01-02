@@ -189,11 +189,9 @@ SymTensor<StressPBC::RealType, OHMMS_DIM> StressPBC::evalConsts_AB(const Particl
   int nelns = P.getTotalNum();
   int nions = PtclA.getTotalNum();
 
-  using mRealType = LRHandlerType::mRealType;
-
-  SymTensor<mRealType, OHMMS_DIM> Consts = 0.0;
-  SymTensor<mRealType, OHMMS_DIM> vs_k0  = AA->evaluateSR_k0_dstrain();
-  mRealType v1; //single particle energy
+  SymTensor<RealType, OHMMS_DIM> Consts = 0.0;
+  SymTensor<RealType, OHMMS_DIM> vs_k0  = AA->evaluateSR_k0_dstrain();
+  RealType v1; //single particle energy
   for (int i = 0; i < nelns; ++i)
   {
     v1 = 0.0;

@@ -17,7 +17,7 @@
 
 namespace qmcplusplus
 {
-using mRealType = LRHandlerBase::mRealType;
+using RealType = LRHandlerBase::RealType;
 
 struct EslerCoulomb3D_ForSRCOUL
 { // stripped down version of LRCoulombSingleton::CoulombFunctor for 3D
@@ -57,8 +57,8 @@ TEST_CASE("srcoul", "[lrhandler]")
   CHECK(Approx(handler.LR_rc) == 2.5);
   CHECK(Approx(handler.LR_kc) == 12);
 
-  mRealType r, dr, rinv;
-  mRealType vsr;
+  RealType r, dr, rinv;
+  RealType vsr;
   int nr = 101;
   dr     = 5.0 / nr; // L/[# of grid points]
   for (int ir = 1; ir < nr; ir++)
@@ -103,11 +103,11 @@ TEST_CASE("srcoul df", "[lrhandler]")
 
   EslerCoulomb3D_ForSRCOUL fref;
   fref.reset(ref);
-  mRealType r, dr, rinv;
-  mRealType rm, rp; // minus (m), plus (p)
-  mRealType vsrm, vsrp, dvsr, vlrm, vlrp, dvlr;
+  RealType r, dr, rinv;
+  RealType rm, rp; // minus (m), plus (p)
+  RealType vsrm, vsrp, dvsr, vlrm, vlrp, dvlr;
   dr                           = 0.00001; // finite difference step
-  std::vector<mRealType> rlist = {0.1, 0.5, 1.0, 2.0, 2.5};
+  std::vector<RealType> rlist = {0.1, 0.5, 1.0, 2.0, 2.5};
   for (auto it = rlist.begin(); it != rlist.end(); ++it)
   {
     r = *it;

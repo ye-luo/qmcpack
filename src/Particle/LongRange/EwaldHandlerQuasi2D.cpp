@@ -17,7 +17,7 @@
 namespace qmcplusplus
 {
 
-EwaldHandlerQuasi2D::EwaldHandlerQuasi2D(ParticleSet& ref, mRealType kc_in)
+EwaldHandlerQuasi2D::EwaldHandlerQuasi2D(ParticleSet& ref, RealType kc_in)
   : LRHandlerBase(kc_in)
 {
   if (ref.getLattice().SuperCellEnum != SUPERCELL_SLAB)
@@ -33,8 +33,8 @@ EwaldHandlerQuasi2D::EwaldHandlerQuasi2D(ParticleSet& ref, mRealType kc_in)
 
 void EwaldHandlerQuasi2D::fillFk(const KContainer& KList)
 {
-  const mRealType knorm = M_PI / area;
-  mRealType kmag, uk;
+  const RealType knorm = M_PI / area;
+  RealType kmag, uk;
   const auto& kpts_cart = KList.getKptsCart();
   Fk.resize(kpts_cart.size());
   MaxKshell = KList.getKShell().size() - 1;
@@ -52,24 +52,24 @@ void EwaldHandlerQuasi2D::fillFk(const KContainer& KList)
   }
 }
 
-EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::evaluate_slab_r0(const std::vector<int>& kshell) const
+EwaldHandlerQuasi2D::RealType EwaldHandlerQuasi2D::evaluate_slab_r0(const std::vector<int>& kshell) const
 {
-  mRealType vk = -slab_vsr_k0(0.0) / area;
+  RealType vk = -slab_vsr_k0(0.0) / area;
   for (int ks = 0; ks < MaxKshell; ++ks)
   {
-    const mRealType u = static_cast<mRealType>(kshell[ks + 1] - kshell[ks]);
+    const RealType u = static_cast<RealType>(kshell[ks + 1] - kshell[ks]);
     vk += u * Fk_symm[ks] * slabFunc(0.0, kmags[ks]);
   }
   return vk;
 }
 
-EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::evaluate_slab(
+EwaldHandlerQuasi2D::RealType EwaldHandlerQuasi2D::evaluate_slab(
     const Lattice& lrbox,
     const KContainer& klists,
-    const VectorSoaContainer<pRealType, OHMMS_DIM>& dr,
+    const VectorSoaContainer<RealType, OHMMS_DIM>& dr,
     size_t n_pairs,
-    const pRealType* restrict charges,
-    PhaseFactors1D<OHMMS_DIM, 64, pRealType>& phase1d) const
+    const RealType* restrict charges,
+    PhaseFactors1D<OHMMS_DIM, 64, RealType>& phase1d) const
 {
   for (int d = 0; d < OHMMS_DIM; ++d)
     assert(klists.getTwist()[d] == 0 && "evaluate_slab requires zero twist for minimum-image displacements");
@@ -77,12 +77,12 @@ EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::evaluate_slab(
   const auto& kshell          = klists.getKShell();
   const auto& kpts            = klists.getKpts();
   constexpr size_t block_size = 64;
-  alignas(QMC_SIMD_ALIGNMENT) pRealType cr[block_size];
-  alignas(QMC_SIMD_ALIGNMENT) pRealType ci[block_size];
-  alignas(QMC_SIMD_ALIGNMENT) mRealType vk[block_size];
-  alignas(QMC_SIMD_ALIGNMENT) mRealType u_shell[block_size];
-  const pRealType* restrict z_ptr = dr.data(OHMMS_DIM - 1);
-  mRealType total                 = 0.0;
+  alignas(QMC_SIMD_ALIGNMENT) RealType cr[block_size];
+  alignas(QMC_SIMD_ALIGNMENT) RealType ci[block_size];
+  alignas(QMC_SIMD_ALIGNMENT) RealType vk[block_size];
+  alignas(QMC_SIMD_ALIGNMENT) RealType u_shell[block_size];
+  const RealType* restrict z_ptr = dr.data(OHMMS_DIM - 1);
+  RealType total                 = 0.0;
 
   for (size_t jb = 0; jb < n_pairs; jb += block_size)
   {
@@ -101,8 +101,8 @@ EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::evaluate_slab(
         for (size_t p = 0; p < nb; ++p)
           u_shell[p] += cr[p];
       }
-      const mRealType fk = Fk_symm[ks];
-      const mRealType km = kmags[ks];
+      const RealType fk = Fk_symm[ks];
+      const RealType km = kmags[ks];
       for (size_t p = 0; p < nb; ++p)
         vk[p] += u_shell[p] * fk * slabFunc(std::abs(z_ptr[jb + p]), km);
     }
@@ -112,27 +112,27 @@ EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::evaluate_slab(
   return total;
 }
 
-EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::slabFunc(mRealType z, mRealType k) const
+EwaldHandlerQuasi2D::RealType EwaldHandlerQuasi2D::slabFunc(RealType z, RealType k) const
 {
-  mRealType term1, term2;
+  RealType term1, term2;
   term1 = std::exp(slabLogf( z, k));
   term2 = std::exp(slabLogf(-z, k));
   return term1+term2;
 }
 
-EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::slabLogf(mRealType z, mRealType k) const
+EwaldHandlerQuasi2D::RealType EwaldHandlerQuasi2D::slabLogf(RealType z, RealType k) const
 {
-  mRealType z1 = alpha*z;
-  mRealType k1 = k/(2*alpha);
-  mRealType log_term = k*z + std::log(erfc(z1+k1));
+  RealType z1 = alpha*z;
+  RealType k1 = k/(2*alpha);
+  RealType log_term = k*z + std::log(erfc(z1+k1));
   return log_term;
 }
 
-EwaldHandlerQuasi2D::mRealType EwaldHandlerQuasi2D::slab_vsr_k0(mRealType z) const
+EwaldHandlerQuasi2D::RealType EwaldHandlerQuasi2D::slab_vsr_k0(RealType z) const
 {
-  mRealType z1 = alpha*z;
-  mRealType term1 = std::exp(-z1*z1) * 2*std::sqrt(M_PI)/alpha;
-  mRealType term2 = 2*M_PI*z*erfc(z1);
+  RealType z1 = alpha*z;
+  RealType term1 = std::exp(-z1*z1) * 2*std::sqrt(M_PI)/alpha;
+  RealType term2 = 2*M_PI*z*erfc(z1);
   return term1-term2;
 }
 
