@@ -325,12 +325,6 @@ inline void check_matrix_element(const std::vector<SPOSet::ValueMatrix>& mats,
   REQUIRE(group < static_cast<int>(mats.size()));
   REQUIRE(row < mats[group].rows());
   REQUIRE(col < mats[group].cols());
-#if defined(MIXED_PRECISION)
-  // Mixed precision evaluates the orbital derivatives in single precision. The largest relative
-  // deviation from the double precision reference observed was 1.7e-4 (Clang, 20 Ry orbitals);
-  // the tolerance is 10x that.
-  tol = std::max(tol, 2e-3);
-#endif
 #if defined(QMC_COMPLEX)
   CHECK(mats[group](row, col) == ComplexApprox(ref).epsilon(tol));
 #else
@@ -977,15 +971,8 @@ TEST_CASE("ZVZB stress matrix real orbitals", "[hamiltonian]")
   constexpr int KINETIC     = 0;
   constexpr int NONLOCALECP = 2;
 
-#if defined(MIXED_PRECISION)
-  // Largest deviation from double precision observed in mixed precision (Clang, 20 Ry orbitals): 1.0e-4 relative
-  // for entries larger than 1e-2, and 8.4e-7 absolute for the smaller ones; the tolerances are 10x that or more.
-  constexpr double ref_eps = 1e-3;
-  constexpr double ref_mar = 1e-5;
-#else
   constexpr double ref_eps = 1e-7;
   constexpr double ref_mar = 1e-12;
-#endif
 
   auto run = [&](const char* label, const char* wfj_xml, const RealStressReference* refs, int nrefs) {
     auto ions_ptr = std::make_unique<ParticleSet>(simulation_cell);
@@ -1060,13 +1047,7 @@ void check_golden_tensor(const StrainTensor& t, const double (&ref)[OHMMS_DIM][O
     for (int nu = 0; nu < OHMMS_DIM; ++nu)
     {
       CAPTURE(mu, nu);
-#if defined(MIXED_PRECISION)
-      // Largest deviation observed in mixed precision (Clang, 20 Ry orbitals): 3.7e-4 absolute, and
-      // 4.0e-4 relative for elements larger than 0.1; the tolerances are 10x that.
-      CHECK(t(mu, nu) == Approx(ref[mu][nu]).epsilon(4e-3).margin(4e-3));
-#else
       CHECK(t(mu, nu) == Approx(ref[mu][nu]).epsilon(1e-9).margin(1e-11));
-#endif
     }
 }
 } // namespace
@@ -1384,15 +1365,9 @@ void move_electrons(ParticleSet& P)
 // tolerance for comparing a value stored in the full precision walker property list with the same value read back
 // through QMCHamiltonian::getObservable, which returns RealType: float rounding in mixed precision, exact in double
 // precision.
-#if defined(MIXED_PRECISION)
-constexpr double acstress_eps       = 1e-5;
-constexpr double acstress_mar       = 1e-7;
-constexpr double acstress_store_eps = 1e-6;
-#else
 constexpr double acstress_eps       = 1e-12;
 constexpr double acstress_mar       = 1e-14;
 constexpr double acstress_store_eps = 0.0;
-#endif
 
 void check_acstress_columns(const std::vector<double>& observed, const std::vector<double>& expected)
 {

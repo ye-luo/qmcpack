@@ -42,10 +42,8 @@ struct CoulombPBCAA::CoulombPBCAAMultiWalkerResource : public Resource
 
   /// scratch buffer for chunked multi-walker AA pair distances on device
   Vector<RealType, OffloadAllocator<RealType>> mw_distances_subset;
-#ifndef MIXED_PRECISION
   /// FP32 scratch buffer for chunked multi-walker AA pair distances on device
   Vector<float, OffloadAllocator<float>> mw_distances_subset_fp32;
-#endif
 
   /// a walkers worth of per particle coulomb AA potential values
   Vector<RealType> v_sample;
@@ -463,23 +461,17 @@ void CoulombPBCAA::initBreakup(ParticleSet& ref_pset)
   Zat.resize(NumCenters);
   Zat_offload = std::make_shared<Vector<RealType, OffloadPinnedAllocator<RealType>>>(NumCenters);
   auto& Zat_ref(*Zat_offload);
-#ifndef MIXED_PRECISION
   Zat_offload_fp32 = std::make_shared<Vector<float, OffloadPinnedAllocator<float>>>(NumCenters);
   auto& Zat_fp32_ref(*Zat_offload_fp32);
-#endif
   for (int iat = 0; iat < NumCenters; iat++)
   {
-    SpeciesID[iat] = ref_pset.GroupID[iat];
-    Zat[iat]       = Zspec[ref_pset.GroupID[iat]];
-    Zat_ref[iat]   = Zat[iat];
-#ifndef MIXED_PRECISION
+    SpeciesID[iat]    = ref_pset.GroupID[iat];
+    Zat[iat]          = Zspec[ref_pset.GroupID[iat]];
+    Zat_ref[iat]      = Zat[iat];
     Zat_fp32_ref[iat] = static_cast<float>(Zat[iat]);
-#endif
   }
   Zat_ref.updateTo();
-#ifndef MIXED_PRECISION
   Zat_fp32_ref.updateTo();
-#endif
 
   lr_aa_ = LRCoulombSingleton::getHandler(ref_pset);
   //AA->initBreakup(*PtclRef);
@@ -495,10 +487,8 @@ void CoulombPBCAA::initBreakup(ParticleSet& ref_pset)
   if (rVs == nullptr)
     rVs = LRCoulombSingleton::createSpline4RbyVs(lr_aa_.get(), myRcut, myGrid);
 
-  rVs_offload = std::make_shared<const OffloadSpline>(*rVs);
-#ifndef MIXED_PRECISION
+  rVs_offload      = std::make_shared<const OffloadSpline>(*rVs);
   rVs_offload_fp32 = std::make_shared<const OffloadSplineFP32>(*rVs);
-#endif
 
   if (ComputeForces)
   {
@@ -781,14 +771,12 @@ std::vector<CoulombPBCAA::Return_t> CoulombPBCAA::mw_evalSR_offload(const RefVec
     auto value_ptr = values_offload.data();
     values_offload.updateTo();
 
-#ifndef MIXED_PRECISION
     if (caa_leader.use_fp32_dist_)
       evalSR_offload_chunks(nw, total_num, total_num_half, num_padded, chunk_size, num_chunks, required_size,
                             dtaa_leader, dt_list, p_list, mw_res.mw_distances_subset_fp32,
                             *caa_leader.rVs_offload_fp32, caa_leader.Zat_offload_fp32->data(), value_ptr,
                             caa_leader.offload_timer_);
     else
-#endif
       evalSR_offload_chunks(nw, total_num, total_num_half, num_padded, chunk_size, num_chunks, required_size,
                             dtaa_leader, dt_list, p_list, mw_res.mw_distances_subset, *caa_leader.rVs_offload,
                             caa_leader.Zat_offload->data(), value_ptr, caa_leader.offload_timer_);

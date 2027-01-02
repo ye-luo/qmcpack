@@ -254,7 +254,6 @@ public:
                                    size_t range_end,
                                    OffloadVector& mw_dist) const = 0;
 
-#ifndef MIXED_PRECISION
   /// FP32 output overload of mw_evalNewOldDists (computations remain in RealType; row stride remains getAlignedSize<RealType>(num_sources))
   virtual void mw_evalNewOldDists(const RefVectorWithLeader<ParticleSet>& p_list,
                                   IndexType iat,
@@ -266,7 +265,6 @@ public:
                                    size_t range_begin,
                                    size_t range_end,
                                    OffloadVectorT<float>& mw_dist) const = 0;
-#endif
 
   /** compute a row of distances and displacements for particle iat against [first, last)
    * @param coords particle coordinates
@@ -432,13 +430,11 @@ public:
                             OffloadVector& mw_dist,
                             OffloadPinnedBuffer& offload_input) const = 0;
 
-#ifndef MIXED_PRECISION
   /// FP32 output overload of mw_evalDists (computations remain in RealType; row stride remains getAlignedSize<RealType>(num_sources))
   virtual void mw_evalDists(const RefVectorWithLeader<const DistanceTableAB>& dt_list,
                             const RefVectorWithLeader<const DynamicCoordinates>& coords_list,
                             OffloadVectorT<float>& mw_dist,
                             OffloadPinnedBuffer& offload_input) const = 0;
-#endif
 };
 } // namespace qmcplusplus
 #endif

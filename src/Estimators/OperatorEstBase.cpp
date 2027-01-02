@@ -52,21 +52,8 @@ void OperatorEstBase::write(hdf_archive& file)
 {
   if (h5desc_.empty())
     return;
-  // We have to do this to deal with the legacy design that Observables using
-  // collectables in mixed precision were accumulated in float but always written
-  // to hdf5 in double.
-#ifdef MIXED_PRECISION
-  std::vector<QMCT::FullPrecRealType> expanded_data(data_.size(), 0.0);
-  std::copy_n(data_.begin(), data_.size(), expanded_data.begin());
-  assert(!data_.empty());
-  // auto total = std::accumulate(data_->begin(), data_->end(), 0.0);
-  // std::cout << "data size: " << data_->size() << " : " << total << '\n';
-  for (auto& h5d : h5desc_)
-    h5d.write(expanded_data.data(), file);
-#else
   for (auto& h5d : h5desc_)
     h5d.write(data_.data(), file);
-#endif
   file.pop();
 }
 

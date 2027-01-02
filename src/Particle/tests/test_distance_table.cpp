@@ -905,9 +905,7 @@ TEST_CASE("distance_table_AA_offload_mw_apis", "[distance_table][xml]")
     }
   };
   check_mw_new_old(DistanceTable::RealType{});
-#ifndef MIXED_PRECISION
   check_mw_new_old(float{});
-#endif
 
   // 2. Verify mw_evalDistsInRange against host evalRow
   RefVectorWithLeader<DistanceTable> dt_list(p_list.getLeader().getDistTable(ee_tid));
@@ -942,9 +940,7 @@ TEST_CASE("distance_table_AA_offload_mw_apis", "[distance_table][xml]")
     }
   };
   check_mw_range(DistanceTable::RealType{});
-#ifndef MIXED_PRECISION
   check_mw_range(float{});
-#endif
 }
 
 TEST_CASE("distance_table_AB_offload_mw_evalDists", "[distance_table][xml]")
@@ -983,9 +979,7 @@ TEST_CASE("distance_table_AB_offload_mw_evalDists", "[distance_table][xml]")
   };
 
   DistanceTable::OffloadVector mw_dist;
-#ifndef MIXED_PRECISION
   DistanceTable::OffloadVectorT<float> mw_dist_fp32;
-#endif
   DistanceTable::OffloadPinnedBuffer offload_input;
   std::ostream null_out(nullptr);
 
@@ -1018,9 +1012,7 @@ TEST_CASE("distance_table_AB_offload_mw_evalDists", "[distance_table][xml]")
     auto dt_ion0 = createDistanceTableAB(ions, "virtual", null_out);
     auto dt_ion1 = createDistanceTableAB(ions, "virtual", null_out);
     check_mw_evalDists({dt_ion0.get(), dt_ion1.get()}, {&vp_coords0, &vp_coords1}, mw_dist, offload_input);
-#ifndef MIXED_PRECISION
     check_mw_evalDists({dt_ion0.get(), dt_ion1.get()}, {&vp_coords0, &vp_coords1}, mw_dist_fp32, offload_input);
-#endif
 
     // Zero total targets should be a safe no-op
     RefVectorWithLeader<const DistanceTableAB> empty_dt_list(*dt_ion0, {*dt_ion0, *dt_ion1});
@@ -1031,9 +1023,7 @@ TEST_CASE("distance_table_AB_offload_mw_evalDists", "[distance_table][xml]")
     auto dt_elec0 = createDistanceTableAB(elecs0, "virtual", null_out);
     auto dt_elec1 = createDistanceTableAB(elecs1, "virtual", null_out);
     check_mw_evalDists({dt_elec0.get(), dt_elec1.get()}, {&vp_coords0, &vp_coords1}, mw_dist, offload_input);
-#ifndef MIXED_PRECISION
     check_mw_evalDists({dt_elec0.get(), dt_elec1.get()}, {&vp_coords0, &vp_coords1}, mw_dist_fp32, offload_input);
-#endif
   }
 
   // 2. Open BC with per-walker offload sources
@@ -1067,9 +1057,7 @@ TEST_CASE("distance_table_AB_offload_mw_evalDists", "[distance_table][xml]")
     auto dt0 = createDistanceTableAB(src0, "virtual", null_out);
     auto dt1 = createDistanceTableAB(src1, "virtual", null_out);
     check_mw_evalDists({dt0.get(), dt1.get()}, {&tgt0, &tgt1}, mw_dist, offload_input);
-#ifndef MIXED_PRECISION
     check_mw_evalDists({dt0.get(), dt1.get()}, {&tgt0, &tgt1}, mw_dist_fp32, offload_input);
-#endif
   }
 }
 

@@ -101,12 +101,7 @@ private:
 
 using KContainer = KContainerT<QMCTraits::RealType>;
 
-#ifdef MIXED_PRECISION
-extern template class KContainerT<float>;
 extern template class KContainerT<double>;
-#else
-extern template class KContainerT<double>;
-#endif
 
 } // namespace qmcplusplus
 

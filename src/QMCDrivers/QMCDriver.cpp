@@ -114,14 +114,7 @@ QMCDriver::QMCDriver(const ProjectData& project_data,
   m_param.add(Tau, "time_step");
   //m_param.add(Tau,"Tau");
   m_param.add(Tau, "tau");
-  // by default call recompute at the end of each block in the mixed precision case.
-#ifdef MIXED_PRECISION
-  // cpu mixed precision
-  nBlocksBetweenRecompute = 1;
-#else
-  // cpu double precision
   nBlocksBetweenRecompute = 10;
-#endif
   m_param.add(nBlocksBetweenRecompute, "blocks_between_recompute");
   ////add each OperatorBase to W.PropertyList so that averages can be taken
   //H.add2WalkerProperty(W);

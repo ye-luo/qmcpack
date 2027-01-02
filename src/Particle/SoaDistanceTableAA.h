@@ -92,7 +92,6 @@ struct SoaDistanceTableAA : public DTD_BConds<T, D, SC>, public DistanceTableAA
                           OffloadVector& mw_new_old_dist_displ) const override
   { mw_evalNewOldDistsImpl(p_list, iat, mw_new_old_dist_displ); }
 
-#ifndef MIXED_PRECISION
   void mw_evalDistsInRange(const RefVectorWithLeader<DistanceTable>& dt_list,
                            const RefVectorWithLeader<ParticleSet>& p_list,
                            size_t range_begin,
@@ -104,7 +103,6 @@ struct SoaDistanceTableAA : public DTD_BConds<T, D, SC>, public DistanceTableAA
                           IndexType iat,
                           OffloadVectorT<float>& mw_new_old_dist_displ) const override
   { mw_evalNewOldDistsImpl(p_list, iat, mw_new_old_dist_displ); }
-#endif
 
   ///evaluate the temporary pair relations on host
   inline void move(const ParticleSet& P, const PosType& rnew, const IndexType iat, bool prepare_old) override

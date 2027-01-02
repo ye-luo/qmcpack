@@ -283,10 +283,5 @@ void KContainerT<REAL>::BuildKLists(const Lattice& lattice,
   }
 }
 
-#ifdef MIXED_PRECISION
-template class KContainerT<float>;
 template class KContainerT<double>;
-#else
-template class KContainerT<double>;
-#endif
 } // namespace qmcplusplus

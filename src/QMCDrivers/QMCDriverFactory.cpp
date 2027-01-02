@@ -322,10 +322,6 @@ std::unique_ptr<QMCDriverInterface> QMCDriverFactory::createQMCDriver(xmlNodePtr
     }
     else if (das.new_run_type == QMCRunType::LINEAR_OPTIMIZE_BATCH)
     {
-#ifdef MIXED_PRECISION
-      APP_ABORT("QMCDriverFactory::createQMCDriver : method=\"linear_batch\" is not safe with CPU mixed precision. "
-                "Please use full precision build instead.");
-#endif
       app_summary() << "\n========================================"
                        "\n  Reading WFOpt driver XML input section"
                        "\n========================================"

@@ -79,13 +79,11 @@ struct SoaDistanceTableAB : public DTD_BConds<T, D, SC>, public DistanceTableAB
                     OffloadPinnedBuffer& offload_input) const override
   { mw_evalDistsImpl(dt_list, coords_list, mw_dist, offload_input); }
 
-#ifndef MIXED_PRECISION
   void mw_evalDists(const RefVectorWithLeader<const DistanceTableAB>& dt_list,
                     const RefVectorWithLeader<const DynamicCoordinates>& coords_list,
                     OffloadVectorT<float>& mw_dist,
                     OffloadPinnedBuffer& offload_input) const override
   { mw_evalDistsImpl(dt_list, coords_list, mw_dist, offload_input); }
-#endif
 
   ///evaluate the temporary pair relations
   inline void move(const ParticleSet& P, const PosType& rnew, const IndexType iat, bool prepare_old) override

@@ -24,7 +24,6 @@ namespace qmcplusplus
 using FullPrecValueType = qmcplusplus::QMCTraits::FullPrecValueType;
 using ValueType         = qmcplusplus::QMCTraits::ValueType;
 
-#if !defined(MIXED_PRECISION)
 ///This provides a basic test of the descent engine's parameter update algorithm
 TEST_CASE("DescentEngine RMSprop update", "[drivers][descent]")
 {
@@ -103,7 +102,6 @@ TEST_CASE("DescentEngine RMSprop update", "[drivers][descent]")
   CHECK(std::real(variance) == Approx(0.0));
   CHECK(std::real(stdErr) == Approx(0.0));
 }
-#endif
 
 TEST_CASE("DescentEngine Random update", "[drivers][descent]")
 {

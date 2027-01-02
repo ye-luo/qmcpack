@@ -500,11 +500,7 @@ void test_msd_wrapper(const std::string& wffile,
   {
     for (int idim = 0; idim < OHMMS_DIM; idim++)
     {
-#if defined(MIXED_PRECISION)
-      CHECK(wfgrad[ionid][idim] == Approx(ref_wf_grad[ionid][idim]).epsilon(1e-4));
-#else
       CHECK(wfgrad[ionid][idim] == Approx(ref_wf_grad[ionid][idim]));
-#endif
     }
   }
 
@@ -523,11 +519,7 @@ void test_msd_wrapper(const std::string& wffile,
   {
     for (int idim = 0; idim < OHMMS_DIM; idim++)
     {
-#if defined(MIXED_PRECISION)
-      CHECK(fkin[ionid][idim] == Approx(ref_kin[ionid][idim]).epsilon(1e-4));
-#else
       CHECK(fkin[ionid][idim] == Approx(ref_kin[ionid][idim]));
-#endif
     }
   }
 
@@ -636,11 +628,7 @@ void test_msd_wrapper(const std::string& wffile,
   {
     for (int idim = 0; idim < OHMMS_DIM; idim++)
     {
-#if defined(MIXED_PRECISION)
-      CHECK(wfgrad[ionid][idim] == Approx(ref_wf_grad[ionid][idim]).epsilon(1e-4));
-#else
       CHECK(wfgrad[ionid][idim] == Approx(ref_wf_grad[ionid][idim]));
-#endif
     }
   }
 
@@ -649,11 +637,7 @@ void test_msd_wrapper(const std::string& wffile,
   {
     for (int idim = 0; idim < OHMMS_DIM; idim++)
     {
-#if defined(MIXED_PRECISION)
-      CHECK(fnlpp[ionid][idim] == Approx(ref_nlpp[ionid][idim]).epsilon(1e-4));
-#else
       CHECK(fnlpp[ionid][idim] == Approx(ref_nlpp[ionid][idim]));
-#endif
     }
   }
 }
@@ -757,21 +741,12 @@ TEST_CASE("Eloc_Derivatives:slater_noj", "[hamiltonian]")
   auto ke_saved = ham_ke.getValue();
   ham_ke.evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
   CHECK(ke_saved == Approx(ham_ke.getValue()));
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(1.0852823603357820).epsilon(1e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(24.2154119471038562).epsilon(1e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(111.8849364775797852).epsilon(1e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.1572063443997536).epsilon(1e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.3743242489947529).epsilon(1e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(7.5625192454964454).epsilon(1e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(1.0852823603357820));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(24.2154119471038562));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(111.8849364775797852));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.1572063443997536));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.3743242489947529));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(7.5625192454964454));
-#endif
   //NLPP Force
   hf_term               = 0.0;
   pulay_term            = 0.0;
@@ -781,21 +756,12 @@ TEST_CASE("Eloc_Derivatives:slater_noj", "[hamiltonian]")
   CHECK(nonlocalpp_saved == Approx(ham_nonlocalpp.getValue()));
 
 //MP fails the first REQUIRE with 24.22544.  Just bypass the checks in those builds.
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(24.2239540340527491).epsilon(2e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-41.9981344310649263).epsilon(2e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-98.9123955744908159).epsilon(2e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.5105943834091704).epsilon(2e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1345766918857692).epsilon(2e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-5.2293234395150989).epsilon(2e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(24.2239540340527491));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-41.9981344310649263));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-98.9123955744908159));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.5105943834091704));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1345766918857692));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-5.2293234395150989));
-#endif
 
   //End of deterministic tests.  Let's call evaluateIonDerivs and evaluateIonDerivs at the
   //QMCHamiltonian level to make sure there are no crashes.
@@ -913,21 +879,12 @@ TEST_CASE("Eloc_Derivatives:slater_wj", "[hamiltonian]")
   auto ke_saved = ham_ke.getValue();
   ham_ke.evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
   CHECK(ke_saved == Approx(ham_ke.getValue()));
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(-3.3359153349010735).epsilon(1e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(30.0487085581835309).epsilon(1e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(126.5885230360197369).epsilon(1e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.7271604366774223).epsilon(1e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.5321234918228579).epsilon(1e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(5.8844148870917925).epsilon(1e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(-3.3359153349010735));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(30.0487085581835309));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(126.5885230360197369));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.7271604366774223));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.5321234918228579));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(5.8844148870917925));
-#endif
 
   //Local PP Force
   auto& ham_localpp  = *ham.getComponent(LOCALECP);
@@ -943,21 +900,12 @@ TEST_CASE("Eloc_Derivatives:slater_wj", "[hamiltonian]")
   ham_nonlocalpp.evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
   CHECK(nonlocalpp_saved == Approx(ham_nonlocalpp.getValue()));
 //MP fails the first REQUIRE with 27.15313.  Just bypass the checks in those builds.
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(27.1517161490208956).epsilon(2e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-42.8268964286715459).epsilon(2e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-101.5046844660360961).epsilon(2e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.2255825024686260).epsilon(2e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1362118534918864).epsilon(2e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-4.5825638607333019).epsilon(2e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(27.1517161490208956));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-42.8268964286715459));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-101.5046844660360961));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.2255825024686260));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1362118534918864));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-4.5825638607333019));
-#endif
 
   //End of deterministic tests.  Let's call evaluateIonDerivs and evaluateIonDerivs at the
   //QMCHamiltonian level to make sure there are no crashes.
@@ -1086,41 +1034,25 @@ TEST_CASE("Eloc_Derivatives:multislater_noj", "[hamiltonian]")
   /*  hf_term=0.0;
   pulay_term=0.0;
   (ham.getComponent(KINETIC))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
-#if defined(MIXED_PRECISION) 
-  CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 7.4631825180304636).epsilon(1e-4));
-  CHECK( hf_term[0][1]+pulay_term[0][1] == Approx( 26.0975954772035799).epsilon(1e-4));
-  CHECK( hf_term[0][2]+pulay_term[0][2] == Approx( 90.1646424427582218).epsilon(1e-4));
-  CHECK( hf_term[1][0]+pulay_term[1][0] == Approx( 3.8414153131327562).epsilon(1e-4));
-  CHECK( hf_term[1][1]+pulay_term[1][1] == Approx(-2.3504392874684754).epsilon(1e-4));
-  CHECK( hf_term[1][2]+pulay_term[1][2] == Approx( 4.7454048248241065) .epsilon(1e-4));
-#else
   CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 7.4631825180304636));
   CHECK( hf_term[0][1]+pulay_term[0][1] == Approx( 26.0975954772035799));
   CHECK( hf_term[0][2]+pulay_term[0][2] == Approx( 90.1646424427582218));
   CHECK( hf_term[1][0]+pulay_term[1][0] == Approx( 3.8414153131327562));
   CHECK( hf_term[1][1]+pulay_term[1][1] == Approx(-2.3504392874684754));
   CHECK( hf_term[1][2]+pulay_term[1][2] == Approx( 4.7454048248241065)); 
-#endif */
+*/
   //This is not implemented yet.  Uncomment to perform check after implementation.
   //NLPP Force
   /*  hf_term=0.0;
   pulay_term=0.0;
   double val=(ham.getComponent(NONLOCALECP))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
-#if defined(MIXED_PRECISION)
-  CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 18.9414437404167302).epsilon(2e-4));
-  CHECK( hf_term[0][1]+pulay_term[0][1] == Approx(-42.9017371899931277).epsilon(2e-4));
-  CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(-78.3304792483008328).epsilon(2e-4));
-  CHECK( hf_term[1][0]+pulay_term[1][0] == Approx( 1.2122162598160457).epsilon(2e-4));
-  CHECK( hf_term[1][1]+pulay_term[1][1] == Approx(-0.6163169101291999).epsilon(2e-4));
-  CHECK( hf_term[1][2]+pulay_term[1][2] == Approx(-3.2996553033015625).epsilon(2e-4));
-#else
   CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 18.9414437404167302));
   CHECK( hf_term[0][1]+pulay_term[0][1] == Approx(-42.9017371899931277));
   CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(-78.3304792483008328));
   CHECK( hf_term[1][0]+pulay_term[1][0] == Approx( 1.2122162598160457));
   CHECK( hf_term[1][1]+pulay_term[1][1] == Approx(-0.6163169101291999));
   CHECK( hf_term[1][2]+pulay_term[1][2] == Approx(-3.2996553033015625));
-#endif */
+*/
 }
 
 TEST_CASE("Eloc_Derivatives:multislater_wj", "[hamiltonian]")
@@ -1222,41 +1154,25 @@ TEST_CASE("Eloc_Derivatives:multislater_wj", "[hamiltonian]")
   /*  hf_term=0.0;
   pulay_term=0.0;
   (ham.getComponent(KINETIC))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
-#if defined(MIXED_PRECISION)
-  CHECK( hf_term[0][0]+pulay_term[0][0] == Approx(  4.1783687883878429).epsilon(1e-4));
-  CHECK( hf_term[0][1]+pulay_term[0][1] == Approx( 32.2193450745800192).epsilon(1e-4));
-  CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(102.0214857307521896).epsilon(1e-4));
-  CHECK( hf_term[1][0]+pulay_term[1][0] == Approx(  4.5063296809644271).epsilon(1e-4));
-  CHECK( hf_term[1][1]+pulay_term[1][1] == Approx( -2.3360060461996568).epsilon(1e-4));
-  CHECK( hf_term[1][2]+pulay_term[1][2] == Approx(  2.9502526588842666).epsilon(1e-4));
-#else
   CHECK( hf_term[0][0]+pulay_term[0][0] == Approx(  4.1783687883878429));
   CHECK( hf_term[0][1]+pulay_term[0][1] == Approx( 32.2193450745800192));
   CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(102.0214857307521896));
   CHECK( hf_term[1][0]+pulay_term[1][0] == Approx(  4.5063296809644271));
   CHECK( hf_term[1][1]+pulay_term[1][1] == Approx( -2.3360060461996568));
   CHECK( hf_term[1][2]+pulay_term[1][2] == Approx(  2.9502526588842666)); 
-#endif */
+*/
   //This is not implemented yet.  Uncomment to perform check after implementation.
   //NLPP Force
   /*  hf_term=0.0;
   pulay_term=0.0;
   double val=(ham.getComponent(NONLOCALECP))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
-#if defined(MIXED_PRECISION)
-  CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 21.6829856774403140).epsilon(2e-4));
-  CHECK( hf_term[0][1]+pulay_term[0][1] == Approx(-43.4432406419382673).epsilon(2e-4));
-  CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(-80.1356331911584618).epsilon(2e-4));
-  CHECK( hf_term[1][0]+pulay_term[1][0] == Approx(  0.9915030925178313).epsilon(2e-4));
-  CHECK( hf_term[1][1]+pulay_term[1][1] == Approx( -0.6012127592214256).epsilon(2e-4));
-  CHECK( hf_term[1][2]+pulay_term[1][2] == Approx( -2.7937129314814508).epsilon(2e-4));
-#else
   CHECK( hf_term[0][0]+pulay_term[0][0] == Approx( 21.6829856774403140));
   CHECK( hf_term[0][1]+pulay_term[0][1] == Approx(-43.4432406419382673));
   CHECK( hf_term[0][2]+pulay_term[0][2] == Approx(-80.1356331911584618));
   CHECK( hf_term[1][0]+pulay_term[1][0] == Approx(  0.9915030925178313));
   CHECK( hf_term[1][1]+pulay_term[1][1] == Approx( -0.6012127592214256));
   CHECK( hf_term[1][2]+pulay_term[1][2] == Approx( -2.7937129314814508)); 
-#endif */
+*/
 }
 
 TEST_CASE("Eloc_Derivatives:proto_sd_noj", "[hamiltonian]")
@@ -1438,21 +1354,12 @@ TEST_CASE("Eloc_Derivatives:proto_sd_noj", "[hamiltonian]")
   keval           = twf.trAB(minv, B_gs);
   convertToReal(keval, keobs);
   CHECK(keobs == Approx(9.1821937928e+00));
-#if defined(MIXED_PRECISION)
-  CHECK(fkin[0][0] == Approx(1.0852823603357820).epsilon(1e-4));
-  CHECK(fkin[0][1] == Approx(24.2154119471038562).epsilon(1e-4));
-  CHECK(fkin[0][2] == Approx(111.8849364775797852).epsilon(1e-4));
-  CHECK(fkin[1][0] == Approx(2.1572063443997536).epsilon(1e-4));
-  CHECK(fkin[1][1] == Approx(-3.3743242489947529).epsilon(1e-4));
-  CHECK(fkin[1][2] == Approx(7.5625192454964454).epsilon(1e-4));
-#else
   CHECK(fkin[0][0] == Approx(1.0852823603357820));
   CHECK(fkin[0][1] == Approx(24.2154119471038562));
   CHECK(fkin[0][2] == Approx(111.8849364775797852));
   CHECK(fkin[1][0] == Approx(2.1572063443997536));
   CHECK(fkin[1][1] == Approx(-3.3743242489947529));
   CHECK(fkin[1][2] == Approx(7.5625192454964454));
-#endif
 
   app_log() << " KEVal = " << keval << std::endl;
 
@@ -1500,21 +1407,12 @@ TEST_CASE("Eloc_Derivatives:proto_sd_noj", "[hamiltonian]")
     convertToReal(fnlpp_complex[ionid], fnlpp[ionid]);
   }
 
-#if defined(MIXED_PRECISION)
-  CHECK(fnlpp[0][0] == Approx(24.2239540340527491).epsilon(2e-4));
-  CHECK(fnlpp[0][1] == Approx(-41.9981344310649263).epsilon(2e-4));
-  CHECK(fnlpp[0][2] == Approx(-98.9123955744908159).epsilon(2e-4));
-  CHECK(fnlpp[1][0] == Approx(2.5105943834091704).epsilon(2e-4));
-  CHECK(fnlpp[1][1] == Approx(1.1345766918857692).epsilon(2e-4));
-  CHECK(fnlpp[1][2] == Approx(-5.2293234395150989).epsilon(2e-4));
-#else
   CHECK(fnlpp[0][0] == Approx(24.2239540340527491));
   CHECK(fnlpp[0][1] == Approx(-41.9981344310649263));
   CHECK(fnlpp[0][2] == Approx(-98.9123955744908159));
   CHECK(fnlpp[1][0] == Approx(2.5105943834091704));
   CHECK(fnlpp[1][1] == Approx(1.1345766918857692));
   CHECK(fnlpp[1][2] == Approx(-5.2293234395150989));
-#endif
 }
 
 TEST_CASE("Eloc_Derivatives:proto_sd_wj", "[hamiltonian]")
@@ -1697,21 +1595,12 @@ TEST_CASE("Eloc_Derivatives:proto_sd_wj", "[hamiltonian]")
   convertToReal(keval, keobs);
   CHECK(keobs == Approx(7.6732404154e+00));
 
-#if defined(MIXED_PRECISION)
-  CHECK(fkin[0][0] == Approx(-3.3359153349010735).epsilon(1e-4));
-  CHECK(fkin[0][1] == Approx(30.0487085581835309).epsilon(1e-4));
-  CHECK(fkin[0][2] == Approx(126.5885230360197369).epsilon(1e-4));
-  CHECK(fkin[1][0] == Approx(2.7271604366774223).epsilon(1e-4));
-  CHECK(fkin[1][1] == Approx(-3.5321234918228579).epsilon(1e-4));
-  CHECK(fkin[1][2] == Approx(5.8844148870917925).epsilon(1e-4));
-#else
   CHECK(fkin[0][0] == Approx(-3.3359153349010735));
   CHECK(fkin[0][1] == Approx(30.0487085581835309));
   CHECK(fkin[0][2] == Approx(126.5885230360197369));
   CHECK(fkin[1][0] == Approx(2.7271604366774223));
   CHECK(fkin[1][1] == Approx(-3.5321234918228579));
   CHECK(fkin[1][2] == Approx(5.8844148870917925));
-#endif
   app_log() << " KEVal = " << keval << std::endl;
 
   app_log() << " Now evaluating nonlocalecp\n";
@@ -1758,21 +1647,12 @@ TEST_CASE("Eloc_Derivatives:proto_sd_wj", "[hamiltonian]")
     convertToReal(fnlpp_complex[ionid], fnlpp[ionid]);
   }
 
-#if defined(MIXED_PRECISION)
-  CHECK(fnlpp[0][0] == Approx(27.1517161490208956).epsilon(2e-4));
-  CHECK(fnlpp[0][1] == Approx(-42.8268964286715459).epsilon(2e-4));
-  CHECK(fnlpp[0][2] == Approx(-101.5046844660360961).epsilon(2e-4));
-  CHECK(fnlpp[1][0] == Approx(2.2255825024686260).epsilon(2e-4));
-  CHECK(fnlpp[1][1] == Approx(1.1362118534918864).epsilon(2e-4));
-  CHECK(fnlpp[1][2] == Approx(-4.5825638607333019).epsilon(2e-4));
-#else
   CHECK(fnlpp[0][0] == Approx(27.1517161490208956));
   CHECK(fnlpp[0][1] == Approx(-42.8268964286715459));
   CHECK(fnlpp[0][2] == Approx(-101.5046844660360961));
   CHECK(fnlpp[1][0] == Approx(2.2255825024686260));
   CHECK(fnlpp[1][1] == Approx(1.1362118534918864));
   CHECK(fnlpp[1][2] == Approx(-4.5825638607333019));
-#endif
   //This is to test the fast force API in QMCHamiltonian.
   ParticleSet::ParticlePos dedr(ions.getTotalNum());
   ParticleSet::ParticlePos dpsidr(ions.getTotalNum());
@@ -2004,14 +1884,6 @@ TEST_CASE("Eloc_Derivatives:slater_fastderiv_complex_pbc", "[hamiltonian]")
   CHECK(keobs == Approx(7.3599525590e+00));
 
   //Reference values are from finite difference (step size 1e-5) from a different code path.
-#if defined(MIXED_PRECISION)
-  CHECK(fkin[0][0] == Approx(-3.0056583106).epsilon(1e-4));
-  CHECK(fkin[0][1] == Approx(2.3690133680).epsilon(1e-4));
-  CHECK(fkin[0][2] == Approx(-1.3344162436).epsilon(1e-4));
-  CHECK(fkin[1][0] == Approx(2.7879500000).epsilon(1e-4));
-  CHECK(fkin[1][1] == Approx(-4.5397950000).epsilon(1e-4));
-  CHECK(fkin[1][2] == Approx(-2.3463500000).epsilon(1e-4));
-#else
   CHECK(fkin[0][0] == Approx(-3.0056583106));
   CHECK(fkin[0][1] == Approx(2.3690133680));
   //This fails by 5.5e-5 right now.  Not sure if its a numerical artifact of correct implemenation,
@@ -2020,7 +1892,6 @@ TEST_CASE("Eloc_Derivatives:slater_fastderiv_complex_pbc", "[hamiltonian]")
   CHECK(fkin[1][0] == Approx(2.7879500000));
   CHECK(fkin[1][1] == Approx(-4.5397950000));
   CHECK(fkin[1][2] == Approx(-2.3463500000));
-#endif
   app_log() << " KEVal = " << keval << std::endl;
 
   app_log() << " Now evaluating nonlocalecp\n";
@@ -2066,21 +1937,12 @@ TEST_CASE("Eloc_Derivatives:slater_fastderiv_complex_pbc", "[hamiltonian]")
     convertToReal(fnlpp_complex[ionid], fnlpp[ionid]);
   }
   //Reference values are from finite difference (step size 1e-5) from a different code path.
-#if defined(MIXED_PRECISION)
-  CHECK(fnlpp[0][0] == Approx(-0.0922161020).epsilon(2e-4));
-  CHECK(fnlpp[0][1] == Approx(-0.3309802962).epsilon(2e-4));
-  CHECK(fnlpp[0][2] == Approx(-0.1599170783).epsilon(2e-4));
-  CHECK(fnlpp[1][0] == Approx(0.0463607500).epsilon(2e-4));
-  CHECK(fnlpp[1][1] == Approx(0.0176553000).epsilon(2e-4));
-  CHECK(fnlpp[1][2] == Approx(0.0252567500).epsilon(2e-4));
-#else
   CHECK(fnlpp[0][0] == Approx(-0.0922161020));
   CHECK(fnlpp[0][1] == Approx(-0.3309802962));
   CHECK(fnlpp[0][2] == Approx(-0.1599170783));
   CHECK(fnlpp[1][0] == Approx(0.0463607500));
   CHECK(fnlpp[1][1] == Approx(0.0176553000));
   CHECK(fnlpp[1][2] == Approx(0.0252567500));
-#endif
 
   //  ham.evaluateIonDerivsFast(elec, ions, psi, twf,hf_term, wf_grad);*/
 }
@@ -2415,42 +2277,24 @@ TEST_CASE("Eloc_Derivatives:proto_md_wj", "[hamiltonian]")
   hf_term    = 0.0;
   pulay_term = 0.0;
   (ham.getComponent(KINETIC))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(-3.3359153349010735).epsilon(1e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(30.0487085581835309).epsilon(1e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(126.5885230360197369).epsilon(1e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.7271604366774223).epsilon(1e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.5321234918228579).epsilon(1e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(5.8844148870917925).epsilon(1e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(-3.3359153349010735));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(30.0487085581835309));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(126.5885230360197369));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.7271604366774223));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(-3.5321234918228579));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(5.8844148870917925));
-#endif
   //NLPP Force
   hf_term    = 0.0;
   pulay_term = 0.0;
   double val =
       (ham.getComponent(NONLOCALECP))->evaluateIonDerivs(elec, ions, psi, hf_term, pulay_term);
 //MP fails the first CHECK with 27.15313.  Just bypass the checks in those builds.
-#if defined(MIXED_PRECISION)
-  CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(27.1517161490208956).epsilon(2e-4));
-  CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-42.8268964286715459).epsilon(2e-4));
-  CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-101.5046844660360961).epsilon(2e-4));
-  CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.2255825024686260).epsilon(2e-4));
-  CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1362118534918864).epsilon(2e-4));
-  CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-4.5825638607333019).epsilon(2e-4));
-#else
   CHECK(hf_term[0][0] + pulay_term[0][0] == Approx(27.1517161490208956));
   CHECK(hf_term[0][1] + pulay_term[0][1] == Approx(-42.8268964286715459));
   CHECK(hf_term[0][2] + pulay_term[0][2] == Approx(-101.5046844660360961));
   CHECK(hf_term[1][0] + pulay_term[1][0] == Approx(2.2255825024686260));
   CHECK(hf_term[1][1] + pulay_term[1][1] == Approx(1.1362118534918864));
   CHECK(hf_term[1][2] + pulay_term[1][2] == Approx(-4.5825638607333019));
-#endif
 
  //End of deterministic tests.  Let's call evaluateIonDerivs and evaluateIonDerivs at the
  //QMCHamiltonian level to make sure there are no crashes.  

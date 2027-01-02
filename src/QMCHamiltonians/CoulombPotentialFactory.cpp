@@ -161,9 +161,6 @@ void HamiltonianFactory::addCoulombPotential(xmlNodePtr cur)
         else
           throw UniformCommunicateError("CoulombPBCAA precision must be 'fp32' or 'fp64'.");
       }
-#if defined(MIXED_PRECISION)
-      dist_prec = Precision::FP32;
-#endif
       const bool use_fp32_dist = (dist_prec == Precision::FP32);
 
       if (use_offload)
