@@ -18,6 +18,7 @@
 
 #include "QMCWaveFunctions/WaveFunctionComponent.h"
 #include "QMCWaveFunctions/OptimizableObject.h"
+#include "QMCWaveFunctions/SPOSet.h"
 #include "QMCWaveFunctions/TWFFastDerivWrapper.h"
 
 namespace qmcplusplus
@@ -39,23 +40,26 @@ struct CSFData
 /** Abstract base class for multi-Slater determinant wavefunction components
  *  (e.g. MultiSlaterDetTableMethod and MultiSlaterDetAdjoint).
  *
- *  Owns the shared CI/CSF expansion state and common optimization plumbing.
+ *  Owns the unique SPOSets, shared CI/CSF expansion state, and common optimization plumbing.
  */
 class MultiSlaterDetBase : public WaveFunctionComponent, public OptimizableObject
 {
 public:
-  explicit MultiSlaterDetBase(const std::string& obj_name) : OptimizableObject(obj_name) {}
-  ~MultiSlaterDetBase() override = default;
+  MultiSlaterDetBase(const std::string& obj_name, std::vector<std::unique_ptr<SPOSet>>&& sposets);
+  ~MultiSlaterDetBase() override;
 
   bool isFermionic() const final { return true; }
   bool isMultiDet() const final { return true; }
-  bool isOptimizable() const override { return true; }
+  bool isOptimizable() const override;
 
+  size_t getNumSPOSets() const { return sposets_.size(); }
   int getNumSlaterDets() const { return static_cast<int>(C->size()); }
   const std::vector<ValueType>& get_C() const { return *C; }
   const std::vector<std::vector<size_t>>& get_C2node() const { return *C2node; }
   const std::vector<ValueType>& getLinearExpansionCoefs() const;
 
+  void extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs) override;
+  void checkOutVariables(const OptVariables& active) override;
   void checkInVariablesExclusive(OptVariables& active) override;
   void resetParametersExclusive(const OptVariables& active) override;
 
@@ -71,6 +75,19 @@ protected:
   void copyCIStateFrom(const MultiSlaterDetBase& other);
   void checkOutCIVariables(const OptVariables& active);
   bool hasActiveCIVars() const;
+
+  std::vector<std::unique_ptr<SPOSet>> cloneSPOSets() const;
+  size_t getSPOSetIndex(const SPOSet& phi) const;
+  void buildRotatedSPOOptVariables(const std::vector<std::vector<bool>>& active_rot_pairs_per_spo);
+
+  void createSPOResources(ResourceCollection& collection) const;
+  void acquireSPOResources(ResourceCollection& collection,
+                           const RefVectorWithLeader<WaveFunctionComponent>& wfc_list) const;
+  void releaseSPOResources(ResourceCollection& collection,
+                           const RefVectorWithLeader<WaveFunctionComponent>& wfc_list) const;
+
+  /// container for the unique SPOSets
+  const std::vector<std::unique_ptr<SPOSet>> sposets_;
 
   /** Map determinant in linear combination to unique det list: [spin, global det id] = unique det id */
   std::shared_ptr<const std::vector<std::vector<size_t>>> C2node;

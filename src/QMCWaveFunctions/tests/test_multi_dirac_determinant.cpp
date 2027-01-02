@@ -148,14 +148,21 @@ TEST_CASE("MultiDiracDeterminant multi-walker high excitation", "[wavefunction][
   const std::vector<size_t> C2_in = {0, 1, 2, 3, 4};
   std::vector<size_t> C2_sorted;
 
-  MultiDiracDeterminant det(std::make_unique<FreeOrbital>("free_orb", kpts), false, 0, nelec);
+  FreeOrbital spo("free_orb", kpts);
+  auto spo2     = spo.makeClone();
+  auto spo_ref  = spo.makeClone();
+  auto spo2_ref = spo.makeClone();
+
+  MultiDiracDeterminant det(spo, false, 0, nelec);
   det.createDetData(0, cfgs, C2_in, C2_sorted);
   REQUIRE(det.getMaxExcLevel() == 8);
   REQUIRE(det.getNdetPerExcLevel(6) == 2);
-  MultiDiracDeterminant det2(det);
-  // single-walker references
-  MultiDiracDeterminant det_ref(det);
-  MultiDiracDeterminant det2_ref(det);
+  auto det2_uptr     = det.makeCopy(*spo2);
+  auto det_ref_uptr  = det.makeCopy(*spo_ref);
+  auto det2_ref_uptr = det.makeCopy(*spo2_ref);
+  auto& det2         = *det2_uptr;
+  auto& det_ref      = *det_ref_uptr;
+  auto& det2_ref     = *det2_ref_uptr;
 
   det.evaluateForWalkerMove(elec);
   det2.evaluateForWalkerMove(elec2);
@@ -270,8 +277,10 @@ TEST_CASE("MultiDiracDeterminantAdjoint", "[wavefunction]")
   std::vector<size_t> C2nodes_in = {0, 1, 2, 3, 4};
   std::vector<size_t> C2nodes_sorted;
 
-  auto spo = std::make_unique<FreeOrbital>("free_spo", kpts);
-  MultiDiracDeterminantAdjoint det(std::move(spo), false, 0, 4);
+  FreeOrbital spo("free_spo", kpts);
+  auto spo_ref = spo.makeClone();
+  auto spo_buf = spo.makeClone();
+  MultiDiracDeterminantAdjoint det(spo, false, 0, 4);
   det.createDetData(0, configs, C2nodes_in, C2nodes_sorted);
 
   Vector<ValueType> eff_C(5);
@@ -286,7 +295,8 @@ TEST_CASE("MultiDiracDeterminantAdjoint", "[wavefunction]")
 
   // Reference clone for fresh evaluations
   ParticleSet elec_ref(elec);
-  MultiDiracDeterminantAdjoint det_ref(det);
+  auto det_ref_uptr = det.makeCopy(*spo_ref);
+  auto& det_ref     = *det_ref_uptr;
   det_ref.evaluateForWalkerMove(elec_ref, true);
   det_ref.buildAdjoint(eff_C, false);
 
@@ -363,7 +373,8 @@ TEST_CASE("MultiDiracDeterminantAdjoint", "[wavefunction]")
   buf.rewind();
   det.updateBuffer(elec, buf, false);
   buf.rewind();
-  MultiDiracDeterminantAdjoint det_buf(det);
+  auto det_buf_uptr = det.makeCopy(*spo_buf);
+  auto& det_buf     = *det_buf_uptr;
   det_buf.copyFromBuffer(elec, buf);
   det_buf.buildAdjoint(eff_C, false);
   CHECK(evalTotalLog(det_buf) == LogComplexApprox(log_moved).epsilon(eps));
@@ -457,7 +468,8 @@ TEST_CASE("MultiDiracDeterminantAdjoint near reference node", "[wavefunction]")
   std::vector<size_t> C2_in = {0, 1};
   std::vector<size_t> C2_sorted;
 
-  MultiDiracDeterminantAdjoint det(std::make_unique<LinearTwoOrbSPO>(), false, 0, 1);
+  LinearTwoOrbSPO spo;
+  MultiDiracDeterminantAdjoint det(spo, false, 0, 1);
   det.createDetData(0, cfgs, C2_in, C2_sorted);
 
   Vector<ValueType> eff_C(2);
@@ -712,7 +724,9 @@ TEST_CASE("MultiDiracDeterminantAdjoint high excitation (n = 8)", "[wavefunction
   std::vector<size_t> C2_in = {0, 1, 2};
   std::vector<size_t> C2_sorted;
 
-  MultiDiracDeterminantAdjoint det(std::make_unique<FreeOrbital>("spo_hi", kpts), false, 0, nelec);
+  FreeOrbital spo("spo_hi", kpts);
+  auto spo_ref = spo.makeClone();
+  MultiDiracDeterminantAdjoint det(spo, false, 0, nelec);
   det.createDetData(0, cfgs, C2_in, C2_sorted);
 
   Vector<ValueType> eff_C(3);
@@ -721,7 +735,8 @@ TEST_CASE("MultiDiracDeterminantAdjoint high excitation (n = 8)", "[wavefunction
   eff_C[2] = ValueType(0.15);
 
   ParticleSet elec_ref(elec);
-  MultiDiracDeterminantAdjoint det_ref(det);
+  auto det_ref_uptr = det.makeCopy(*spo_ref);
+  auto& det_ref     = *det_ref_uptr;
 
   det.evaluateForWalkerMove(elec, true);
   det.buildAdjoint(eff_C, false);

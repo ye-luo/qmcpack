@@ -46,6 +46,7 @@ public:
   using ValueVector = OrbitalSetTraits<ValueType>::ValueVector;
 
   MultiSlaterDetAdjoint(ParticleSet& targetPtcl,
+                        std::vector<std::unique_ptr<SPOSet>>&& sposets,
                         std::vector<std::unique_ptr<MultiDiracDeterminantAdjoint>>&& dets);
   ~MultiSlaterDetAdjoint() override = default;
 
@@ -53,12 +54,9 @@ public:
                   std::shared_ptr<std::vector<ValueType>> C_in,
                   std::shared_ptr<OptVariables> myVars_in   = nullptr,
                   std::shared_ptr<CSFData> csf_data_in      = nullptr,
-                  bool optimizable                          = false,
                   bool ci_optimizable                       = false);
 
   std::string getClassName() const override { return "MultiSlaterDetAdjoint"; }
-  void extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs) override;
-  void checkOutVariables(const OptVariables& active) override;
   void buildOptVariables();
 
   void calcIndividualDetRatios(Vector<ValueType>& ratios) override;
@@ -158,7 +156,6 @@ private:
 
   std::vector<std::unique_ptr<MultiDiracDeterminantAdjoint>> Dets;
   std::vector<size_t> DetID;
-  bool Optimizable = false;
 
   // Precomputed cross-spin coefficients per spin group
   std::vector<ValueVector> C_otherDs;

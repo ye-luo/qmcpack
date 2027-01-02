@@ -37,15 +37,15 @@ TEST_CASE("TWFFastDerivWrapper buildIntermediates without virtual orbitals", "[w
       X(1, ValueMatrix(n, n)), Minv_B(1, ValueMatrix(n, n)), Minv_Mv(1, ValueMatrix(n, 0));
   Minv[0] = B[0] = M[0] = 1.0;
 
-  auto spo = std::make_unique<FakeSPO<ValueType>>(n);
+  FakeSPO<ValueType> spo(n);
   SimulationCell simulation_cell;
   ParticleSet P(simulation_cell);
 
   TWFFastDerivWrapper twf;
-  twf.addGroup(P, 0, spo.get());
+  twf.addGroup(P, 0, &spo);
   twf.buildIntermediates(Minv, B, M, X, Minv_B, Minv_Mv);
 
-  MultiDiracDeterminant mdd(std::move(spo), false, 0, n);
+  MultiDiracDeterminant mdd(spo, false, 0, n);
   std::vector<size_t> occ(n, 1);
   std::vector<ci_configuration2> configs{ci_configuration2(occ)};
   std::vector<size_t> c2nodes_unsorted{0};

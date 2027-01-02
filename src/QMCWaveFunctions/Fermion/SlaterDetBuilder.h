@@ -78,7 +78,8 @@ private:
 
   std::unique_ptr<WaveFunctionComponent> createMSDFast(xmlNodePtr cur,
                                                        ParticleSet& target_ptcl,
-                                                       std::vector<std::unique_ptr<SPOSet>>&& spo_clones,
+                                                       std::vector<std::unique_ptr<SPOSet>>&& unique_sposets,
+                                                       const RefVector<SPOSet>& det_spos,
                                                        const bool spinor,
                                                        const std::string& msd_algorithm) const;
 

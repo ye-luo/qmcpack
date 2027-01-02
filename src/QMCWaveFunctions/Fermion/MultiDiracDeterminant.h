@@ -124,39 +124,23 @@ public:
    *@param spos the single-particle orbital set
    *@param first index of the first particle
    */
-  MultiDiracDeterminant(std::unique_ptr<SPOSet>&& spos, bool spinor, int first, int nel);
+  MultiDiracDeterminant(SPOSet& spos, bool spinor, int first, int nel);
 
   ///default destructor
   ~MultiDiracDeterminant();
 
-  /**copy constructor
-   * @param s existing DiracDeterminant
-   *
-   * This constructor makes a shallow copy of Phi.
-   * Other data members are allocated properly.
-   */
-  MultiDiracDeterminant(const MultiDiracDeterminant& s);
-
+  MultiDiracDeterminant(const MultiDiracDeterminant& s)            = delete;
   MultiDiracDeterminant& operator=(const MultiDiracDeterminant& s) = delete;
 
-  /** return a clone of Phi
-   */
-  std::unique_ptr<SPOSet> clonePhi() const;
+  std::unique_ptr<MultiDiracDeterminant> makeCopy(SPOSet& phi) const;
 
-  SPOSetPtr getPhi() { return Phi.get(); };
+  SPOSet& getPhi() { return Phi; }
+  const SPOSet& getPhi() const { return Phi; }
 
-  inline bool isOptimizable() const { return Phi->isOptimizable(); }
+  inline bool isOptimizable() const { return Phi.isOptimizable(); }
 
-  void extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs) { Phi->extractOptimizableObjectRefs(opt_obj_refs); }
-
-  inline void checkOutVariables(const OptVariables& active)
-  {
-    if (Phi->isOptimizable())
-      Phi->checkOutVariables(active);
-  }
-
-  /// create optimizable orbital rotation parameters
-  void buildOptVariables(const std::vector<size_t>& C2node);
+  /// populate lookup_tbl and mark active orbital rotation pairs for this spin determinant
+  void buildOptVariables(const std::vector<size_t>& C2node, std::vector<bool>& active_rot_pairs);
   ///helper function to buildOptVariables
   int build_occ_vec(const OffloadVector<int>& data, const size_t nel, const size_t nmo, std::vector<int>& occ_vec);
 
@@ -285,6 +269,8 @@ public:
   LogValue getLogValueRefDet() const { return log_value_ref_det_; }
 
 private:
+  MultiDiracDeterminant(const MultiDiracDeterminant& s, SPOSet& phi);
+
   void mw_InverseUpdateByColumn(MultiDiracDetMultiWalkerResource& mw_res,
                                 const int working_index,
                                 const OffloadVector<ValueType>& curRatio_list,
@@ -487,7 +473,7 @@ private:
   std::vector<std::vector<int>> lookup_tbl;
 
   ///a set of single-particle orbitals used to fill in the  values of the matrix
-  const std::unique_ptr<SPOSet> Phi;
+  SPOSet& Phi;
   ///number of single-particle orbitals which belong to this Dirac determinant
   const int NumOrbitals;
   ///index of the first particle with respect to the particle set

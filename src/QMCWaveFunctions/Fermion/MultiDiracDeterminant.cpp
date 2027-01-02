@@ -16,9 +16,6 @@
 
 #include "MultiDiracDeterminant.h"
 #include "QMCWaveFunctions/Fermion/ci_configuration2.h"
-#ifndef QMC_COMPLEX
-#include "QMCWaveFunctions/RotatedSPOs.h"
-#endif
 #include "Message/Communicate.h"
 #include "Numerics/DeterminantOperators.h"
 #include "CPU/BLAS.hpp"
@@ -168,7 +165,7 @@ void MultiDiracDeterminant::evaluateForWalkerMove(const ParticleSet& P, bool fro
     Matrix<ValueType> psiM_host_view(psiM.data(), psiM.rows(), psiM.cols());
     Matrix<GradType> dpsiM_host_view(dpsiM.data(), dpsiM.rows(), dpsiM.cols());
     Matrix<ValueType> d2psiM_host_view(d2psiM.data(), d2psiM.rows(), d2psiM.cols());
-    Phi->evaluate_notranspose(P, FirstIndex, LastIndex, psiM_host_view, dpsiM_host_view, d2psiM_host_view);
+    Phi.evaluate_notranspose(P, FirstIndex, LastIndex, psiM_host_view, dpsiM_host_view, d2psiM_host_view);
     {
       ScopedTimer local_timer(transferH2D_timer);
       psiM.updateTo();
@@ -262,8 +259,8 @@ void MultiDiracDeterminant::evaluateForWalkerMoveWithSpin(const ParticleSet& P, 
     Matrix<ValueType> psiM_host_view(psiM.data(), psiM.rows(), psiM.cols());
     Matrix<GradType> dpsiM_host_view(dpsiM.data(), dpsiM.rows(), dpsiM.cols());
     Matrix<ValueType> d2psiM_host_view(d2psiM.data(), d2psiM.rows(), d2psiM.cols());
-    Phi->evaluate_notranspose_spin(P, FirstIndex, LastIndex, psiM_host_view, dpsiM_host_view, d2psiM_host_view,
-                                   dspin_psiM);
+    Phi.evaluate_notranspose_spin(P, FirstIndex, LastIndex, psiM_host_view, dpsiM_host_view, d2psiM_host_view,
+                                  dspin_psiM);
     {
       ScopedTimer local_timer(transferH2D_timer);
       psiM.updateTo();
@@ -886,8 +883,7 @@ void MultiDiracDeterminant::mw_accept_rejectMove(const RefVectorWithLeader<Multi
   }
 }
 
-// this has been fixed
-MultiDiracDeterminant::MultiDiracDeterminant(const MultiDiracDeterminant& s)
+MultiDiracDeterminant::MultiDiracDeterminant(const MultiDiracDeterminant& s, SPOSet& phi)
     : UpdateMode(s.UpdateMode),
       inverse_timer(s.inverse_timer),
       buildTable_timer(s.buildTable_timer),
@@ -906,8 +902,8 @@ MultiDiracDeterminant::MultiDiracDeterminant(const MultiDiracDeterminant& s)
       transferH2D_timer(s.transferH2D_timer),
       transferD2H_timer(s.transferD2H_timer),
       lookup_tbl(s.lookup_tbl),
-      Phi(s.Phi->makeClone()),
-      NumOrbitals(Phi->getOrbitalSetSize()),
+      Phi(phi),
+      NumOrbitals(Phi.getOrbitalSetSize()),
       FirstIndex(s.FirstIndex),
       NumPtcls(s.NumPtcls),
       LastIndex(s.LastIndex),
@@ -920,14 +916,15 @@ MultiDiracDeterminant::MultiDiracDeterminant(const MultiDiracDeterminant& s)
       ndets_per_excitation_level_(s.ndets_per_excitation_level_)
 { resize(); }
 
-std::unique_ptr<SPOSet> MultiDiracDeterminant::clonePhi() const { return Phi->makeClone(); }
+std::unique_ptr<MultiDiracDeterminant> MultiDiracDeterminant::makeCopy(SPOSet& phi) const
+{ return std::unique_ptr<MultiDiracDeterminant>(new MultiDiracDeterminant(*this, phi)); }
 
 /** constructor
  *@param spos the single-particle orbital set
  *@param first index of the first particle
  *@param spinor flag to determinane if spin arrays need to be resized and used
  */
-MultiDiracDeterminant::MultiDiracDeterminant(std::unique_ptr<SPOSet>&& spos, bool spinor, int first, int nel)
+MultiDiracDeterminant::MultiDiracDeterminant(SPOSet& spos, bool spinor, int first, int nel)
     : inverse_timer(createGlobalTimer(class_name_ + "::invertRefDet")),
       buildTable_timer(createGlobalTimer(class_name_ + "::buildTable")),
       table2ratios_timer(createGlobalTimer(class_name_ + "::table2ratios")),
@@ -944,8 +941,8 @@ MultiDiracDeterminant::MultiDiracDeterminant(std::unique_ptr<SPOSet>&& spos, boo
       offload_timer(createGlobalTimer(class_name_ + "::offload")),
       transferH2D_timer(createGlobalTimer(class_name_ + "::transferH2D")),
       transferD2H_timer(createGlobalTimer(class_name_ + "::transferD2H")),
-      Phi(std::move(spos)),
-      NumOrbitals(Phi->getOrbitalSetSize()),
+      Phi(spos),
+      NumOrbitals(Phi.getOrbitalSetSize()),
       FirstIndex(first),
       NumPtcls(nel),
       LastIndex(first + nel),
@@ -1107,13 +1104,14 @@ void MultiDiracDeterminant::resize()
   }
 }
 
-void MultiDiracDeterminant::buildOptVariables(const std::vector<size_t>& C2node)
+void MultiDiracDeterminant::buildOptVariables(const std::vector<size_t>& C2node, std::vector<bool>& active_rot_pairs)
 {
   if (!isOptimizable())
     return;
 
   const size_t nel = NumPtcls;
   const size_t nmo = NumOrbitals;
+  assert(active_rot_pairs.size() == nmo * (nmo - 1) / 2);
   //a vector in which the element's index value correspond to Molecular Orbitals.
   //The element value at an index indicates how many times an electron is excited from or to that orbital in the Multi-Slater expansion i.e the indices with non-zero elements are active space orbitals
   std::vector<int> occupancy_vector(nmo, 0);
@@ -1125,49 +1123,23 @@ void MultiDiracDeterminant::buildOptVariables(const std::vector<size_t>& C2node)
   // The lookup_tbls are used so that a parameter derivative of a unique determinant is only done once and then scaled according to how many times it appears in the Multi-Slater expansion
   lookup_tbl.resize(unique_dets);
   //construct lookup table
-  for (int i(0); i < C2node.size(); i++)
+  for (size_t i = 0; i < C2node.size(); i++)
   {
     lookup_tbl[C2node[i]].push_back(i);
   }
 
-  // create active rotation parameter indices
-  std::vector<std::pair<int, int>> m_act_rot_inds;
-  std::vector<std::pair<int, int>> other_rot_inds;
-
-  for (int i = 0; i < nmo; i++)
-    for (int j = i + 1; j < nmo; j++)
+  // Mark active orbital rotation pairs (any pair that is not core-core or virtual-virtual)
+  size_t pair_idx = 0;
+  for (size_t i = 0; i < nmo; i++)
+    for (size_t j = i + 1; j < nmo; j++, pair_idx++)
     {
-      bool core_i(!occupancy_vector[i] and i <= nel - 1); // true if orbital i is a 'core' orbital
-      bool core_j(!occupancy_vector[j] and j <= nel - 1); // true if orbital j is a 'core' orbital
-      bool virt_i(!occupancy_vector[i] and i > nel - 1);  // true if orbital i is a 'virtual' orbital
-      bool virt_j(!occupancy_vector[j] and j > nel - 1);  // true if orbital j is a 'virtual' orbital
-      if (!((core_i and core_j) or (virt_i and virt_j)))
-      {
-        m_act_rot_inds.push_back(
-            std::pair<
-                int,
-                int>(i,
-                     j)); // orbital rotation parameter accepted as long as rotation isn't core-core or virtual-virtual
-      }
-      else
-      {
-        other_rot_inds.push_back(std::pair<int, int>(i, j));
-      }
+      const bool core_i(!occupancy_vector[i] && i < nel); // true if orbital i is a 'core' orbital
+      const bool core_j(!occupancy_vector[j] && j < nel); // true if orbital j is a 'core' orbital
+      const bool virt_i(!occupancy_vector[i] && i >= nel); // true if orbital i is a 'virtual' orbital
+      const bool virt_j(!occupancy_vector[j] && j >= nel); // true if orbital j is a 'virtual' orbital
+      if (!((core_i && core_j) || (virt_i && virt_j)))
+        active_rot_pairs[pair_idx] = true;
     }
-
-  std::vector<std::pair<int, int>> full_rot_inds;
-
-  // Copy the adjustable rotations first
-  full_rot_inds = m_act_rot_inds;
-  // Add the other rotations at the end
-  full_rot_inds.insert(full_rot_inds.end(), other_rot_inds.begin(), other_rot_inds.end());
-
-
-#ifndef QMC_COMPLEX
-  RotatedSPOs* rot_spo = dynamic_cast<RotatedSPOs*>(Phi.get());
-  if (rot_spo)
-    rot_spo->buildOptVariables(m_act_rot_inds, full_rot_inds);
-#endif
 }
 
 int MultiDiracDeterminant::build_occ_vec(const OffloadVector<int>& data,
@@ -1245,10 +1217,10 @@ void MultiDiracDeterminant::evaluateDerivatives(ParticleSet& P,
   Matrix<ValueType> Minv_dn_host_view(const_cast<ValueType*>(Minv_dn.data()), Minv_dn.rows(), Minv_dn.cols());
   Matrix<GradType> B_grad_host_view(const_cast<GradType*>(B_grad.data()), B_grad.rows(), B_grad.cols());
   Matrix<ValueType> B_lapl_host_view(const_cast<ValueType*>(B_lapl.data()), B_lapl.rows(), B_lapl.cols());
-  Phi->evaluateDerivatives(P, G, L, optvars, dlogpsi, dhpsioverpsi, psiCurrent, Coeff, C2node_up, C2node_dn,
-                           detValues_up_host_view, detValues_dn_host_view, grads_up, grads_dn, lapls_up, lapls_dn,
-                           M_up_host_view, M_dn_host_view, Minv_up_host_view, Minv_dn_host_view, B_grad_host_view,
-                           B_lapl_host_view, detData_local, N1, N2, NP1, NP2, lookup_tbl);
+  Phi.evaluateDerivatives(P, G, L, optvars, dlogpsi, dhpsioverpsi, psiCurrent, Coeff, C2node_up, C2node_dn,
+                          detValues_up_host_view, detValues_dn_host_view, grads_up, grads_dn, lapls_up, lapls_dn,
+                          M_up_host_view, M_dn_host_view, Minv_up_host_view, Minv_dn_host_view, B_grad_host_view,
+                          B_lapl_host_view, detData_local, N1, N2, NP1, NP2, lookup_tbl);
 }
 
 
@@ -1280,12 +1252,12 @@ void MultiDiracDeterminant::evaluateDerivativesWF(ParticleSet& P,
   Matrix<ValueType> M_dn_host_view(const_cast<ValueType*>(M_dn.data()), M_dn.rows(), M_dn.cols());
   Matrix<ValueType> Minv_up_host_view(const_cast<ValueType*>(Minv_up.data()), Minv_up.rows(), Minv_up.cols());
   Matrix<ValueType> Minv_dn_host_view(const_cast<ValueType*>(Minv_dn.data()), Minv_dn.rows(), Minv_dn.cols());
-  Phi->evaluateDerivativesWF(P, optvars, dlogpsi, psiCurrent, Coeff, C2node_up, C2node_dn, detValues_up_host_view,
-                             detValues_dn_host_view, M_up_host_view, M_dn_host_view, Minv_up_host_view,
-                             Minv_dn_host_view, detData_local, lookup_tbl);
+  Phi.evaluateDerivativesWF(P, optvars, dlogpsi, psiCurrent, Coeff, C2node_up, C2node_dn, detValues_up_host_view,
+                            detValues_dn_host_view, M_up_host_view, M_dn_host_view, Minv_up_host_view,
+                            Minv_dn_host_view, detData_local, lookup_tbl);
 }
 
 void MultiDiracDeterminant::registerTWFFastDerivWrapper(const ParticleSet& P, TWFFastDerivWrapper& twf) const
-{ twf.addGroup(P, P.getGroupID(FirstIndex), Phi.get()); }
+{ twf.addGroup(P, P.getGroupID(FirstIndex), &Phi); }
 
 } // namespace qmcplusplus

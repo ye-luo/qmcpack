@@ -74,6 +74,7 @@ public:
 
   ///constructor
   MultiSlaterDetTableMethod(ParticleSet& targetPtcl,
+                            std::vector<std::unique_ptr<SPOSet>>&& sposets,
                             std::vector<std::unique_ptr<MultiDiracDeterminant>>&& dets,
                             bool use_pre_computing);
 
@@ -81,8 +82,6 @@ public:
   ~MultiSlaterDetTableMethod() override;
 
   std::string getClassName() const override { return "MultiSlaterDetTableMethod"; }
-  void extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs) override;
-  void checkOutVariables(const OptVariables& active) override;
 
   //builds orbital rotation parameters using MultiSlater member variables
   void buildOptVariables();
@@ -216,7 +215,6 @@ public:
                   std::unique_ptr<std::vector<ValueType>> C_in,
                   std::unique_ptr<OptVariables> myVars_in,
                   std::unique_ptr<CSFData> csf_data_in,
-                  bool optimizable,
                   bool CI_optimizable);
 
 private:

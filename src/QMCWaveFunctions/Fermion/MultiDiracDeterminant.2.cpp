@@ -351,7 +351,7 @@ void MultiDiracDeterminant::mw_evaluateDetsForPtclMove(const RefVectorWithLeader
 {
   const int nw                      = det_list.size();
   MultiDiracDeterminant& det_leader = det_list.getLeader();
-  RefVectorWithLeader<SPOSet> phi_list(*det_leader.getPhi());
+  RefVectorWithLeader<SPOSet> phi_list(det_leader.getPhi());
 
   ScopedTimer local_timer(det_leader.evaluateDetsForPtclMove_timer);
 
@@ -372,7 +372,7 @@ void MultiDiracDeterminant::mw_evaluateDetsForPtclMove(const RefVectorWithLeader
   {
     MultiDiracDeterminant& det = (det_list[iw]);
     det.UpdateMode             = ORB_PBYP_PARTIAL;
-    phi_list.push_back(*det.Phi);
+    phi_list.push_back(det.Phi);
     psiV_list.push_back(det.psiV);
     psiMinv_list.push_back(det.psiMinv);
     psiM_list.push_back(det.psiM);
@@ -392,7 +392,7 @@ void MultiDiracDeterminant::mw_evaluateDetsForPtclMove(const RefVectorWithLeader
     {
       MultiDiracDeterminant& det = (det_list[iw]);
       Vector<ValueType> psiV_list_host_view(psiV_list[iw].get().data(), psiV_list[iw].get().size());
-      det.getPhi()->evaluateValue(P_list[iw], iat, psiV_list_host_view);
+      det.getPhi().evaluateValue(P_list[iw], iat, psiV_list_host_view);
       ///Transfer of data from host to Device
       {
         ScopedTimer local_timer(det.transferH2D_timer);
@@ -499,7 +499,7 @@ void MultiDiracDeterminant::evaluateDetsForPtclMove(const ParticleSet& P, int ia
   {
     ScopedTimer orb_timer(evalOrbValue_timer);
     Vector<ValueType> psiV_host_view(psiV.data(), psiV.size());
-    Phi->evaluateValue(P, iat, psiV_host_view);
+    Phi.evaluateValue(P, iat, psiV_host_view);
   }
   const int WorkingIndex = (refPtcl < 0 ? iat : refPtcl) - FirstIndex;
   assert(WorkingIndex >= 0 && WorkingIndex < LastIndex - FirstIndex);
@@ -539,7 +539,7 @@ void MultiDiracDeterminant::evaluateDetsAndGradsForPtclMove(const ParticleSet& P
     Vector<ValueType> psiV_host_view(psiV.data(), psiV.size());
     Vector<GradType> dpsiV_host_view(dpsiV.data(), dpsiV.size());
     Vector<ValueType> d2psiV_host_view(d2psiV.data(), d2psiV.size());
-    Phi->evaluateVGL(P, iat, psiV_host_view, dpsiV_host_view, d2psiV_host_view);
+    Phi.evaluateVGL(P, iat, psiV_host_view, dpsiV_host_view, d2psiV_host_view);
   }
   const int WorkingIndex = iat - FirstIndex;
   const auto& confgList  = *ciConfigList;
@@ -597,7 +597,7 @@ void MultiDiracDeterminant::evaluateDetsAndGradsForPtclMoveWithSpin(const Partic
     Vector<ValueType> psiV_host_view(psiV.data(), psiV.size());
     Vector<GradType> dpsiV_host_view(dpsiV.data(), dpsiV.size());
     Vector<ValueType> d2psiV_host_view(d2psiV.data(), d2psiV.size());
-    Phi->evaluateVGL_spin(P, iat, psiV_host_view, dpsiV_host_view, d2psiV_host_view, dspin_psiV);
+    Phi.evaluateVGL_spin(P, iat, psiV_host_view, dpsiV_host_view, d2psiV_host_view, dspin_psiV);
   }
   const int WorkingIndex = iat - FirstIndex;
   assert(WorkingIndex >= 0 && WorkingIndex < LastIndex - FirstIndex);
@@ -669,7 +669,7 @@ void MultiDiracDeterminant::mw_evaluateDetsAndGradsForPtclMove(
 {
   const int nw                      = det_list.size();
   MultiDiracDeterminant& det_leader = det_list.getLeader();
-  RefVectorWithLeader<SPOSet> phi_list(*det_leader.getPhi());
+  RefVectorWithLeader<SPOSet> phi_list(det_leader.getPhi());
 
   ScopedTimer local_timer(det_leader.evaluateDetsAndGradsForPtclMove_timer);
   int success      = 0;
@@ -713,7 +713,7 @@ void MultiDiracDeterminant::mw_evaluateDetsAndGradsForPtclMove(
   {
     MultiDiracDeterminant& det = (det_list[iw]);
     det.UpdateMode             = ORB_PBYP_PARTIAL;
-    phi_list.push_back(*det.Phi);
+    phi_list.push_back(det.Phi);
     psiV_list.push_back(det.psiV);
     dpsiV_list.push_back(det.dpsiV);
     d2psiV_list.push_back(det.d2psiV);
@@ -736,7 +736,7 @@ void MultiDiracDeterminant::mw_evaluateDetsAndGradsForPtclMove(
       Vector<ValueType> psiV_list_host_view(psiV_list[iw].get().data(), psiV_list[iw].get().size());
       Vector<GradType> dpsiV_list_host_view(dpsiV_list[iw].get().data(), dpsiV_list[iw].get().size());
       Vector<ValueType> d2psiV_list_host_view(d2psiV_list[iw].get().data(), d2psiV_list[iw].get().size());
-      det.Phi->evaluateVGL(P_list[iw], iat, psiV_list_host_view, dpsiV_list_host_view, d2psiV_list_host_view);
+      det.Phi.evaluateVGL(P_list[iw], iat, psiV_list_host_view, dpsiV_list_host_view, d2psiV_list_host_view);
 
       {
         ScopedTimer local_timer(det_leader.transferH2D_timer);

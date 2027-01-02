@@ -41,9 +41,10 @@ struct MultiSlaterDetTableMethod::MultiSlaterDetTableMethodMultiWalkerResource :
 };
 
 MultiSlaterDetTableMethod::MultiSlaterDetTableMethod(ParticleSet& targetPtcl,
+                                                     std::vector<std::unique_ptr<SPOSet>>&& sposets,
                                                      std::vector<std::unique_ptr<MultiDiracDeterminant>>&& dets,
                                                      bool use_pre_computing)
-    : MultiSlaterDetBase("CI"),
+    : MultiSlaterDetBase("CI", std::move(sposets)),
       RatioTimer(createGlobalTimer(getClassName() + "::ratio")),
       offload_timer(createGlobalTimer(getClassName() + "::offload")),
       EvalGradTimer(createGlobalTimer(getClassName() + "::evalGrad")),
@@ -71,7 +72,6 @@ void MultiSlaterDetTableMethod::initialize(std::unique_ptr<std::vector<std::vect
                                            std::unique_ptr<std::vector<ValueType>> C_in,
                                            std::unique_ptr<OptVariables> myVars_in,
                                            std::unique_ptr<CSFData> csf_data_in,
-                                           bool optimizable,
                                            bool CI_optimizable)
 {
   initializeCI(std::move(C2node_in), std::move(C_in), std::move(myVars_in), std::move(csf_data_in), CI_optimizable);
@@ -81,12 +81,16 @@ MultiSlaterDetTableMethod::~MultiSlaterDetTableMethod() = default;
 
 std::unique_ptr<WaveFunctionComponent> MultiSlaterDetTableMethod::makeClone(ParticleSet& tqp) const
 {
+  auto sposet_clones = cloneSPOSets();
   std::vector<std::unique_ptr<MultiDiracDeterminant>> dets_clone;
-  for (auto& det : Dets)
-    dets_clone.emplace_back(std::make_unique<MultiDiracDeterminant>(*det));
+  dets_clone.reserve(Dets.size());
+  for (const auto& det : Dets)
+    dets_clone.emplace_back(det->makeCopy(*sposet_clones[getSPOSetIndex(det->getPhi())]));
 
-  auto clone = std::make_unique<MultiSlaterDetTableMethod>(tqp, std::move(dets_clone), use_pre_computing_);
+  auto clone = std::make_unique<MultiSlaterDetTableMethod>(tqp, std::move(sposet_clones), std::move(dets_clone),
+                                                           use_pre_computing_);
   clone->copyCIStateFrom(*this);
+  assert(clone->isOptimizable() == isOptimizable());
   return clone;
 }
 
@@ -723,22 +727,6 @@ void MultiSlaterDetTableMethod::copyFromBuffer(ParticleSet& P, WFBufferType& buf
   buf.get(psi_ratio_to_ref_det_);
 }
 
-void MultiSlaterDetTableMethod::extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs)
-{
-  opt_obj_refs.push_back(*this);
-  for (int i = 0; i < Dets.size(); i++)
-    Dets[i]->extractOptimizableObjectRefs(opt_obj_refs);
-}
-
-void MultiSlaterDetTableMethod::checkOutVariables(const OptVariables& active)
-{
-  checkOutCIVariables(active);
-
-  for (size_t id = 0; id < Dets.size(); id++)
-    if (Dets[id]->isOptimizable())
-      Dets[id]->checkOutVariables(active);
-}
-
 void MultiSlaterDetTableMethod::evaluateDerivatives(ParticleSet& P,
                                                     const LogGL& log_gl,
                                                     const OptVariables& optvars,
@@ -1065,8 +1053,15 @@ void MultiSlaterDetTableMethod::evaluateMultiDiracDeterminantDerivativesWF(Parti
 
 void MultiSlaterDetTableMethod::buildOptVariables()
 {
-  for (size_t id = 0; id < Dets.size(); id++)
-    Dets[id]->buildOptVariables((*C2node)[id]);
+  std::vector<std::vector<bool>> active_rot_pairs_per_spo(sposets_.size());
+  for (size_t i = 0; i < sposets_.size(); ++i)
+  {
+    const size_t nmo = sposets_[i]->getOrbitalSetSize();
+    active_rot_pairs_per_spo[i].assign(nmo * (nmo - 1) / 2, false);
+  }
+  for (size_t id = 0; id < Dets.size(); ++id)
+    Dets[id]->buildOptVariables((*C2node)[id], active_rot_pairs_per_spo[getSPOSetIndex(Dets[id]->getPhi())]);
+  buildRotatedSPOOptVariables(active_rot_pairs_per_spo);
 }
 
 void MultiSlaterDetTableMethod::prepareGroup(ParticleSet& P, int ig)
@@ -1132,6 +1127,7 @@ void MultiSlaterDetTableMethod::precomputeC_otherDs(const ParticleSet& P, int ig
 
 void MultiSlaterDetTableMethod::createResource(ResourceCollection& collection) const
 {
+  createSPOResources(collection);
   collection.addResource(std::make_unique<MultiSlaterDetTableMethodMultiWalkerResource>());
   for (auto& det : Dets)
     det->createResource(collection);
@@ -1140,6 +1136,7 @@ void MultiSlaterDetTableMethod::createResource(ResourceCollection& collection) c
 void MultiSlaterDetTableMethod::acquireResource(ResourceCollection& collection,
                                                 const RefVectorWithLeader<WaveFunctionComponent>& wfc_list) const
 {
+  acquireSPOResources(collection, wfc_list);
   auto& wfc_leader          = wfc_list.getCastedLeader<MultiSlaterDetTableMethod>();
   wfc_leader.mw_res_handle_ = collection.lendResource<MultiSlaterDetTableMethodMultiWalkerResource>();
   for (int idet = 0; idet < Dets.size(); idet++)
@@ -1152,6 +1149,7 @@ void MultiSlaterDetTableMethod::acquireResource(ResourceCollection& collection,
 void MultiSlaterDetTableMethod::releaseResource(ResourceCollection& collection,
                                                 const RefVectorWithLeader<WaveFunctionComponent>& wfc_list) const
 {
+  releaseSPOResources(collection, wfc_list);
   auto& wfc_leader = wfc_list.getCastedLeader<MultiSlaterDetTableMethod>();
   collection.takebackResource(wfc_leader.mw_res_handle_);
   for (int idet = 0; idet < Dets.size(); idet++)

@@ -18,20 +18,14 @@
 #include <set>
 
 #include "Particle/VirtualParticleSet.h"
-#ifndef QMC_COMPLEX
-#include "QMCWaveFunctions/RotatedSPOs.h"
-#endif
 #include "Numerics/DeterminantOperators.h"
 #include "CPU/BLAS.hpp"
 
 namespace qmcplusplus
 {
-MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(std::unique_ptr<SPOSet>&& spos,
-                                                           bool spinor,
-                                                           int first,
-                                                           int nel)
-    : Phi(std::move(spos)),
-      NumOrbitals(Phi->getOrbitalSetSize()),
+MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(SPOSet& spos, bool spinor, int first, int nel)
+    : Phi(spos),
+      NumOrbitals(Phi.getOrbitalSetSize()),
       FirstIndex(first),
       NumPtcls(nel),
       LastIndex(first + nel),
@@ -49,9 +43,9 @@ MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(std::unique_ptr<SPOSe
   excitation_tree_            = std::make_shared<ExcitationTree<RealType>>();
 }
 
-MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(const MultiDiracDeterminantAdjoint& s)
-    : Phi(s.Phi->makeClone()),
-      NumOrbitals(Phi->getOrbitalSetSize()),
+MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(const MultiDiracDeterminantAdjoint& s, SPOSet& phi)
+    : Phi(phi),
+      NumOrbitals(Phi.getOrbitalSetSize()),
       FirstIndex(s.FirstIndex),
       NumPtcls(s.NumPtcls),
       LastIndex(s.LastIndex),
@@ -71,6 +65,11 @@ MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(const MultiDiracDeter
       evalWalker_timer_(s.evalWalker_timer_)
 {
   resize();
+}
+
+std::unique_ptr<MultiDiracDeterminantAdjoint> MultiDiracDeterminantAdjoint::makeCopy(SPOSet& phi) const
+{
+  return std::unique_ptr<MultiDiracDeterminantAdjoint>(new MultiDiracDeterminantAdjoint(*this, phi));
 }
 
 void MultiDiracDeterminantAdjoint::createDetData(const int ref_det_id,
@@ -251,7 +250,7 @@ void MultiDiracDeterminantAdjoint::evaluateForWalkerMove(const ParticleSet& P, b
   ScopedTimer local_timer(evalWalker_timer_);
   if (fromScratch)
   {
-    Phi->evaluate_notranspose(P, FirstIndex, LastIndex, psiM, dpsiM, d2psiM);
+    Phi.evaluate_notranspose(P, FirstIndex, LastIndex, psiM, dpsiM, d2psiM);
     derivs_dirty_ = false;
   }
 
@@ -265,7 +264,7 @@ void MultiDiracDeterminantAdjoint::evaluateForWalkerMoveWithSpin(const ParticleS
   ScopedTimer local_timer(evalWalker_timer_);
   if (fromScratch)
   {
-    Phi->evaluate_notranspose_spin(P, FirstIndex, LastIndex, psiM, dpsiM, d2psiM, dspin_psiM);
+    Phi.evaluate_notranspose_spin(P, FirstIndex, LastIndex, psiM, dpsiM, d2psiM, dspin_psiM);
     derivs_dirty_ = false;
   }
 
@@ -450,7 +449,7 @@ MultiDiracDeterminantAdjoint::PsiValue MultiDiracDeterminantAdjoint::evalRatioFr
   WorkingIndex = iat - FirstIndex;
   assert(WorkingIndex >= 0 && WorkingIndex < NumPtcls);
 
-  Phi->evaluateValue(P, iat, psiV);
+  Phi.evaluateValue(P, iat, psiV);
   computeLinearFunctional(WorkingIndex);
 
   PsiValue psi_new(0);
@@ -468,7 +467,7 @@ MultiDiracDeterminantAdjoint::PsiValue MultiDiracDeterminantAdjoint::evalRatioGr
   WorkingIndex = iat - FirstIndex;
   assert(WorkingIndex >= 0 && WorkingIndex < NumPtcls);
 
-  Phi->evaluateVGL(P, iat, psiV, dpsiV, d2psiV);
+  Phi.evaluateVGL(P, iat, psiV, dpsiV, d2psiV);
   computeLinearFunctional(WorkingIndex);
 
   PsiValue psi_new(0);
@@ -507,9 +506,9 @@ MultiDiracDeterminantAdjoint::PsiValue MultiDiracDeterminantAdjoint::evalRatioGr
   assert(WorkingIndex >= 0 && WorkingIndex < NumPtcls);
 
   if (is_spinor_)
-    Phi->evaluateVGL_spin(P, iat, psiV, dpsiV, d2psiV, dspin_psiV);
+    Phi.evaluateVGL_spin(P, iat, psiV, dpsiV, d2psiV, dspin_psiV);
   else
-    Phi->evaluateVGL(P, iat, psiV, dpsiV, d2psiV);
+    Phi.evaluateVGL(P, iat, psiV, dpsiV, d2psiV);
 
   computeLinearFunctional(WorkingIndex);
 
@@ -561,7 +560,7 @@ void MultiDiracDeterminantAdjoint::evalRatiosVPFromAdjoint(const VirtualParticle
   for (int J = 0; J < NumOrbitals; ++J)
     vp_inv_row_[J] = static_cast<ValueType>(static_cast<PsiValue>(u_vec_[J]) * inv_R);
 
-  Phi->evaluateDetRatios(VP, psiV, vp_inv_row_, ratios);
+  Phi.evaluateDetRatios(VP, psiV, vp_inv_row_, ratios);
 }
 
 void MultiDiracDeterminantAdjoint::evalSpinorRatiosVPFromAdjoint(
@@ -577,7 +576,7 @@ void MultiDiracDeterminantAdjoint::evalSpinorRatiosVPFromAdjoint(
   for (int J = 0; J < NumOrbitals; ++J)
     vp_inv_row_[J] = static_cast<ValueType>(static_cast<PsiValue>(u_vec_[J]) * inv_R);
 
-  Phi->evaluateDetSpinorRatios(VP, psiV, spinor_multiplier, vp_inv_row_, ratios);
+  Phi.evaluateDetSpinorRatios(VP, psiV, spinor_multiplier, vp_inv_row_, ratios);
 }
 
 void MultiDiracDeterminantAdjoint::acceptMove(const ParticleSet& P, int iat)
@@ -863,7 +862,7 @@ void MultiDiracDeterminantAdjoint::evaluateWeightedDetRatiosForVP(const VirtualP
   std::fill(weighted_psiV_.begin(), weighted_psiV_.end(), ValueType(0));
   for (int q = 0; q < nq; ++q)
   {
-    Phi->evaluateValue(VP, q, psiV);
+    Phi.evaluateValue(VP, q, psiV);
     const ValueType wq = weights[q];
     for (int J = 0; J < NumOrbitals; ++J)
       weighted_psiV_[J] += wq * psiV[J];
@@ -889,17 +888,19 @@ void MultiDiracDeterminantAdjoint::evaluateWeightedDetRatiosForVP(const VirtualP
                                          det_ratios_weighted);
 }
 
-void MultiDiracDeterminantAdjoint::buildOptVariables(const std::vector<size_t>& C2node)
+void MultiDiracDeterminantAdjoint::buildOptVariables(const std::vector<size_t>& C2node,
+                                                     std::vector<bool>& active_rot_pairs)
 {
   if (!isOptimizable())
     return;
 
   const size_t nel = NumPtcls;
   const size_t nmo = NumOrbitals;
+  assert(active_rot_pairs.size() == nmo * (nmo - 1) / 2);
   std::vector<int> occupancy_vector(nmo, 0);
 
-  size_t it    = 0;
-  int count    = 0;
+  size_t it        = 0;
+  int count        = 0;
   const auto& data = *detData;
   while (it < data.size())
   {
@@ -920,28 +921,17 @@ void MultiDiracDeterminantAdjoint::buildOptVariables(const std::vector<size_t>& 
   for (size_t i = 0; i < C2node.size(); ++i)
     lookup_tbl_[C2node[i]].push_back(static_cast<int>(i));
 
-  std::vector<std::pair<int, int>> m_act_rot_inds;
-  std::vector<std::pair<int, int>> other_rot_inds;
+  size_t pair_idx = 0;
   for (size_t i = 0; i < nmo; ++i)
-    for (size_t j = i + 1; j < nmo; ++j)
+    for (size_t j = i + 1; j < nmo; ++j, ++pair_idx)
     {
-      const bool core_i = (!occupancy_vector[i] && i <= nel - 1);
-      const bool core_j = (!occupancy_vector[j] && j <= nel - 1);
-      const bool virt_i = (!occupancy_vector[i] && i > nel - 1);
-      const bool virt_j = (!occupancy_vector[j] && j > nel - 1);
+      const bool core_i = (!occupancy_vector[i] && i < nel);
+      const bool core_j = (!occupancy_vector[j] && j < nel);
+      const bool virt_i = (!occupancy_vector[i] && i >= nel);
+      const bool virt_j = (!occupancy_vector[j] && j >= nel);
       if (!((core_i && core_j) || (virt_i && virt_j)))
-        m_act_rot_inds.emplace_back(static_cast<int>(i), static_cast<int>(j));
-      else
-        other_rot_inds.emplace_back(static_cast<int>(i), static_cast<int>(j));
+        active_rot_pairs[pair_idx] = true;
     }
-
-  std::vector<std::pair<int, int>> full_rot_inds = m_act_rot_inds;
-  full_rot_inds.insert(full_rot_inds.end(), other_rot_inds.begin(), other_rot_inds.end());
-
-#ifndef QMC_COMPLEX
-  if (auto* rot_spo = dynamic_cast<RotatedSPOs*>(Phi.get()))
-    rot_spo->buildOptVariables(m_act_rot_inds, full_rot_inds);
-#endif
 }
 
 void MultiDiracDeterminantAdjoint::evaluateDerivatives(ParticleSet& P,
@@ -972,10 +962,10 @@ void MultiDiracDeterminantAdjoint::evaluateDerivatives(ParticleSet& P,
     for (int e = 0; e < pseudo_dn.NumPtcls; ++e)
       Minv_dn(I, e) = pseudo_dn.psiMinv(e, I);
 
-  Phi->evaluateDerivatives(P, G, L, optvars, dlogpsi, dhpsioverpsi, psiCurrent, Coeff, C2node_up, C2node_dn, ratios_to_ref_,
-                           pseudo_dn.ratios_to_ref_, grads_up, grads_dn, lapls_up, lapls_dn, psiM, pseudo_dn.psiM,
-                           Minv_up, Minv_dn, dpsiM, d2psiM, *detData, FirstIndex, pseudo_dn.FirstIndex, NumPtcls,
-                           pseudo_dn.NumPtcls, lookup_tbl_);
+  Phi.evaluateDerivatives(P, G, L, optvars, dlogpsi, dhpsioverpsi, psiCurrent, Coeff, C2node_up, C2node_dn, ratios_to_ref_,
+                          pseudo_dn.ratios_to_ref_, grads_up, grads_dn, lapls_up, lapls_dn, psiM, pseudo_dn.psiM,
+                          Minv_up, Minv_dn, dpsiM, d2psiM, *detData, FirstIndex, pseudo_dn.FirstIndex, NumPtcls,
+                          pseudo_dn.NumPtcls, lookup_tbl_);
 }
 
 void MultiDiracDeterminantAdjoint::evaluateDerivativesWF(ParticleSet& P,
@@ -999,13 +989,13 @@ void MultiDiracDeterminantAdjoint::evaluateDerivativesWF(ParticleSet& P,
     for (int e = 0; e < pseudo_dn.NumPtcls; ++e)
       Minv_dn(I, e) = pseudo_dn.psiMinv(e, I);
 
-  Phi->evaluateDerivativesWF(P, optvars, dlogpsi, psiCurrent, Coeff, C2node_up, C2node_dn, ratios_to_ref_,
-                             pseudo_dn.ratios_to_ref_, psiM, pseudo_dn.psiM, Minv_up, Minv_dn, *detData, lookup_tbl_);
+  Phi.evaluateDerivativesWF(P, optvars, dlogpsi, psiCurrent, Coeff, C2node_up, C2node_dn, ratios_to_ref_,
+                            pseudo_dn.ratios_to_ref_, psiM, pseudo_dn.psiM, Minv_up, Minv_dn, *detData, lookup_tbl_);
 }
 
 void MultiDiracDeterminantAdjoint::registerTWFFastDerivWrapper(const ParticleSet& P, TWFFastDerivWrapper& twf) const
 {
-  twf.addGroup(P, P.getGroupID(FirstIndex), Phi.get());
+  twf.addGroup(P, P.getGroupID(FirstIndex), &Phi);
 }
 
 } // namespace qmcplusplus

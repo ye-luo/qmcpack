@@ -69,10 +69,12 @@ public:
     ORB_WALKER
   };
 
-  MultiDiracDeterminantAdjoint(std::unique_ptr<SPOSet>&& spos, bool spinor, int first, int nel);
-  MultiDiracDeterminantAdjoint(const MultiDiracDeterminantAdjoint& s);
+  MultiDiracDeterminantAdjoint(SPOSet& spos, bool spinor, int first, int nel);
+  MultiDiracDeterminantAdjoint(const MultiDiracDeterminantAdjoint& s)            = delete;
   MultiDiracDeterminantAdjoint& operator=(const MultiDiracDeterminantAdjoint&) = delete;
   ~MultiDiracDeterminantAdjoint()                                              = default;
+
+  std::unique_ptr<MultiDiracDeterminantAdjoint> makeCopy(SPOSet& phi) const;
 
   /** Build sorted excitation topology (detData, unique_virt_cols_, excitation_tree_). */
   void createDetData(const int ref_det_id,
@@ -140,9 +142,7 @@ public:
                                       ValueVector& det_ratios_weighted);
 
   /** Optimization / orbital rotation support. */
-  void extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs) { Phi->extractOptimizableObjectRefs(opt_obj_refs); }
-  void checkOutVariables(const OptVariables& active) { Phi->checkOutVariables(active); }
-  void buildOptVariables(const std::vector<size_t>& C2node);
+  void buildOptVariables(const std::vector<size_t>& C2node, std::vector<bool>& active_rot_pairs);
 
   void evaluateDerivatives(ParticleSet& P,
                            const ParticleSet::ParticleGradient& G,
@@ -176,17 +176,20 @@ public:
   int getFirstIndex() const { return FirstIndex; }
   int getLastIndex() const { return LastIndex; }
   bool isSpinor() const { return is_spinor_; }
-  bool isOptimizable() const { return Phi->isOptimizable(); }
+  bool isOptimizable() const { return Phi.isOptimizable(); }
   LogValue getLogValueRefDet() const { return log_value_ref_det_; }
   PsiValue getRAdjoint() const { return static_cast<PsiValue>(R_adjoint_); }
   const ValueVector& getRatiosToRefDet() const { return ratios_to_ref_; }
-  const SPOSet& getPhi() const { return *Phi; }
+  SPOSet& getPhi() { return Phi; }
+  const SPOSet& getPhi() const { return Phi; }
   const std::vector<int>& getDetData() const { return *detData; }
   int getMaxExcLevel() const { return max_exc_level_; }
   int getNdetPerExcLevel(const size_t k) const { return (*ndets_per_excitation_level_)[k]; }
   void registerTWFFastDerivWrapper(const ParticleSet& P, TWFFastDerivWrapper& twf) const;
 
 private:
+  MultiDiracDeterminantAdjoint(const MultiDiracDeterminantAdjoint& s, SPOSet& phi);
+
   void resize();
   void invertRefDetFromPsiM();
   void buildFullTableMatrix();
@@ -194,7 +197,7 @@ private:
 
   static constexpr RealType node_tol_ = RealType(1e-6);
 
-  std::unique_ptr<SPOSet> Phi;
+  SPOSet& Phi;
   const int NumOrbitals;
   const int FirstIndex;
   const int NumPtcls;

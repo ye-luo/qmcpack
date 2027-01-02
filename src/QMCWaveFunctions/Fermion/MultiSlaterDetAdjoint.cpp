@@ -19,8 +19,9 @@
 namespace qmcplusplus
 {
 MultiSlaterDetAdjoint::MultiSlaterDetAdjoint(ParticleSet& targetPtcl,
+                                             std::vector<std::unique_ptr<SPOSet>>&& sposets,
                                              std::vector<std::unique_ptr<MultiDiracDeterminantAdjoint>>&& dets)
-    : MultiSlaterDetBase("MultiSlaterDetAdjoint"),
+    : MultiSlaterDetBase("MultiSlaterDetAdjoint", std::move(sposets)),
       Dets(std::move(dets)),
       DetID(targetPtcl.getTotalNum()),
       C_otherDs(Dets.size()),
@@ -42,13 +43,11 @@ void MultiSlaterDetAdjoint::initialize(std::shared_ptr<const std::vector<std::ve
                                        std::shared_ptr<std::vector<ValueType>> C_in,
                                        std::shared_ptr<OptVariables> myVars_in,
                                        std::shared_ptr<CSFData> csf_data_in,
-                                       bool optimizable,
                                        bool ci_optimizable)
 {
   initializeCI(std::move(C2node_in), std::move(C_in),
                myVars_in ? std::move(myVars_in) : std::make_shared<OptVariables>(), std::move(csf_data_in),
                ci_optimizable);
-  Optimizable = optimizable;
   assert(C2node->size() == Dets.size());
   for (size_t id = 0; id < Dets.size(); ++id)
     C_otherDs[id].resize(Dets[id]->getNumDets());
@@ -241,36 +240,29 @@ void MultiSlaterDetAdjoint::copyFromBuffer(ParticleSet& P, WFBufferType& buf)
 
 std::unique_ptr<WaveFunctionComponent> MultiSlaterDetAdjoint::makeClone(ParticleSet& tqp) const
 {
+  auto sposet_clones = cloneSPOSets();
   std::vector<std::unique_ptr<MultiDiracDeterminantAdjoint>> det_clones;
   det_clones.reserve(Dets.size());
   for (const auto& det : Dets)
-    det_clones.emplace_back(std::make_unique<MultiDiracDeterminantAdjoint>(*det));
+    det_clones.emplace_back(det->makeCopy(*sposet_clones[getSPOSetIndex(det->getPhi())]));
 
-  auto clone = std::make_unique<MultiSlaterDetAdjoint>(tqp, std::move(det_clones));
-  clone->initialize(C2node, C, myVars, csf_data_, Optimizable, CI_Optimizable);
+  auto clone = std::make_unique<MultiSlaterDetAdjoint>(tqp, std::move(sposet_clones), std::move(det_clones));
+  clone->initialize(C2node, C, myVars, csf_data_, CI_Optimizable);
+  assert(clone->isOptimizable() == isOptimizable());
   return clone;
-}
-
-void MultiSlaterDetAdjoint::extractOptimizableObjectRefs(UniqueOptObjRefs& opt_obj_refs)
-{
-  opt_obj_refs.push_back(*this);
-  for (size_t i = 0; i < Dets.size(); ++i)
-    Dets[i]->extractOptimizableObjectRefs(opt_obj_refs);
-}
-
-void MultiSlaterDetAdjoint::checkOutVariables(const OptVariables& active)
-{
-  checkOutCIVariables(active);
-
-  for (size_t id = 0; id < Dets.size(); ++id)
-    if (Dets[id]->isOptimizable())
-      Dets[id]->checkOutVariables(active);
 }
 
 void MultiSlaterDetAdjoint::buildOptVariables()
 {
+  std::vector<std::vector<bool>> active_rot_pairs_per_spo(sposets_.size());
+  for (size_t i = 0; i < sposets_.size(); ++i)
+  {
+    const size_t nmo = sposets_[i]->getOrbitalSetSize();
+    active_rot_pairs_per_spo[i].assign(nmo * (nmo - 1) / 2, false);
+  }
   for (size_t id = 0; id < Dets.size(); ++id)
-    Dets[id]->buildOptVariables((*C2node)[id]);
+    Dets[id]->buildOptVariables((*C2node)[id], active_rot_pairs_per_spo[getSPOSetIndex(Dets[id]->getPhi())]);
+  buildRotatedSPOOptVariables(active_rot_pairs_per_spo);
 }
 
 void MultiSlaterDetAdjoint::calcIndividualDetRatios(Vector<ValueType>& ratios)
