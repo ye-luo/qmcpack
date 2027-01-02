@@ -1185,8 +1185,8 @@ TEST_CASE("MultiSlaterDet SPOSet ownership and deduplication", "[wavefunction]")
       elec_clone.update();
       twf_ptr->evaluateLog(elec_);
       twf_clone->evaluateLog(elec_clone);
-      CHECK(twf_clone->getLogPsi() == Approx(twf_ptr->getLogPsi()));
-      CHECK(twf_clone->getPhase() == Approx(twf_ptr->getPhase()));
+      CHECK(LogValue(twf_clone->getLogPsi(), twf_clone->getPhase()) ==
+            LogComplexApprox(LogValue(twf_ptr->getLogPsi(), twf_ptr->getPhase())));
     }
 
     SECTION("distinct SPOSets (spo_up != spo_dn)")
@@ -1327,6 +1327,139 @@ TEST_CASE("MultiSlaterDet SPOSet ownership and deduplication", "[wavefunction]")
 
     SECTION("precomputed_table_method") { run_shared_rot_test("precomputed_table_method"); }
     SECTION("adjoint") { run_shared_rot_test("adjoint"); }
+  }
+
+  SECTION("multi-det RotatedSPOs active pairs with asymmetric excitations (shared vs distinct)")
+  {
+    auto run_multidet_rot_test = [&](const std::string& algorithm, bool shared_spo) {
+      ParticleSetPool ptcl(c);
+      auto ions_uptr    = std::make_unique<ParticleSet>(ptcl.getSimulationCell());
+      ParticleSet& ions = *ions_uptr;
+      ions.setName("ion0");
+      ions.create({6});
+      ions.R[0] = {0.0, 0.0, 0.0};
+      ions.R[1] = {0.0, 0.0, 1.4};
+      ions.R[2] = {0.0, 1.4, 0.0};
+      ions.R[3] = {0.0, 1.4, 1.4};
+      ions.R[4] = {1.4, 0.0, 0.0};
+      ions.R[5] = {1.4, 0.0, 1.4};
+      SpeciesSet& ispecies = ions.getSpeciesSet();
+      ispecies.addSpecies("H");
+      ions.resetGroups();
+      ptcl.addParticleSet(std::move(ions_uptr));
+
+      auto elec_uptr    = std::make_unique<ParticleSet>(ptcl.getSimulationCell());
+      ParticleSet& elec = *elec_uptr;
+      elec.setName("e");
+      // 2 up, 2 down with 6 orbitals (15 orbital pairs total)
+      elec.create({2, 2});
+      elec.R[0] = {0.2, 0.3, 0.1};
+      elec.R[1] = {-0.1, 0.4, 1.2};
+      elec.R[2] = {0.3, 1.1, 0.2};
+      elec.R[3] = {1.1, 0.2, 1.2};
+      SpeciesSet& espec       = elec.getSpeciesSet();
+      int upIdx               = espec.addSpecies("u");
+      int dnIdx               = espec.addSpecies("d");
+      int massIdx             = espec.addAttribute("mass");
+      espec(massIdx, upIdx)   = 1.0;
+      espec(massIdx, dnIdx)   = 1.0;
+      elec.resetGroups();
+      ptcl.addParticleSet(std::move(elec_uptr));
+
+      // CI_0: ref 110000 / 110000
+      // CI_1: up excites 0->2 (occ_up=[1,0,1,0,0,0], redundant={(3,4),(3,5),(4,5)} -> 12 active)
+      // CI_2: dn excites 1->3 (occ_dn=[0,1,0,1,0,0], redundant={(2,4),(2,5),(4,5)} -> 12 active)
+      // Shared SPOSet union: only (4,5) redundant in both -> 14 active pairs.
+      // Distinct SPOSets: 12 + 12 = 24 active pairs.
+      const std::string coeff_block = R"(
+            <occupation mode="ground"/>
+            <coefficient size="6" id="detC">
+              1.0 0.0 0.0 0.0 0.0 0.0
+              0.0 1.0 0.0 0.0 0.0 0.0
+              0.0 0.0 1.0 0.0 0.0 0.0
+              0.0 0.0 0.0 1.0 0.0 0.0
+              0.0 0.0 0.0 0.0 1.0 0.0
+              0.0 0.0 0.0 0.0 0.0 1.0
+            </coefficient>)";
+
+      std::string sposets_xml;
+      std::string spo_attrs;
+      if (shared_spo)
+      {
+        sposets_xml = R"(
+          <sposet basisset="LCAOBSet" name="spo-ud" size="6" optimize="yes">)" +
+            coeff_block + R"(
+            <opt_vars size="14">
+              0.05 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+            </opt_vars>
+          </sposet>)";
+        spo_attrs = R"(spo_up="spo-ud" spo_dn="spo-ud")";
+      }
+      else
+      {
+        sposets_xml = R"(
+          <sposet basisset="LCAOBSet" name="spo-up" size="6" optimize="yes">)" +
+            coeff_block + R"(
+            <opt_vars size="12">
+              0.05 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+            </opt_vars>
+          </sposet>
+          <sposet basisset="LCAOBSet" name="spo-dn" size="6" optimize="yes">)" +
+            coeff_block + R"(
+            <opt_vars size="12">
+              -0.05 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+            </opt_vars>
+          </sposet>)";
+        spo_attrs = R"(spo_up="spo-up" spo_dn="spo-dn")";
+      }
+
+      const std::string wf_xml = R"(<wavefunction name="psi0" target="e">
+        <sposet_collection type="MolecularOrbital" name="LCAOBSet" source="ion0" transform="yes">
+          <basisset name="LCAOBSet">
+            <atomicBasisSet name="Gaussian" angular="cartesian" type="Gaussian" elementType="H" normalized="no">
+              <grid type="log" ri="1.e-6" rf="1.e2" npts="1001"/>
+              <basisGroup rid="H00" n="0" l="0" type="Gaussian">
+                <radfunc exponent="3.425250900000e+00" contraction="1.543289672950e-01"/>
+                <radfunc exponent="6.239137000000e-01" contraction="5.353281422820e-01"/>
+                <radfunc exponent="1.688554000000e-01" contraction="4.446345421850e-01"/>
+              </basisGroup>
+            </atomicBasisSet>
+          </basisset>)" +
+          sposets_xml + R"(
+        </sposet_collection>
+        <determinantset>
+          <multideterminant optimize="no" )" +
+          spo_attrs + R"( algorithm=")" + algorithm + R"(">
+            <detlist size="3" type="DETS" nca="0" ncb="0" nea="2" neb="2" nstates="6" cutoff="1e-20">
+              <ci id="CI_0" coeff="0.85" occ0="110000" occ1="110000"/>
+              <ci id="CI_1" coeff="0.10" occ0="011000" occ1="110000"/>
+              <ci id="CI_2" coeff="-0.05" occ0="110000" occ1="100100"/>
+            </detlist>
+          </multideterminant>
+        </determinantset>
+      </wavefunction>)";
+
+      Libxml2Document doc;
+      REQUIRE(doc.parseFromString(wf_xml));
+      WaveFunctionFactory wf_factory(elec, ptcl.getPool(), c);
+      RuntimeOptions runtime_options;
+      auto twf_ptr = wf_factory.buildTWF(doc.getRoot(), runtime_options);
+      REQUIRE(twf_ptr != nullptr);
+
+      auto msds = twf_ptr->findMSD();
+      REQUIRE(msds.size() == 1);
+      CHECK(msds[0].get().getNumSPOSets() == (shared_spo ? 1 : 2));
+      CHECK(msds[0].get().isOptimizable());
+
+      OptVariables active;
+      twf_ptr->checkInVariables(active);
+      CHECK(active.size() == (shared_spo ? 14 : 24));
+    };
+
+    SECTION("precomputed_table_method shared") { run_multidet_rot_test("precomputed_table_method", true); }
+    SECTION("precomputed_table_method distinct") { run_multidet_rot_test("precomputed_table_method", false); }
+    SECTION("adjoint shared") { run_multidet_rot_test("adjoint", true); }
+    SECTION("adjoint distinct") { run_multidet_rot_test("adjoint", false); }
   }
 #endif
 }

@@ -917,7 +917,10 @@ MultiDiracDeterminant::MultiDiracDeterminant(const MultiDiracDeterminant& s, SPO
 { resize(); }
 
 std::unique_ptr<MultiDiracDeterminant> MultiDiracDeterminant::makeCopy(SPOSet& phi) const
-{ return std::unique_ptr<MultiDiracDeterminant>(new MultiDiracDeterminant(*this, phi)); }
+{
+  // Use direct new instead of std::make_unique because the copy constructor is private.
+  return std::unique_ptr<MultiDiracDeterminant>(new MultiDiracDeterminant(*this, phi));
+}
 
 /** constructor
  *@param spos the single-particle orbital set

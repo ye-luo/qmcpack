@@ -69,6 +69,7 @@ MultiDiracDeterminantAdjoint::MultiDiracDeterminantAdjoint(const MultiDiracDeter
 
 std::unique_ptr<MultiDiracDeterminantAdjoint> MultiDiracDeterminantAdjoint::makeCopy(SPOSet& phi) const
 {
+  // Use direct new instead of std::make_unique because the copy constructor is private.
   return std::unique_ptr<MultiDiracDeterminantAdjoint>(new MultiDiracDeterminantAdjoint(*this, phi));
 }
 
