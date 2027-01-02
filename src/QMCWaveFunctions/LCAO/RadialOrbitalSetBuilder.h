@@ -62,7 +62,7 @@ struct A2NTransformer : TransformerBase<T>
 
   void convert(grid_type& agrid, FnOut& multiset, int ispline, int order) override
   {
-    using spline_type = OneDimQuinticSpline<OHMMS_PRECISION_FULL>;
+    using spline_type = OneDimQuinticSpline<OHMMS_PRECISION>;
     spline_type radorb(agrid.makeClone());
     Transform2GridFunctor<FnIn, spline_type> transform(*m_ref, radorb);
     transform.generate(agrid.rmin(), agrid.rmax(), agrid.size());
@@ -277,7 +277,7 @@ template<typename COT>
 void RadialOrbitalSetBuilder<COT>::addGaussian(xmlNodePtr cur)
 {
   int L          = m_nlms[1];
-  using gto_type = GaussianCombo<OHMMS_PRECISION_FULL>;
+  using gto_type = GaussianCombo<OHMMS_PRECISION>;
   auto gset      = std::make_unique<gto_type>(L, Normalized);
   gset->putBasisGroup(cur);
   //Warning::Magic Number for max rmax of gaussians
@@ -292,7 +292,7 @@ template<typename COT>
 void RadialOrbitalSetBuilder<COT>::addGaussianH5(hdf_archive& hin)
 {
   int L          = m_nlms[1];
-  using gto_type = GaussianCombo<OHMMS_PRECISION_FULL>;
+  using gto_type = GaussianCombo<OHMMS_PRECISION>;
   auto gset      = std::make_unique<gto_type>(L, Normalized);
   gset->putBasisGroupH5(hin, myComm);
   //at least gamess derived xml seems to provide the max its grid goes to
@@ -323,8 +323,8 @@ void RadialOrbitalSetBuilder<COT>::finalize()
   // This is a temporary grid used in conversion, at the full precision of the calculation
   // to reduce error. It doesn't need to be on the heap but this is the result of a
   // series of design decisions requiring a base class pointer here.
-  std::unique_ptr<OneDimGridBase<OHMMS_PRECISION_FULL>> grid_prec;
-  grid_prec = std::make_unique<LogGrid<OHMMS_PRECISION_FULL>>();
+  std::unique_ptr<OneDimGridBase<OHMMS_PRECISION>> grid_prec;
+  grid_prec = std::make_unique<LogGrid<OHMMS_PRECISION>>();
   // FIXME: should not hard-coded, probably should be input grid
   grid_prec->set(1.e-6, m_rcut_safe, 1001);
 
@@ -344,7 +344,7 @@ void RadialOrbitalSetBuilder<COT>::finalize()
 template<typename COT>
 void RadialOrbitalSetBuilder<COT>::addSlater(xmlNodePtr cur)
 {
-  using sto_type = SlaterCombo<OHMMS_PRECISION_FULL>;
+  using sto_type = SlaterCombo<OHMMS_PRECISION>;
   auto gset      = std::make_unique<sto_type>(m_nlms[1], Normalized);
 
   gset->putBasisGroup(cur);
@@ -363,9 +363,9 @@ template<typename COT>
 template<typename Fin, typename T>
 T RadialOrbitalSetBuilder<COT>::find_cutoff(Fin& in, T rmax)
 {
-  LogGridLight<OHMMS_PRECISION_FULL> agrid;
+  LogGridLight<OHMMS_PRECISION> agrid;
   //WARNING Magic number, should come from input or be set somewhere more cnetral.
-  const OHMMS_PRECISION_FULL eps = 1e-6;
+  const OHMMS_PRECISION eps = 1e-6;
   bool too_small                 = true;
   agrid.set(eps, rmax, RadialOrbitalSetBuilder<COT>::radial_grid_size_);
   int i = radial_grid_size_ - 1;
@@ -376,7 +376,7 @@ T RadialOrbitalSetBuilder<COT>::find_cutoff(Fin& in, T rmax)
     T x       = in.f(r);
     too_small = (std::abs(x) < eps);
   }
-  return static_cast<OHMMS_PRECISION_FULL>(r);
+  return static_cast<OHMMS_PRECISION>(r);
 }
 
 } // namespace qmcplusplus

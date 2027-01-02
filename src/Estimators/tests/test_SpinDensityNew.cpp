@@ -80,7 +80,7 @@ void accumulateFromPsets(int ncrowds, SpinDensityNew& sdn, UPtrVector<OperatorEs
     auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
     auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
 
-    FakeRandom<OHMMS_PRECISION_FULL> rng;
+    FakeRandom<OHMMS_PRECISION> rng;
 
     crowd_sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   }
@@ -119,7 +119,7 @@ void randomUpdateAccumulate(testing::RandomForTest<QMCT::RealType>& rft, UPtrVec
     auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
     auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
 
-    FakeRandom<OHMMS_PRECISION_FULL> rng;
+    FakeRandom<OHMMS_PRECISION> rng;
 
     crowd_sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   }
@@ -210,7 +210,7 @@ TEST_CASE("SpinDensityNew::accumulate", "[estimators]")
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
 
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
 
@@ -278,7 +278,7 @@ TEST_CASE("SpinDensityNew::accumulate implicit grid follows simulation lattice",
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
 
@@ -338,7 +338,7 @@ TEST_CASE("SpinDensityNew::accumulate partial cell", "[estimators]")
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   SpinDensityNew crowd_sdn(std::move(sdi), simulation_lattice, species_set);
   crowd_sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
@@ -389,7 +389,7 @@ TEST_CASE("SpinDensityNew::accumulate custom cell remains Cartesian after simula
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   const auto& data = sdn.get_data();
@@ -443,7 +443,7 @@ TEST_CASE("SpinDensityNew folds a commensurate supercell", "[estimators]")
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   const auto& data = sdn.get_data();
@@ -505,7 +505,7 @@ TEST_CASE("SpinDensityNew folds custom-cell boundaries", "[estimators]")
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   const auto& data = sdn.get_data();
@@ -595,7 +595,7 @@ TEST_CASE("SpinDensityNew::accumulate open finite cell", "[estimators]")
   auto ref_psets   = makeRefVector<ParticleSet>(psets);
   auto ref_wfns    = makeRefVector<TrialWaveFunction>(wfns);
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sdn.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
   const auto& data = sdn.get_data();

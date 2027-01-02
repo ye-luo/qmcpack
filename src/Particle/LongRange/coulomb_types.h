@@ -17,6 +17,6 @@
 
 #define DECLARE_COULOMB_TYPES                              \
   using pRealType    = OHMMS_PRECISION;                    \
-  using mRealType    = OHMMS_PRECISION_FULL;               \
+  using mRealType    = OHMMS_PRECISION;               \
   using PosType      = TinyVector<pRealType, OHMMS_DIM>;
 #endif

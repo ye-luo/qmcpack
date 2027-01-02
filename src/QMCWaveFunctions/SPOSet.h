@@ -52,7 +52,7 @@ public:
   using RealType          = typename OrbitalSetTraits<ValueType>::RealType;
   using ComplexType       = std::complex<RealType>;
   using GradType          = typename OrbitalSetTraits<ValueType>::GradType;
-  using FullPrecValue     = ValueAlias<OHMMS_PRECISION_FULL, ValueType>;
+  using FullPrecValue     = ValueAlias<OHMMS_PRECISION, ValueType>;
   using SPValue           = ValueAlias<float, ValueType>;
   using DPValue           = ValueAlias<double, ValueType>;
   using SPComplex         = std::complex<float>;

@@ -122,7 +122,7 @@ TEST_CASE("PerParticleHamiltonianLogger_sum", "[estimators]")
     for (auto& mwt : multi_walker_talkers)
       mwt.reportVector();
 
-    FakeRandom<OHMMS_PRECISION_FULL> rng;
+    FakeRandom<OHMMS_PRECISION> rng;
 
     long walker_id = 0;
     for (auto& crowd_oeb : crowd_loggers)

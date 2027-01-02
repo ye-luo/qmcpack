@@ -283,7 +283,7 @@ TEST_CASE("StructureFactorEstimator::Accumulate", "[estimators]")
     CHECKED_ELSE(check.result) { FAIL(check.result_message); }
   }
 
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   sfe.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);
 

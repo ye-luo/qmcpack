@@ -27,7 +27,7 @@ struct Quadrature3D
 {
   using RealType  = T;
   using PosType   = TinyVector<T, 3>;
-  using mRealType = OHMMS_PRECISION_FULL;
+  using mRealType = OHMMS_PRECISION;
 
   int nk;
   typedef enum

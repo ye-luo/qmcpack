@@ -49,10 +49,10 @@ public:
   result_type operator()() override;
 };
 
-extern template class RNGThreadSafe<FakeRandom<OHMMS_PRECISION_FULL>>;
-extern template class RNGThreadSafe<StdRandom<OHMMS_PRECISION_FULL>>;
+extern template class RNGThreadSafe<FakeRandom<OHMMS_PRECISION>>;
+extern template class RNGThreadSafe<StdRandom<OHMMS_PRECISION>>;
 
-using RandomGenerator = StdRandom<OHMMS_PRECISION_FULL>;
+using RandomGenerator = StdRandom<OHMMS_PRECISION>;
 extern RNGThreadSafe<RandomGenerator> random_global;
 #define Random random_global
 } // namespace qmcplusplus

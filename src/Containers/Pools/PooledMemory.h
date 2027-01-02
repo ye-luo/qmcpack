@@ -23,7 +23,7 @@
 namespace qmcplusplus
 {
 /** Memory pool to manage arrays+scalars with alignment
- * @tparam T_scalar : type of the scalar data type, typically OHMMS_PRECISION_FULL
+ * @tparam T_scalar : type of the scalar data type, typically OHMMS_PRECISION
  * @tparam PageSize : page size in bytes, default=4096 (4K)
  * @tparam Alloc : allocator, Mallocator<T, PageSize>
  *

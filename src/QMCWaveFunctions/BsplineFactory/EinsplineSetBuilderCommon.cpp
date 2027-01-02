@@ -658,7 +658,7 @@ void EinsplineSetBuilder::bcastBandInfoSet(std::vector<BandInfo>& sorted_bands) 
   myComm.bcast(nbands);
 
   //buffer to serialize BandInfo
-  PooledData<OHMMS_PRECISION_FULL> misc(nbands * 4);
+  PooledData<OHMMS_PRECISION> misc(nbands * 4);
 
   if (root)
   {

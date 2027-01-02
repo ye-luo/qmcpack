@@ -27,7 +27,7 @@ namespace qmcplusplus
 struct WLog
 {
   using Int  = long;                 // integer type
-  using Real = OHMMS_PRECISION_FULL; // real type
+  using Real = OHMMS_PRECISION; // real type
   using Comp = std::complex<Real>;   // complex type
 #ifndef QMC_COMPLEX
   using PsiVal = Real; // wavefunction type

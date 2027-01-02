@@ -174,7 +174,7 @@ TEST_CASE("MomentumDistribution::accumulate", "[estimators]")
   auto ref_hams    = makeRefVector<QMCHamiltonian>(hams);
 
   //   Setup RNG
-  FakeRandom<OHMMS_PRECISION_FULL> rng;
+  FakeRandom<OHMMS_PRECISION> rng;
 
   //   Perform accumulate
   md.accumulate(ref_walkers, ref_psets, ref_wfns, ref_hams, rng);

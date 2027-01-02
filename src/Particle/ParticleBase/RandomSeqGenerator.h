@@ -32,9 +32,9 @@ namespace qmcplusplus
 template<class T, class RG>
 inline void assignGaussRand(T* restrict a, unsigned n, RG& rng)
 {
-  OHMMS_PRECISION_FULL slightly_less_than_one = 1.0 - std::numeric_limits<OHMMS_PRECISION_FULL>::epsilon();
+  OHMMS_PRECISION slightly_less_than_one = 1.0 - std::numeric_limits<OHMMS_PRECISION>::epsilon();
   int nm1                                     = n - 1;
-  OHMMS_PRECISION_FULL temp1, temp2;
+  OHMMS_PRECISION temp1, temp2;
   for (int i = 0; i < nm1; i += 2)
   {
     temp1    = std::sqrt(-2.0 * std::log(1.0 - slightly_less_than_one * rng()));

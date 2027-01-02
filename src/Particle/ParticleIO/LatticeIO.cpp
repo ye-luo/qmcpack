@@ -40,7 +40,7 @@ bool LatticeParser::put(xmlNodePtr cur)
 
   TinyVector<std::string, DIM> bconds("p");
 
-  Tensor<OHMMS_PRECISION_FULL, DIM> lattice_in;
+  Tensor<OHMMS_PRECISION, DIM> lattice_in;
   bool lattice_defined = false;
   bool bconds_defined  = false;
   int boxsum           = 0;

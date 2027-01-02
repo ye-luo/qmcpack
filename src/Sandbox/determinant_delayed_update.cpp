@@ -47,9 +47,9 @@ int main(int argc, char** argv)
   using RealType  = QMCTraits::RealType;
   using ValueType = QMCTraits::ValueType;
 #if defined(QMC_COMPLEX)
-  using mValueType = std::complex<OHMMS_PRECISION_FULL>;
+  using mValueType = std::complex<OHMMS_PRECISION>;
 #else
-  using mValueType = OHMMS_PRECISION_FULL;
+  using mValueType = OHMMS_PRECISION;
 #endif
   //use the global generator
 

@@ -113,8 +113,7 @@ QMCMain::QMCMain(Communicate& c)
     }
   }
   app_summary() << "\n  Precision used in this calculation, see definitions in the manual:"
-                << "\n  Base precision      = " << GET_MACRO_VAL(OHMMS_PRECISION)
-                << "\n  Full precision      = " << GET_MACRO_VAL(OHMMS_PRECISION_FULL) << std::endl;
+                << "\n  Base precision      = " << GET_MACRO_VAL(OHMMS_PRECISION) << std::endl;
 
   // Record features configured in cmake or selected via command-line arguments to the printout
   DeviceManager::getGlobal().printInfo();

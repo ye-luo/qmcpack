@@ -124,8 +124,7 @@ include(DetermineDeviceArchitectures)
 #   sizeof(FULLPRECREALTYPE)
 # OHMMS_DIM =  dimension of the problem
 # OHMMS_INDEXTYPE = type of index
-# OHMMS_PRECISION  = base precision, float, double etc
-# OHMMS_PRECISION_FULL  = full precision, double etc
+# OHMMS_PRECISION = floating point precision (double)
 #--------------------------------------------------------------------
 set(WALKER_MAX_PROPERTIES
     2048
@@ -135,7 +134,6 @@ set(OHMMS_DIM
     3
     CACHE STRING "Select physical dimension")
 set(OHMMS_INDEXTYPE int)
-set(OHMMS_PRECISION_FULL double)
 
 if(QMC_VERBOSE_CONFIGURATION)
   message(WARNING "QMC_VERBOSE_CONFIGURATION option has been removed. Use --log-level=VERBOSE cmake option instead.")
@@ -152,7 +150,6 @@ if(QMC_MIXED_PRECISION)
 endif()
 set(OHMMS_PRECISION double)
 message("   Base precision = ${OHMMS_PRECISION}")
-message("   Full precision = ${OHMMS_PRECISION_FULL}")
 
 #--------------------------------------------------------------------
 # Set debug printout

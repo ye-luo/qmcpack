@@ -54,7 +54,7 @@ struct QMCTraits
     DIM_VGL = OHMMS_DIM + 2 // Value(1) + Gradients(OHMMS_DIM) + Laplacian(1)
   };
   using QTBase      = QMCTypes<OHMMS_PRECISION, DIM>;
-  using QTFull      = QMCTypes<OHMMS_PRECISION_FULL, DIM>;
+  using QTFull      = QMCTypes<OHMMS_PRECISION, DIM>;
   using RealType    = QTBase::RealType;
   using ComplexType = QTBase::ComplexType;
   using ValueType   = QTBase::ValueType;
@@ -72,7 +72,7 @@ struct QMCTraits
   using PtclGrpIndexes = std::vector<std::pair<int, int>>;
 };
 
-using Lattice = CrystalLattice<OHMMS_PRECISION_FULL, OHMMS_DIM>;
+using Lattice = CrystalLattice<OHMMS_PRECISION, OHMMS_DIM>;
 
 /** Particle traits to use UniformGridLayout for the ParticleLayout.
  */
